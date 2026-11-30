@@ -10,7 +10,7 @@ Serial monitor at 115200 with **timestamps on** (Arduino IDE "Show timestamp", o
 
 | Step | Type | Check, then note |
 | --- | --- | --- |
-| D1 | flash branch `am/transmission` | `record buffer: 11520 minutes (PSRAM, 8 days)` |
+| D1 | in CO's repo: `git checkout -b am/transmission`, `git am` the 4 patches (INTEGRATION.md, "How to get the code"), flash | `record buffer: 11520 minutes (PSRAM, 8 days)` |
 | D2 | `tx wifi "<hotspot>" <password>`, then **AM types** `tx keys 3578277 <write key>` | `time from NTP: ...` |
 | D3 | `tx ina`; cover the tracked panel; move the servo; then `tx ina map 41 40 42 43` (or what you found) | tracked line drops, motor line jumps |
 | D4 | level the panel, `tx status`, `tx level <servo value>`; tilt east: negative? else `tx sign -1` | 0 = level, east negative |
