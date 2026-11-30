@@ -3,16 +3,17 @@
 lab_sim.py - deterministic stand-in for a lamp test session (tests and example figures only).
 
 NOT measured data. Every record is marked simulated (status ";s=1", contract
-section 4). It mimics the 3 Dec lab plan so that report_results.py can be run
-end to end before the real runs exist:
+section 4). It follows the bench card for 3 Dec (docs/team/BENCH_CARD_2-3DEC.md) so
+that report_results.py can be run end to end before the real runs exist:
 
   run 900  calibration, both panels fixed side by side, panel A on the tracker mount
-  runs 1-3 tracking, panel A on the tracker
+  runs 1-2 tracking, panel A on the tracker
+  run 11   bench step D9: Wi-Fi off between uploads, 10 min lamp off, then the lamp positions
+  run 12   bench step D9: lamp off, Wi-Fi kept on (consumption only)
   run 901  calibration, panel B on the tracker mount
-  runs 4-5 tracking, panel B on the tracker
-  runs 11, 12  tracking, Wi-Fi kept on / Wi-Fi off between uploads (bench step D9)
+  run 3    tracking, panel B on the tracker
 
-with idle minutes (run 0, lamp off) between runs. A lamp steps through
+with handling minutes (run 0) between runs. A lamp steps through
 LAMP_POSITIONS during each run. The known "truth" is returned with the records
 so the tests can check that the pipeline recovers it:
 
@@ -28,7 +29,7 @@ import math
 import random
 from datetime import datetime, timezone
 
-LAMP_POSITIONS = (-45.0, -22.5, 0.0, 22.5, 45.0)   # lamp direction, degrees from the fixed panel's normal
+LAMP_POSITIONS = (-45.0, -30.0, -15.0, 0.0, 15.0, 30.0, 45.0)   # lamp direction from the fixed panel's normal
 P0_MW = 450.0             # panel B at normal incidence under the lamp, 15 ohm load
 DIFFUSE = 0.15            # share of the light that does not depend on the angle (room light, reflections)
 PANEL_A = 1.03            # panel A output / panel B output
@@ -45,16 +46,14 @@ P_USE_MW = {              # consumption model of the simulated board at the 5 V 
     "noise": 3.0,
 }
 UPLOAD_EVERY_MIN = 5
-SESSION = (               # run, panel on the tracker mount, kind, minutes, Wi-Fi kept on, label
-    (900, "A", "cal", 40, True, "calibration, A on mount"),
-    (1, "A", "track", 40, True, "lamp 5 positions"),
-    (2, "A", "track", 40, True, "lamp 5 positions"),
-    (3, "A", "track", 40, True, "lamp 5 positions"),
-    (901, "B", "cal", 40, True, "calibration, B on mount"),
-    (4, "B", "track", 40, True, "lamp 5 positions"),
-    (5, "B", "track", 40, True, "lamp 5 positions"),
-    (11, "A", "track", 20, True, "Wi-Fi kept on, D9"),
-    (12, "A", "track", 20, False, "Wi-Fi off between uploads, D9"),
+SESSION = (    # run, panel on the tracker mount, kind, minutes, Wi-Fi kept on, label, lamp-off minutes first
+    (900, "A", "cal", 35, True, "calibration, A on mount", 0),
+    (1, "A", "track", 35, True, "A, 7 lamp positions", 0),
+    (2, "A", "track", 35, True, "A, 7 lamp positions", 0),
+    (11, "A", "track", 30, False, "Wi-Fi off between uploads, D9", 10),
+    (12, "A", "track", 10, True, "lamp off, Wi-Fi kept on, D9", 10),
+    (901, "B", "cal", 35, True, "calibration, B on mount", 0),
+    (3, "B", "track", 35, True, "B, 7 lamp positions", 0),
 )
 IDLE_BETWEEN_MIN = 5
 START = "2026-12-03 10:00"
@@ -125,15 +124,24 @@ def simulate_session(seed=3, session=SESSION, start=START):
             record("IDL", 0, panel, room * CHANNEL_T, room, use, panel_angle, None)
             t += 60
 
-    for run, panel, kind, minutes, wifi_on, label in session:
+    for run, panel, kind, minutes, wifi_on, label, dark_min in session:
         truth["labels"][run] = label
         other = "B" if panel == "A" else "A"
         out_mount = P0_MW * (PANEL_A if panel == "A" else 1.0)
         out_other = P0_MW * (PANEL_A if other == "A" else 1.0)
-        per_pos = max(1, minutes // len(LAMP_POSITIONS))
+        per_pos = max(1, (minutes - dark_min) // len(LAMP_POSITIONS))
         sum_trk_geo = sum_fix_geo = 0.0
         idle(IDLE_BETWEEN_MIN, panel)
-        for m in range(minutes):
+        for _ in range(dark_min):                              # lamp off inside the run: room light only
+            base = P_USE_MW["base_wifi_on" if wifi_on else "base_wifi_off"]
+            use = base + rnd.gauss(0, P_USE_MW["noise"])
+            if (t // 60) % UPLOAD_EVERY_MIN == 0:
+                use += P_USE_MW["upload_wifi_on" if wifi_on else "upload_wifi_off"]
+            room = 2.0 * (1 + rnd.gauss(0, 0.05))
+            record("IDL", run, panel, room * out_mount / P0_MW * CHANNEL_T, room * out_other / P0_MW, use,
+                   panel_angle, None)
+            t += 60
+        for m in range(minutes - dark_min):
             lamp = LAMP_POSITIONS[min(len(LAMP_POSITIONS) - 1, m // per_pos)]
             sun = lamp + rnd.gauss(0, 0.5)                     # the tracker's own estimate from the photodiodes
             drift = min(1.03, max(0.97, drift + rnd.gauss(0, 0.002)))   # lamp brightness, common to both panels
@@ -166,7 +174,7 @@ def simulate_session(seed=3, session=SESSION, start=START):
                 use += P_USE_MW["upload_wifi_on" if wifi_on else "upload_wifi_off"]
             record("MOV" if moved else "TRK", run, panel, p_trk, p_fix, use, float(panel_angle), sun)
             t += 60
-        if kind == "track":
+        if kind == "track" and sum_fix_geo > 0:
             truth["true_gain"][run] = sum_trk_geo / sum_fix_geo - 1
     idle(IDLE_BETWEEN_MIN, session[-1][1])
     return out, truth

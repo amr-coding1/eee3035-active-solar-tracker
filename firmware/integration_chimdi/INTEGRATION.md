@@ -29,7 +29,7 @@ transmission.setAngles(servodriver.position(), sun_angle, solartracker.average_r
 transmission.loop();   // reads the power sensors ~10x a second; serial commands: type "tx help"
 ```
 
-The ready-made branch is `am/transmission`; the patches are in [`patches/`](patches/). Apply them with `git am patches/*.patch` in Chimdi's repo (checked on a fresh clone), or copy the three files and the lines above.
+The ready-made branch is `am/transmission`; the patches are in [`patches/`](patches/). Apply them with `git am patches/*.patch` in Chimdi's repo (checked on a fresh clone of 77558f0), or copy the three files and the lines above. Patch 0003 (30 Nov, evening) adds upload counters since boot to `tx status` (`uploads since boot: N ok (M records), F failed`), so the report can quote the uploads even though the board prints nothing while the USB is unplugged; it builds without warnings on espressif32 6.9.0 and 8.0.0.
 
 **Sensor map.** The default follows the labels in Chimdi's `power_monitor.h`: 0x41 "Tracking System" = tracked panel, 0x40 "Solar Panel" = fixed panel, 0x42 "Motor" + 0x43 "Arduino" = the tracker's two supply branches, so P_use is their sum. The Notion block diagram instead puts one channel before the split. **Confirm it with Chimdi at the bench** (step D3); until `tx ina map` has been run once, `tx status` says the map is not confirmed.
 
@@ -61,6 +61,8 @@ The HTTPS certificate is verified, never skipped. `api.thingspeak.com` is signed
 | D8 | Unplug the laptop and run from the power bank for 10 min | It keeps tracking and uploading. Proves the `while (!Serial)` fix |
 | D9 | P_use by state: 10 min idle (lamp off), 10 min tracking, then repeat with `tx wifi keep off` | Own-use mW per state and the cost of keeping Wi-Fi on: numbers for Ch 4 (energy gained vs energy cost) |
 | D10 | Leave it running overnight (24 h soak); `tx status` before and after | Heap free and its minimum stay steady; no reboots (seq continues without a 50-gap) |
+
+The run plan, the zero check and the after-lab command are on the one-page [bench card](../../docs/team/BENCH_CARD_2-3DEC.md). End every run with `tx run 0` before handling anything, run on the power bank, and finish with `tx status` so the upload counters reach the saved log.
 
 ## Not the same as the full data link (`firmware/ast_datalink`)
 

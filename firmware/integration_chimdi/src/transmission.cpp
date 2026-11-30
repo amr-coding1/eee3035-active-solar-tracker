@@ -255,6 +255,9 @@ bool g_resched = false;     // upload interval changed
 bool g_reconnect = false;   // hotspot changed while connected
 uint32_t g_last_ok_unix = 0;
 int g_failures = 0;
+uint32_t g_uploads_ok = 0;      // since boot, for the report: read with `tx status` at the end of a session
+uint32_t g_records_ok = 0;
+uint32_t g_uploads_failed = 0;
 bool g_wifi_on = false;
 uint32_t g_boot_unix = 0;   // when the clock was first set (fault 9 counts from here if no upload yet)
 size_t g_max_batch = 120;
@@ -357,6 +360,7 @@ bool post_bulk(const String& channel, const std::string& body, int* code, std::s
 uint32_t upload_failed(int code, const char* why) {
   lock();
   const int f = ++g_failures;
+  ++g_uploads_failed;
   unlock();
   // Wrong channel or key: retry at the 15 min cap (contract 7.3); otherwise back off 1, 2, 4, 8, 15 min.
   const uint32_t wait = (code == 401 || code == 403 || code == 404) ? 15u : tx::backoff_minutes(f);
@@ -398,6 +402,8 @@ uint32_t upload_all() {
       g_drops_since_ok = 0;
       g_max_batch = 120;
       g_last_ok_unix = now_unix();
+      ++g_uploads_ok;
+      g_records_ok += static_cast<uint32_t>(batch.size() - skipped);
       unlock();
       txlog("uploaded %u records (HTTP %d, %lu ms)%s; waiting %u", (unsigned)(batch.size() - skipped), code,
             (unsigned long)(millis() - t0), skipped ? " (some skipped: time not increasing)" : "",
@@ -526,6 +532,7 @@ void print_status() {
   const bool wifi_on = g_wifi_on;
   const int failures = g_failures;
   const uint32_t last_ok = g_last_ok_unix;
+  const uint32_t ups_ok = g_uploads_ok, recs_ok = g_records_ok, ups_failed = g_uploads_failed;
   unlock();
   char ts[tx::kCreatedAtLen + 1] = "-";
   if (g_time_valid) tx::format_created_at(now_unix(), ts);
@@ -533,6 +540,8 @@ void print_status() {
   Serial.printf("[tx] time %s | Wi-Fi %s | waiting %u of %u | next seq %lu | failures %d | last upload %s\r\n",
                 g_time_valid ? ts : "NOT SET (needs Wi-Fi + NTP)", wifi_on ? "on" : "off", (unsigned)waiting,
                 (unsigned)cap, (unsigned long)g_seq, failures, ago.c_str());
+  Serial.printf("[tx] uploads since boot: %lu ok (%lu records), %lu failed\r\n", (unsigned long)ups_ok,
+                (unsigned long)recs_ok, (unsigned long)ups_failed);
   Serial.printf("[tx] hotspot \"%s\" | channel %s | key %s | every %u min | Wi-Fi %s | run %u panel %c\r\n",
                 s.ssid.c_str(), s.channel.length() ? s.channel.c_str() : "NOT SET",
                 s.key.length() ? "set" : "NOT SET", s.upload_min, s.keep_wifi ? "kept on" : "off between uploads",

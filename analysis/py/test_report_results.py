@@ -58,9 +58,9 @@ def test_hand_computed_energies_and_gains():
     assert run["mae_deg"] == pytest.approx(2.0)
     # gross: k constant over both 5-min blocks -> u = 0 ; net: INA gain term only
     # per channel sqrt(0.5^2 + 0.5^2 + 1^2) % / sqrt(3) = sqrt(0.5) % ; use against fixed: x sqrt(2) = 1.0 %
-    # u_net = F x 1 % = 0.001 = 0.1 pp ; U = 0.2 pp
+    # u_net = F x 1 % = 0.001 = 0.1 pp ; Type B only -> nu_eff infinite, k = 1.96 -> U = 0.196 pp
     assert run["gross_u95"] == pytest.approx(0.0, abs=1e-12)
-    assert run["net_u95"] == pytest.approx(0.2)
+    assert run["net_u95"] == pytest.approx(0.196)
     # u = 0 for the gross gain: one decimal; U = 0.20 for the net gain: value to the same 2 decimals
     assert res["keys"]["gross_pct"] == "20.0" and res["keys"]["gross_u95"] == "n/a"
     assert (res["keys"]["net_pct"], res["keys"]["net_u95"]) == ("10.00", "0.20")
@@ -112,9 +112,9 @@ def test_no_calibration_falls_back_to_type_b():
     res = rr.compute(es, ina=NO_NOISE_INA)
     run = res["runs"][0]
     assert run["k_cal"] == 1.0 and not run["calibrated"]
-    # gross 26 % ; k term = 1.26 x 5 % / sqrt(3) = 0.036373 -> U = 7.27 pp
+    # gross 26 % ; k term = 1.26 x 5 % / sqrt(3) = 0.036373 -> U = 1.96 x 3.6373 = 7.13 pp
     assert run["gross_pct"] == pytest.approx(26.0)
-    assert run["gross_u95"] == pytest.approx(200 * 1.26 * 0.05 / math.sqrt(3))
+    assert run["gross_u95"] == pytest.approx(196 * 1.26 * 0.05 / math.sqrt(3))
     assert any("No calibration run" in n for n in res["notes"])
 
 
@@ -139,8 +139,15 @@ def test_t95_table():
 
 def test_formatting_rules():
     assert rr.fmt_unc(13.4523, 0.4987) == ("13.45", "0.50")
-    assert rr.fmt_unc(-60.67, 6.61) == ("-60.7", "6.6")
-    assert rr.fmt_unc(-150.6, 12.3) == ("-151", "12")
+    assert rr.fmt_unc(-60.67, 6.61) == ("\u221260.7", "6.6")
+    assert rr.fmt_unc(-150.6, 12.3) == ("\u2212151", "12")
+    # u is rounded first (review L1): 0.996 -> 1.0, 9.96 -> 10, 0.0996 -> 0.10, 123.4 -> 120; no "-0.0"
+    assert rr.fmt_unc(5, 0.996) == ("5.0", "1.0")
+    assert rr.fmt_unc(5, 9.96) == ("5", "10")
+    assert rr.fmt_unc(5, 0.0996) == ("5.00", "0.10")
+    assert rr.fmt_unc(1234.5, 123.4) == ("1230", "120")
+    assert rr.fmt_unc(-0.04, 1.2) == ("0.0", "1.2")
+    assert rr.fmt_unc(3.2, 0.095) == ("3.200", "0.095")
     assert rr.fmt_sig(0.021234) == "0.0212" and rr.fmt_sig(1.8349) == "1.83" and rr.fmt_sig(1234.5) == "1230"
 
 
@@ -150,7 +157,7 @@ def test_formatting_rules():
 def session():
     ups, truth = lab_sim.simulate_session()
     entries = am.parse_feeds(lab_sim.to_feeds(ups))
-    res = rr.compute(entries, truth["labels"], model=rr.load_model(), not_pooled={12})
+    res = rr.compute(entries, truth["labels"], model=rr.load_model(), not_pooled={11})
     return entries, truth, res
 
 
@@ -167,6 +174,8 @@ def test_simulated_session_recovers_k_and_its_split(session):
 def test_simulated_session_recovers_true_gains(session):
     _, truth, res = session
     for run in res["runs"]:
+        if run["dark"]:
+            continue
         true = 100 * truth["true_gain"][run["run"]]
         assert abs(run["gross_pct"] - true) <= run["gross_u95"] + 0.3, run["run"]
     pooled = [r["run"] for r in res["runs"] if r["pooled"]]
@@ -181,16 +190,20 @@ def test_simulated_session_consumption_and_d9(session):
     st = res["p_use_by_state"]
     on = p["base_wifi_on"] + p["upload_wifi_on"] / lab_sim.UPLOAD_EVERY_MIN        # 290 mW
     assert st["TRK"]["mean_mW"] == pytest.approx(on, rel=0.02)
-    assert st["MOV"]["mean_mW"] == pytest.approx(on + p["moving"], rel=0.03)
-    off = res["p_use_by_run_state"][12]["TRK"]["mean_mW"]
+    # lamp steps every 5 min and uploads every 5 min coincide, so a MOV minute may carry the upload too
+    assert on + p["moving"] - 5 <= st["MOV"]["mean_mW"] <= on + p["moving"] + p["upload_wifi_on"] + 5
+    off = res["p_use_by_run_state"][11]["TRK"]["mean_mW"]
     assert off == pytest.approx(p["base_wifi_off"] + p["upload_wifi_off"] / lab_sim.UPLOAD_EVERY_MIN, rel=0.03)
+    assert st["IDL"]["mean_mW"] == pytest.approx(on, rel=0.03)        # run 12: lamp off, Wi-Fi on
     assert res["model"]["within_tolerance"]                           # about 297 / 299
     # power_budget.md section 5: only May (306), June (317) and July (322 mW) allow about 297 mW
     assert res["keys"]["breakeven_months"] == "May, June and July"
     assert float(res["keys"]["dec_budget_ratio"]) == pytest.approx(res["p_use_mean_mW"] / 29, abs=0.06)
-    assert 0 < res["movement_share_pct"] < 5
-    assert res["runs"][-1]["run"] == 12 and not res["runs"][-1]["pooled"]
-    assert res["overall"]["n_runs"] == 6
+    assert 0 < res["movement_share_pct"] < 10            # includes the upload minutes that coincide with moves
+    by_run = {r["run"]: r for r in res["runs"]}
+    assert not by_run[11]["pooled"] and not by_run[11]["dark"]
+    assert by_run[12]["dark"] and not by_run[12]["pooled"]
+    assert res["overall"]["n_runs"] == 3
 
 
 def test_monte_carlo_agrees_with_the_analytic_budget(session):
@@ -225,8 +238,8 @@ def test_monte_carlo_agrees_with_the_analytic_budget(session):
         dg.append(g - g_true)
         dn.append(g - e_use_m / e_fix_m - (g_true - f_true))
     sd = lambda xs: math.sqrt(sum((x - sum(xs) / len(xs)) ** 2 for x in xs) / (len(xs) - 1))  # noqa: E731
-    terms = [t for t in o["terms"]
-             if not t["source"].startswith(("repeatability", "resolution", "INA219 offset on the panel"))]
+    terms = [t for t in o["terms"] if not t["source"].startswith(
+        ("repeatability", "resolution", "INA219 offset on the panel", "k_cal against light level"))]
     u_g = math.sqrt(sum(t["u_gross"] ** 2 for t in terms))
     u_n = math.sqrt(sum(t["u_net"] ** 2 for t in terms))
     assert sd(dg) == pytest.approx(u_g, rel=0.03)
@@ -247,7 +260,7 @@ def test_fill_expands_the_run_row_and_fills_the_rest(session):
     lines = out.splitlines()
     run_rows = [ln for ln in lines if ln.startswith("| Run ") and "panel" in ln]
     assert len(run_rows) == len(res["runs"])                      # one row per tracking run (pooled or not)
-    assert run_rows[0].startswith("| Run 1 (panel A, lamp 5 positions) | 40 | %s |" % rr.fmt_sig(
+    assert run_rows[0].startswith("| Run 1 (panel A, A, 7 lamp positions) | 35 | %s |" % rr.fmt_sig(
         res["runs"][0]["E_trk_Wh"]))
     all_row = next(ln for ln in lines if ln.startswith("| All tracking runs"))
     assert "| %s |" % res["keys"]["n_minutes"] in all_row and res["keys"]["gross_pct"] in all_row
@@ -313,8 +326,8 @@ def test_fetch_through_the_mock_gives_the_same_results(mock_server):
     # cap 100 forces the window splitting: 370 records in one day
     feeds = rr.fetch_channel("1001", since, until, mock_server, cap=100, window_ms=am.DAY_MS)
     assert len(feeds) == len(ups)
-    got = rr.compute(am.parse_feeds(feeds), truth["labels"], not_pooled={12})
-    ref = rr.compute(am.parse_feeds(lab_sim.to_feeds(ups)), truth["labels"], not_pooled={12})
+    got = rr.compute(am.parse_feeds(feeds), truth["labels"], not_pooled={11})
+    ref = rr.compute(am.parse_feeds(lab_sim.to_feeds(ups)), truth["labels"], not_pooled={11})
     assert got["keys"] == ref["keys"]
 
 
@@ -364,3 +377,202 @@ def test_cli_refuses_simulated_records_without_the_flag(tmp_path):
     path.write_text(json.dumps({"feeds": lab_sim.to_feeds(ups)}))
     assert rr.main(["--json", str(path), "--out", str(tmp_path / "o"), "--no-figures"]) == 1
     assert rr.main(["--json", str(path), "--include-sim", "--out", str(tmp_path / "o"), "--no-figures"]) == 0
+
+
+# ------------------------------------------- review of 30 Nov (H1-M6, lows)
+
+def test_t_factor_sets_the_pooled_u(session):
+    _, _, res = session
+    for key in ("gross", "net"):
+        b = res["overall"][key]
+        assert b["U"] == pytest.approx(rr.t95(b["nu_eff"]) * b["u_c"])
+        assert b["U2"] == pytest.approx(2 * b["u_c"])
+
+
+def _session_entries(edit=None):
+    ups, truth = lab_sim.simulate_session()
+    es = am.parse_feeds(lab_sim.to_feeds(ups))
+    return (edit(es) if edit else es), truth
+
+
+def test_handling_minutes_are_flagged_and_trim_removes_them():
+    """H1: four partly shaded handling minutes left in run 900 after the lamp sequence."""
+    def add_handling(es):
+        last = max(e["t"] for e in es if e["run"] == 900)
+        extra = []
+        for i in range(1, 5):
+            e = dict(next(e for e in es if e["run"] == 900), t=last + i * am.MIN_MS, entry_id=10_000 + i,
+                     seq=10_000 + i, p_trk=30.0, p_fix=300.0)
+            extra.append(e)
+        return es + extra
+    es, truth = _session_entries(add_handling)
+    res = rr.compute(es, truth["labels"], not_pooled={11})
+    assert any("Handling minutes" in w for w in res["warnings"])
+    assert abs(res["calibration"]["A"]["k_cal"] - truth["k"]["A"]) > 0.02          # k is pulled away
+    first = min(e["t"] for e in es if e["run"] == 900)
+    last = max(e["t"] for e in es if e["run"] == 900) - 4 * am.MIN_MS
+    trims = rr.parse_trims(["900=%s-%s" % (rr.utc_text(first, "%H:%M"), rr.utc_text(last + am.MIN_MS, "%H:%M"))], es)
+    res2 = rr.compute(rr.apply_trim(es, trims), truth["labels"], not_pooled={11}, trims=trims)
+    c = res2["calibration"]["A"]
+    assert abs(c["k_cal"] - truth["k"]["A"]) <= 2 * c["k_cal"] * c["u_rel"]
+    assert not any("Handling minutes" in w for w in res2["warnings"])
+
+
+def test_usb_minutes_with_low_p_use_are_flagged():
+    def usb(es):
+        run1 = sorted((e for e in es if e["run"] == 1), key=lambda e: e["t"])
+        for e in run1[-3:]:
+            e["p_use"] = 60.0
+        return es
+    es, truth = _session_entries(usb)
+    res = rr.compute(es, truth["labels"], not_pooled={11})
+    assert any(w.startswith("Run 1: 3 minute(s) with P_use under half") for w in res["warnings"])
+
+
+def test_minutes_without_a_power_are_left_out_not_zero():
+    """M1: three null P_trk minutes in run 1 must not drag its gain down."""
+    def nulls(es):
+        run1 = sorted((e for e in es if e["run"] == 1), key=lambda e: e["t"])
+        for e in run1[10:13]:
+            e["p_trk"] = None
+        return es
+    es, truth = _session_entries(nulls)
+    res = rr.compute(es, truth["labels"], not_pooled={11})
+    run1 = next(r for r in res["runs"] if r["run"] == 1)
+    assert run1["n_missing_power"] == 3 and run1["n_minutes"] == 32 and run1["n_records"] == 35
+    assert abs(run1["gross_pct"] - 100 * truth["true_gain"][1]) <= run1["gross_u95"] + 0.3
+    assert any("Run 1: 3 minute(s) without one of the three powers" in n for n in res["notes"])
+
+
+def test_measured_offsets_are_subtracted():
+    """M2: +1 mA on both own-use channels reads 2 x 1 mA x V more; --zero use=2 takes it back out."""
+    def offset(es):
+        for e in es:
+            e["p_use"] += 2.0 * e["v_supply"]
+        return es
+    es, truth = _session_entries(offset)
+    ref = rr.compute(_session_entries()[0], truth["labels"], not_pooled={11})
+    biased = rr.compute(es, truth["labels"], not_pooled={11})
+    fixed = rr.compute(rr.apply_zero(es, rr.parse_zero("use=2"), rr.LOAD_OHM), truth["labels"], not_pooled={11})
+    assert biased["values"]["net_pct"] < ref["values"]["net_pct"] - 2.0
+    assert fixed["values"]["net_pct"] == pytest.approx(ref["values"]["net_pct"], abs=0.01)
+
+
+def test_p_use_statistics_ignore_run_0():
+    """M3: 60 handling minutes in run 0 at 120 mW (USB plugged in) must not move the consumption figures."""
+    def handling(es):
+        t0 = max(e["t"] for e in es)
+        base = dict(es[-1])
+        return es + [dict(base, t=t0 + (i + 1) * am.MIN_MS, entry_id=20_000 + i, seq=20_000 + i, run=0,
+                          state="IDL", p_use=120.0) for i in range(60)]
+    es, truth = _session_entries(handling)
+    ref = rr.compute(_session_entries()[0], truth["labels"], model=rr.load_model(), not_pooled={11})
+    res = rr.compute(es, truth["labels"], model=rr.load_model(), not_pooled={11})
+    assert res["p_use_mean_mW"] == pytest.approx(ref["p_use_mean_mW"])
+    assert res["keys"]["model_ratio"] == ref["keys"]["model_ratio"]
+
+
+def test_forgotten_panel_letter_is_reported():
+    """M4: `tx panel B` forgotten after the swap: runs 900 and 901 both say A."""
+    def forget(es):
+        for e in es:
+            if e["panel"] == "B":
+                e["panel"] = "A"
+        return es
+    es, truth = _session_entries(forget)
+    res = rr.compute(es, truth["labels"], not_pooled={11})
+    assert any("disagree" in w and "tx panel" in w for w in res["warnings"])
+
+
+def test_k_cal_key_shows_only_what_the_gains_used():
+    """M4: a calibration without a panel letter is not applied to panel A runs, and the key says so."""
+    es = [entry(m, 900, None, 105.0, 100.0, 10.0) for m in range(10)]
+    es += [entry(20 + m, 1, "A", 126.0, 100.0, 10.0) for m in range(10)]
+    res = rr.compute(es, ina=NO_NOISE_INA)
+    assert res["keys"]["k_cal"] == "1 (no calibration run)"
+    assert any("no panel letter" in w for w in res["warnings"])
+
+
+def test_light_level_slope_enters_the_budget():
+    """M6: a calibration ratio that rises with the light shows up as a Type B term."""
+    es = []
+    for m in range(40):
+        fix = 200.0 + 10 * (m // 5)                      # brighter block by block
+        es.append(entry(m, 900, "A", fix * (1.0 + 0.0002 * fix), fix, 10.0))
+    es += [entry(60 + m, 1, "A", 500.0, 380.0, 10.0) for m in range(20)]
+    res = rr.compute(es, ina=NO_NOISE_INA)
+    c = res["calibration"]["A"]
+    assert c["slope_per_mW"] == pytest.approx(0.0002, rel=0.02)
+    term = next(t for t in res["overall"]["terms"] if t["source"].startswith("k_cal against light level"))
+    assert term["u_gross"] > 0
+
+
+def test_dark_run_is_used_for_consumption_only():
+    es = [entry(m, 900, "A", 105.0, 100.0, 10.0) for m in range(10)]
+    es += [entry(20 + m, 1, "A", 126.0, 100.0, 300.0) for m in range(10)]
+    es += [entry(40 + m, 12, "A", 2.0, 2.1, 290.0, state="IDL", sun=None) for m in range(10)]
+    res = rr.compute(es, ina=NO_NOISE_INA)
+    dark = next(r for r in res["runs"] if r["run"] == 12)
+    assert dark["dark"] and not dark["pooled"] and dark["gross_pct"] is None
+    assert res["overall"]["n_runs"] == 1
+    assert res["p_use_by_state"]["IDL"]["n_minutes"] == 10
+    assert any("Run 12 has the lamp off" in n for n in res["notes"])
+
+
+def test_unknown_not_pooled_run_is_reported():
+    res = rr.compute(hand_set(), ina=NO_NOISE_INA, not_pooled={77})
+    assert any("no records: 77" in w for w in res["warnings"])
+
+
+def test_fill_handles_code_spans_and_capital_run(session):
+    _, _, res = session
+    out, _, _ = rr.fill_draft("`x [TBM:gross_pct]` and `[TBM:net_pct]`\n"
+                              "| `[AM: Run no.]` | `[TBM:n_minutes]` |\n", res)
+    first, *rows = out.splitlines()
+    assert first == "`x %s` and %s" % (res["keys"]["gross_pct"], res["keys"]["net_pct"])
+    assert len(rows) == len(res["runs"]) and rows[0].startswith("| Run 1 (panel A")
+
+
+def test_non_json_answer_is_a_channel_error(monkeypatch):
+    class Fake:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            return b"<html>Service Unavailable</html>"
+    monkeypatch.setattr(rr.urllib.request, "urlopen", lambda *a, **k: Fake())
+    with pytest.raises(rr.ChannelError, match="not JSON"):
+        rr.fetch_window("http://example.test", "1", 0, 60_000)
+
+
+def test_serial_status_counters_and_dates(tmp_path):
+    """H2 and L5: counters from `tx status`, the date from the file name, midnight rollover."""
+    wed = tmp_path / "bench_2026-12-02.txt"
+    wed.write_text(LOG.replace("2026-12-03", "2026-12-02"), encoding="utf-8")
+    thu = tmp_path / "bench_2026-12-03.txt"
+    thu.write_text("23:58:00.000 -> [tx] uploaded 4 records (HTTP 202, 2000 ms); waiting 0\n"
+                   "00:03:00.000 -> [tx] uploaded 5 records (HTTP 202, 2000 ms); waiting 0\n"
+                   "00:05:00.000 -> [tx] uploads since boot: 37 ok (180 records), 2 failed\n", encoding="utf-8")
+    s = rr.parse_serial_logs([str(wed), str(thu)])
+    assert s["first_upload_utc"] == "2026-12-02 10:06 UTC"                # the Wednesday upload, D6
+    assert s["status"] == {"uploads_ok": 37, "records_ok": 180, "uploads_failed": 2,
+                           "at_utc": "2026-12-04 00:05 UTC"}                # rolled over midnight
+    assert s["uploads_ok"] == 4 and "tx status" in s["uploads_source"]
+    one = rr.parse_serial_log(thu.read_text(), date_hint="2026-12-03")
+    assert one["first_upload_utc"] == "2026-12-03 23:58 UTC"
+
+
+def test_uploads_key_from_status_or_lower_bound(session):
+    _, truth, _ = session
+    es = am.parse_feeds(lab_sim.to_feeds(lab_sim.simulate_session()[0]))
+    lines = rr.parse_serial_log(LOG)
+    res = rr.compute(es, truth["labels"], serial=lines, not_pooled={11})
+    assert res["keys"]["uploads_ok"] == "at least 2"
+    lines["status"] = {"uploads_ok": 40, "records_ok": 370, "uploads_failed": 1, "at_utc": None}
+    res = rr.compute(es, truth["labels"], serial=lines, not_pooled={11})
+    assert res["keys"]["uploads_ok"] == "40"
+    nolog = rr.compute(es, truth["labels"], not_pooled={11})
+    assert nolog["keys"]["first_upload_utc"].endswith("(time stamp of the first stored record)")
