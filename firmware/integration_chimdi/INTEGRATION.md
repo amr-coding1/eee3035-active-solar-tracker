@@ -29,7 +29,17 @@ transmission.setAngles(servodriver.position(), sun_angle, solartracker.average_r
 transmission.loop();   // reads the power sensors ~10x a second; serial commands: type "tx help"
 ```
 
-The ready-made branch is `am/transmission`; the patches are in [`patches/`](patches/). Apply them with `git am patches/*.patch` in Chimdi's repo (checked on a fresh clone of 77558f0), or copy the three files and the lines above. Patch 0004 (30 Nov, after Chimdi's reply) lengthens the serial wait from 2 s to 10 s. Patch 0003 (30 Nov, evening) adds upload counters since boot to `tx status` (`uploads since boot: N ok (M records), F failed`), so the report can quote the uploads even though the board prints nothing while the USB is unplugged; it builds without warnings on espressif32 6.9.0 and 8.0.0.
+**How to get the code into Chimdi's repo.** The branch `am/transmission` exists only on AM's machine; the same code is here as three files and four patches in [`patches/`](patches/). The patches make every change in the table above in one go (checked on a fresh clone of 77558f0, his latest commit). From the root folder of his repo, with nothing uncommitted:
+
+```
+git clone https://github.com/amr-coding1/eee3035-active-solar-tracker /tmp/am
+git checkout -b am/transmission
+git am /tmp/am/firmware/integration_chimdi/patches/*.patch
+```
+
+On Windows, run it in Git Bash. Or copy `include/transmission.h`, `include/transmission_format.h` and `src/transmission.cpp` into his project and make the edits in the table by hand. No secrets file is needed: the Wi-Fi and the ThingSpeak key are typed at the serial monitor (`tx wifi`, `tx keys`) and kept on the board.
+
+Patch 0004 (30 Nov, after Chimdi's reply) lengthens the serial wait from 2 s to 10 s. Patch 0003 (30 Nov, evening) adds upload counters since boot to `tx status` (`uploads since boot: N ok (M records), F failed`), so the report can quote the uploads even though the board prints nothing while the USB is unplugged; it builds without warnings on espressif32 6.9.0 and 8.0.0.
 
 **Sensor map.** The default follows the labels in Chimdi's `power_monitor.h`: 0x41 "Tracking System" = tracked panel, 0x40 "Solar Panel" = fixed panel, 0x42 "Motor" + 0x43 "Arduino" = the tracker's two supply branches, so P_use is their sum. The Notion block diagram instead puts one channel before the split. **Confirm it with Chimdi at the bench** (step D3); until `tx ina map` has been run once, `tx status` says the map is not confirmed.
 
