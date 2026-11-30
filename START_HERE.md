@@ -1,41 +1,41 @@
 # Start here: EEE3035 Group 8, Active Solar Tracker
 
-Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 19 Nov 2026, evening (AM).
+Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 30 Nov 2026 (AM).
 
 **Live:** [phone dashboard](https://amr-coding1.github.io/eee3035-active-solar-tracker/dashboard/) · [project hub](https://amr-coding1.github.io/eee3035-active-solar-tracker/) · ThingSpeak [raw samples 3578277](https://thingspeak.mathworks.com/channels/3578277) and [daily results 3578278](https://thingspeak.mathworks.com/channels/3578278)
 
-## Where we are (19 Nov)
+## Where we are (30 Nov)
 
-The parts arrived on 19 Nov. The software is ready for the first bench test on **Wed 25 Nov**; nothing has run on the real board yet.
+Eleven days to the report (Fri 11 Dec, 4 pm). The tracker is built and follows the lamp, but it shakes, and no real data has reached the dashboard yet.
 
-1. **The firmware for the whole tracker is written and tested on a PC.** It is one program for the Arduino Nano ESP32, split the way Lem asked: `main.cpp` calls `transmission` (data to ThingSpeak), `sensing` (photodiodes), `servo` (DS-R001) and `control` (tracking). 215 PC tests pass and it compiles with no warnings. See [firmware/tracker](firmware/tracker/README.md).
-2. **The data path is live.** ThingSpeak, the nightly MATLAB job and the phone dashboard run today on simulated data. The whole chain passed 129 of 129 end-to-end checks in virtual time ([V&V results](docs/VV_RESULTS.md)).
-3. **The servo replaced the worm gear everywhere:** firmware, dashboard, docs and energy model. The firmware powers it only while it moves (MOSFET on D8). Test M9 checks whether it holds the panel unpowered.
-4. **Field 7 is V_supply,** the 5 V feed voltage, not battery charge.
-5. **The block diagram and the BOM disagree.** The diagram has a servo, a power bank and an INA219 board; the BOM has a worm gear, an 18650 and INA226s. The firmware handles both sensor chips, but the group must say what is on the bench by Mon 23 Nov.
-6. **Energy is the headline risk.** As built, the tracker is modelled at 2.87 Wh/day, while in December tracking gains about 0.70 Wh/day over a fixed panel. Light sleep (modelled at 0.49 Wh/day) is the next firmware job, after the bench measurements.
-7. **The cheapest marks left** are project management and risk (11/20 in the brief) and a verbatim AI log ([marks playbook](docs/team/MARKS_PLAYBOOK.md)).
+1. **The report criteria are out (23 Nov), and the report is bigger than we planned.** The main body is 35–40 pages. Ch 3/4 are individual (about 4 pages each, initials on every block), Ch 2 is 60 % of the group mark, and Ch 5 needs at least 1 page on our AI use. See [the criteria, page budget and plan](docs/team/REPORT_CRITERIA_AND_PLAN.md).
+2. **The group runs Chimdi's firmware** ([Chimdi-O/Sun-Tracking-Solar-Panel](https://github.com/Chimdi-O/Sun-Tracking-Solar-Panel)). It tracks the light; the 6 kg·cm servo shakes with the unbalanced panel.
+3. **The data link for Chimdi's firmware is written** ([integration](firmware/integration_chimdi/INTEGRATION.md)). Three files plus a few marked lines send the one-minute data to ThingSpeak and the dashboard. It builds on both PlatformIO versions; 176 PC test checks and an end-to-end test pass, and an independent review's findings are fixed. **Not yet run on the board** (bench steps D1–D10, Wed 2 / Thu 3 Dec).
+4. **[Review of Chimdi's firmware](firmware/integration_chimdi/REVIEW_77558f0.md).** It does not build on a fresh PlatformIO install, and `while (!Serial)` blocks power-bank runs. The servo target needs constraining and a deadband. For the shaking, balance the panel first.
+5. **The cloud side is live and waiting:** ThingSpeak, the nightly MATLAB job (00:20 UTC) and the phone dashboard.
+6. **The report is a skeleton** (Lem's .docx, every section "[Write here]"). Drafts are due Fri 4 Dec. AI-assisted drafts for AM's sections and an evidence pack for Ch 2/Ch 5 (with a Gantt in Vlad's format) are in `docs/report/`, for their authors to rewrite.
 
-Full status, the BOM table, owners and to-dos: [docs/team/STATUS_2026-11-19.md](docs/team/STATUS_2026-11-19.md).
+Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team/STATUS_2026-11-30.md](docs/team/STATUS_2026-11-30.md).
 
 ## Is it ready end to end?
 
-| Part | State on 19 Nov | Evidence | Still to do |
+| Part | State on 30 Nov | Evidence | Still to do |
 | --- | --- | --- | --- |
-| Tracker firmware (Nano ESP32) | Built; 0 warnings on ESP32 core 3.3.12 and 4.0.0 and in PlatformIO | 215 PC tests incl. a closed-loop lamp-sweep twin; independent review, 11 issues fixed ([tests](firmware/TESTS.md)) | First flash and W1–W8 on Wed 25 Nov |
-| Data link to ThingSpeak | Built, inside the tracker firmware | 129/129 end-to-end checks in virtual time ([results](tests/e2e/results/e2e_summary.md)) | First real upload; 24 h run from 26 Nov |
-| Nightly analysis (MATLAB) | Live on ThingSpeak, 00:20 UTC | Daily rows identical to the Python reference ([analysis](analysis/README.md)) | Check channel 2 has new rows on 20 Nov |
-| Phone dashboard | Live, with servo wording and V_supply | 32 unit and 9 real-Chrome tests incl. accessibility ([dashboard](dashboard/README.md)) | Real data once the board uploads |
-| Energy model | Done; modelled, not measured | [Power budget](docs/energy/power_budget.md) | Replace with bench numbers (M2–M5, M10–M13) |
-| Hardware | Parts arrived 19 Nov | — | Confirm the bench parts; servo switch (CH); photodiode resistors for 3.3 V (CO) |
-| Light sleep | Not started | [Sleep test sketch](firmware/tools/sleep_test/sleep_test.ino) ready | After M2/M4; needed for a net gain in winter |
-| Report | LA's draft on OneDrive; AM's sections drafted | [Report plan](docs/REPORT_PLAN_AM.md), [AM sections draft](docs/report/AM_REPORT_SECTIONS_DRAFT_v2.md) | Drafts Fri 4 Dec; upload Fri 11 Dec before 4 pm |
-| AI log | AM's sessions logged verbatim | [AI logs](#where-everything-is) | Everyone back-fills theirs by 26 Nov |
+| Tracker firmware (Chimdi's, Nano ESP32) | Tracks the lamp; shakes | Video 27 Nov (group chat) | Constrain target, deadband, balance the panel ([review](firmware/integration_chimdi/REVIEW_77558f0.md)) |
+| Data link inside Chimdi's firmware | Written, builds, tested on a PC | 176 host-test checks; end-to-end PASS; independent review ([integration](firmware/integration_chimdi/INTEGRATION.md)) | Merge with CO; confirm the sensor map; flash; D1–D10 |
+| Nightly analysis (MATLAB) | Live on ThingSpeak, 00:20 UTC | Daily rows match the Python reference ([analysis](analysis/README.md)) | Writes zeros until real data arrives |
+| Phone dashboard | Live | 32 unit and 9 real-Chrome tests ([dashboard](dashboard/README.md)) | Real data from the board |
+| Energy model | Done; modelled, not measured | [Power budget](docs/energy/power_budget.md) | Measured P_use from the own-use channel (3 Dec) |
+| AM's full tracker firmware (19 Nov) | Not adopted; kept as the tested reference | 215 PC tests ([tests](firmware/TESTS.md)) | — |
+| Report | Lem's skeleton matches the official structure | [Criteria and plan](docs/team/REPORT_CRITERIA_AND_PLAN.md) | Agree the split; drafts Fri 4 Dec; upload Fri 11 Dec |
+| Minutes, action log, AI log | Behind: no minutes for 25/11, 26/11; 6 AI-usage entries | Notion | Back-fill this week; everyone logs their AI use |
 
 ## What we've done
 
 | Date | What | Where |
 | --- | --- | --- |
+| 30 Nov | Data link for Chimdi's firmware (drop-in transmission, tests, bench steps), review of his code, official report criteria with a page budget and plan, report drafts and evidence pack | [Integration](firmware/integration_chimdi/INTEGRATION.md), [plan](docs/team/REPORT_CRITERIA_AND_PLAN.md), [status](docs/team/STATUS_2026-11-30.md) |
+| 23–29 Nov | Report criteria released; prototype built (25 Nov); Chimdi's firmware tracks but shakes (27 Nov); printed sunflower tower (29 Nov) | Group chat, SurreyLearn |
 | 19 Nov, evening | Everything gathered in this repo: team status, marks playbook, report draft, this page | This page |
 | 19 Nov | Tracker firmware (transmission, sensing, servo, control), servo update, V_supply rename, energy model with the servo, Wednesday bench plan; pushed to GitHub | [firmware/tracker](firmware/tracker/README.md), [runbook](docs/BENCH_RUNBOOK_26NOV.md) |
 | 19 Nov | Parts arrived; subsystems picked in the group chat | [Status](docs/team/STATUS_2026-11-19.md) |
@@ -49,26 +49,28 @@ Full status, the BOM table, owners and to-dos: [docs/team/STATUS_2026-11-19.md](
 
 | When | Who | What |
 | --- | --- | --- |
-| Mon 23 Nov | AA + CO | Say which parts are on the bench; update the BOM against £125 |
-| Mon 23 Nov | CH | Build the servo power switch; mount the servo with the panel balanced |
-| Mon 23 Nov | CO | Review `sensing.cpp` and `control.cpp`; set the photodiode resistors for 3.3 V |
-| Mon 23 Nov | AO | Wire both panels to their 15 Ω loads and to sensors #1 and #2 |
-| Mon 23 Nov | LA | Book the lamp, stand and inclinometer; confirm the room |
-| Wed 25 Nov | All | Integration test W1–W8 ([runbook](docs/BENCH_RUNBOOK_26NOV.md), [bench card](docs/BENCH_CARD_26NOV.md)) |
-| Thu 26 Nov | All | Lab S1–S7: calibration, first P_use numbers, start the 24 h run; minute the decisions |
-| Thu 3 Dec | AM, CO, each lead | Light-sleep firmware; five tracked-vs-fixed runs; one decision matrix per lead; AI log back-filled |
-| 4–11 Dec | All | Drafts Fri 4 Dec, results freeze Tue 8 Dec, everyone uploads Fri 11 Dec before 4 pm |
-| Mon 25 Jan | All | Presentation and live demo |
+| Tue 1 Dec | LA + all | Agree the section split, page budget and editor ([plan](docs/team/REPORT_CRITERIA_AND_PLAN.md)); back-fill the minutes for 25/11 and 26/11 |
+| Tue 1 Dec | CO + AM | Review and merge the data link (`am/transmission`); fixes from the review |
+| Tue 1 Dec | CH | Balance the panel; re-test the shaking; ask Lawrence for a metal-gear servo from stock |
+| Wed 2 Dec | CO + AM | Flash; bench steps D1–D6 (first real upload to the dashboard) |
+| Thu 3 Dec | All | Calibration run 900, tracking runs 1–5, P_use by state, pointing error; minutes |
+| Fri 4 Dec | Everyone | First drafts in the .docx, own words, initialled |
+| Tue 8 Dec | LA | Results freeze |
+| Fri 11 Dec | Everyone | Upload "Group 8 Final Group Report.pdf" before 4 pm |
+| Mon 25 Jan | All | Presentation (≤15 min) + 5 min dashboard demo; peer marking by 12:00 |
 
 ## Where everything is
 
 **Team**
 
-- [Team status, 19 Nov](docs/team/STATUS_2026-11-19.md): TL;DR, BOM against the block diagram, what we missed, owners, to-dos, messages
+- [Team status, 30 Nov](docs/team/STATUS_2026-11-30.md): TL;DR, what happened since 19 Nov, what is built, AM's to-dos, messages
+- [Report criteria (23 Nov) and plan to 11 Dec](docs/team/REPORT_CRITERIA_AND_PLAN.md): marks map, page budget, proposed section split, risks
+- [Team status, 19 Nov](docs/team/STATUS_2026-11-19.md): BOM against the block diagram (older)
 - [Marks playbook](docs/team/MARKS_PLAYBOOK.md): how the marks work, what the report is marked on, page budget, brief feedback mapped to fixes, lab plan, presentation, decisions
 
 **Firmware**
 
+- **[Data link for Chimdi's firmware](firmware/integration_chimdi/INTEGRATION.md)** (the group's firmware): drop-in `transmission.h/.cpp`, bench steps D1–D8, [patches](firmware/integration_chimdi/patches), [review of his code](firmware/integration_chimdi/REVIEW_77558f0.md)
 - [Tracker firmware](firmware/tracker/README.md): wiring, servo switch, serial commands, first power-up. Start here for Wednesday.
 - [Firmware overview](firmware/README.md) · [interface between control and the data link](firmware/INTERFACE.md) · [tests and results](firmware/TESTS.md)
 - Pins and settings: [`firmware/tracker/config.h`](firmware/tracker/config.h)
@@ -89,15 +91,17 @@ Full status, the BOM table, owners and to-dos: [docs/team/STATUS_2026-11-19.md](
 
 **Report**
 
-- [AM's report plan](docs/REPORT_PLAN_AM.md) · [AM's report sections, draft v2](docs/report/AM_REPORT_SECTIONS_DRAFT_v2.md)
+- [AM's report sections, draft v3 (new structure)](docs/report/AM_REPORT_SECTIONS_DRAFT_v3.md) · [evidence pack for Ch 2 / Ch 5 + Gantt](docs/report/GROUP_CH2_CH5_EVIDENCE_PACK.md) (AI-assisted drafts: rewrite in your own words)
+- [AM's report plan](docs/REPORT_PLAN_AM.md) · [AM's report sections, draft v2](docs/report/AM_REPORT_SECTIONS_DRAFT_v2.md) (old 1.8-page budget)
 - [Data-link objectives, traceability and FMEA](docs/AM_OBJECTIVES_FMEA.md) · [data management plan v2](docs/DMP_v2.md) · [data-host decision matrix](docs/decisions/data_host_matrix.md)
 
 **AI logs** (verbatim prompts and what was checked)
 
-- [13 Nov](docs/AI_LOG_ENTRY_2026-11-13.md) · [19 Nov, morning](docs/AI_LOG_ENTRY_2026-11-19.md) · [19 Nov, afternoon](docs/AI_LOG_ENTRY_2026-11-19b.md) · [19 Nov, evening](docs/AI_LOG_ENTRY_2026-11-19c.md)
+- [13 Nov](docs/AI_LOG_ENTRY_2026-11-13.md) · [19 Nov, morning](docs/AI_LOG_ENTRY_2026-11-19.md) · [19 Nov, afternoon](docs/AI_LOG_ENTRY_2026-11-19b.md) · [19 Nov, evening](docs/AI_LOG_ENTRY_2026-11-19c.md) · [30 Nov](docs/AI_LOG_ENTRY_2026-11-30.md)
 
 **Outside this repo**
 
+- [Chimdi's firmware repo](https://github.com/Chimdi-O/Sun-Tracking-Solar-Panel) (the code on the tracker)
 - The group chat (WhatsApp) and the [Notion workspace]([Notion link removed]): minutes, action log, AI-usage database, block diagram, BOM
 - LA's final report draft (.docx on OneDrive)
 - SurreyLearn (university login): briefs, slides, sample reports, submission folders
