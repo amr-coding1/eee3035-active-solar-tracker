@@ -41,16 +41,35 @@ The lead model's prompts to each agent and the agents' raw outputs are in the se
 6. **Untraced figure value settled from the source.** The figures agent could not trace the 100 ms tracking period. It is in CO's `main.cpp` line 19 (`track_task {100, ...}`).
 7. **A test of the AI's own was wrong, not the code.** A hand-computed test expected the net gain shown as "10.0". With U = 0.20 the GUM rounding rule gives "10.00", as the code did.
 8. **Experimental-design risk caught while writing the bench card.** With the laptop's USB connected, the Nano can draw its current around the INA219 branch, so P_use and the net gain would be biased. The card puts every counted run on the power bank (this is also bench step D8). It also restores 5-minute uploads before the runs, because the model assumes them.
-9. **Independent review of `report_results.py`:** see the section below.
+9. **Independent review of `report_results.py`:** it found two high-severity faults that the AI's own 20 tests had passed. Handling minutes inside a run would have distorted k_cal, and the serial log could not count uploads made with the USB unplugged, which the bench card itself required. See the section below. This is the same pattern as the review of the transmission module that morning.
 
 ## Independent review
 
-Pending at the time of writing; summarised here when the review agent reports. File: `docs/research/review_report_results_2026-11-30.md`.
+A separate agent (Claude Fable 5.2), which had not written the code, reviewed `report_results.py`, `lab_sim.py` and the tests against the draft, the bench card and the firmware. It ran every reproduction and wrote `docs/research/review_report_results_2026-11-30.md`. It found 2 high, 6 medium and 12 low issues, and confirmed the core metrology (gain cancellation, the offset term, the k sensitivity, Welch-Satterthwaite, the window paging against the mock).
+
+- **H1:** minutes spent handling the panels after a run kept that run's id and could move k_cal from 1.041 to 0.93.
+- **H2:** with the USB unplugged the serial log misses most uploads, so the upload count and first-upload time would have been wrong.
+- **M1–M6:** null powers counted as zero; a measured offset used only as a limit; P_use depending on the time window; a forgotten panel letter not detected; U (k = 2) under small degrees of freedom; k_cal assumed independent of light level.
+
+The lead model fixed all eight. It also fixed the lows except L7, where equal weighting of runs is kept as conservative:
+
+- **H1:** the card now ends every run with `tx run 0`; `--trim` uses the hand-written times; out-of-line calibration blocks and low-P_use minutes are flagged.
+- **H2:** patch 0003 adds upload counters since boot to `tx status` and builds on both platforms. The script reads several logs, dates them from the NTP line or the file name, and reports "at least N" when it only has upload lines.
+- **M1–M6:**
+  - minutes missing a power are left out and reported;
+  - `--zero` subtracts the measured offsets;
+  - P_use statistics use the minutes inside runs only;
+  - disagreeing calibration runs and a missing panel letter raise warnings, and the k_cal key shows only the values used;
+  - U = t95(nu_eff) u_c;
+  - a light-level term enters the budget.
+
+Fifteen new tests cover the findings.
 
 ## Verification
 
 - **By the AI:**
-  - `python3 -m pytest -q analysis/py`: 61 passed (41 existing, 20 new);
+  - `python3 -m pytest -q analysis/py`: 76 passed (41 existing, 35 new);
+  - the firmware with patch 0003 builds without warnings on espressif32 6.9.0 and 8.0.0, and the three patches apply cleanly to a fresh checkout of CO's commit 77558f0;
   - on the simulated session the pipeline recovers the known k_cal for both panel positions within U, the panel ratio (1.03) and channel ratio (1.01) within 0.3 %, and every run's true gain within U;
   - a Monte Carlo of the measurement chain (channel gains, calibration noise, offsets) matches the analytic budget within 3 %;
   - reading through the mock ThingSpeak, with the window splitting forced, gives the same results as reading the records directly;

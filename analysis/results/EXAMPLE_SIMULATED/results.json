@@ -1,182 +1,216 @@
 {
- "generated_utc": "2026-11-30 07:44 UTC",
+ "generated_utc": "2026-11-30 08:08 UTC",
  "contract": "1.5",
- "n_records": 370,
+ "n_records": 255,
  "duplicates_dropped": 0,
- "n_sim": 370,
+ "n_sim": 255,
  "simulated": true,
  "first_utc": "2026-12-03 10:00 UTC",
- "last_utc": "2026-12-03 16:09 UTC",
- "v_supply_mean_V": 4.9713972972972975,
+ "last_utc": "2026-12-03 14:14 UTC",
+ "v_supply_mean_V": 4.971858823529412,
+ "load_ohm": 15.0,
  "calibration": {
   "A": {
    "panel": "A",
    "runs": [
     900
    ],
-   "n_minutes": 40,
-   "E_trk_Wh": 0.27364000000000005,
-   "E_fix_Wh": 0.26266,
+   "n_minutes": 35,
+   "E_trk_Wh": 0.24315666666666666,
+   "E_fix_Wh": 0.23349,
    "offset_sums": [
-    99.07482360483404,
-    16.418400000000005,
-    97.0623015617815,
-    15.759600000000002
+    87.38642737730525,
+    14.589400000000003,
+    85.63070319447964,
+    14.009400000000005
    ],
-   "k_cal": 1.0418030914490217,
-   "u_rel": 0.0023800623636827953,
-   "dof": 7,
+   "k_cal": 1.0414007737661857,
+   "u_rel": 0.0022319149564001884,
+   "dof": 6,
    "block_min": 5,
-   "n_blocks": 8,
+   "n_blocks": 7,
    "blocks": [
     {
      "t": 1796292300000,
-     "ratio": 1.0333136444181923
+     "ratio": 1.0333136444181923,
+     "p_fix_mW": 338.6
     },
     {
      "t": 1796292600000,
-     "ratio": 1.0356546561103033
+     "ratio": 1.0369571758098488,
+     "p_fix_mW": 398.84
     },
     {
      "t": 1796292900000,
-     "ratio": 1.036423998102917
+     "ratio": 1.037641039696679,
+     "p_fix_mW": 437.82
     },
     {
      "t": 1796293200000,
-     "ratio": 1.0417021658221604
+     "ratio": 1.0423545032086745,
+     "p_fix_mW": 451.9
     },
     {
      "t": 1796293500000,
-     "ratio": 1.0399443472016516
+     "ratio": 1.0418320332101638,
+     "p_fix_mW": 438.41999999999996
     },
     {
      "t": 1796293800000,
-     "ratio": 1.045804794520548
+     "ratio": 1.047042875790742,
+     "p_fix_mW": 398.36
     },
     {
      "t": 1796294100000,
-     "ratio": 1.0492536509134018
-    },
-    {
-     "t": 1796294400000,
-     "ratio": 1.0532312622396298
+     "ratio": 1.0511333372788068,
+     "p_fix_mW": 337.94
     }
    ],
-   "n_sim": 40,
-   "method": "standard error over 8 blocks of 5 min"
+   "n_sim": 35,
+   "method": "standard error over 7 blocks of 5 min",
+   "k_by_run": {
+    "900": 1.0414007737661857
+   },
+   "outliers": [],
+   "slope_per_mW": -1.4200630294022695e-05,
+   "slope_se": 5.8233123488280985e-05,
+   "p_fix_mean_mW": 400.2685714285714
   },
   "B": {
    "panel": "B",
    "runs": [
     901
    ],
-   "n_minutes": 40,
-   "E_trk_Wh": 0.25849833333333333,
-   "E_fix_Wh": 0.26375000000000004,
+   "n_minutes": 35,
+   "E_trk_Wh": 0.23599,
+   "E_fix_Wh": 0.240265,
    "offset_sums": [
-    96.30624079677898,
-    15.5099,
-    97.2780872867836,
-    15.825000000000001
+    86.09272718391156,
+    14.159400000000002,
+    86.86992204603827,
+    14.415900000000002
    ],
-   "k_cal": 0.9800884676145339,
-   "u_rel": 0.0017685644499183314,
-   "dof": 7,
+   "k_cal": 0.9822071462759869,
+   "u_rel": 0.002085935504850085,
+   "dof": 6,
    "block_min": 5,
-   "n_blocks": 8,
+   "n_blocks": 7,
    "blocks": [
     {
+     "t": 1796302500000,
+     "ratio": 0.9739189726689016,
+     "p_fix_mW": 351.98
+    },
+    {
+     "t": 1796302800000,
+     "ratio": 0.9768466941147976,
+     "p_fix_mW": 412.9
+    },
+    {
      "t": 1796303100000,
-     "ratio": 0.9756725146198831
+     "ratio": 0.9813467803114819,
+     "p_fix_mW": 448.18
     },
     {
      "t": 1796303400000,
-     "ratio": 0.9768823246106921
+     "ratio": 0.9830435345385511,
+     "p_fix_mW": 463.53999999999996
     },
     {
      "t": 1796303700000,
-     "ratio": 0.9754674005884031
+     "ratio": 0.983432530869681,
+     "p_fix_mW": 450.28000000000003
     },
     {
      "t": 1796304000000,
-     "ratio": 0.9774906586233285
+     "ratio": 0.9875676466286383,
+     "p_fix_mW": 410.21999999999997
     },
     {
      "t": 1796304300000,
-     "ratio": 0.9790901764126443
-    },
-    {
-     "t": 1796304600000,
-     "ratio": 0.9830613019548302
-    },
-    {
-     "t": 1796304900000,
-     "ratio": 0.9862039463130315
-    },
-    {
-     "t": 1796305200000,
-     "ratio": 0.9880457075886316
+     "ratio": 0.9890776699029126,
+     "p_fix_mW": 346.08000000000004
     }
    ],
-   "n_sim": 40,
-   "method": "standard error over 8 blocks of 5 min"
+   "n_sim": 35,
+   "method": "standard error over 7 blocks of 5 min",
+   "k_by_run": {
+    "901": 0.9822071462759869
+   },
+   "outliers": [],
+   "slope_per_mW": 6.654010408168316e-06,
+   "slope_se": 5.124420348562396e-05,
+   "p_fix_mean_mW": 411.8828571428571
   }
  },
  "calibration_split": {
-  "panel_ratio_A_over_B": 1.0310035992179885,
-  "channel_ratio": 1.0104747376626275
+  "panel_ratio_A_over_B": 1.0296921532059389,
+  "channel_ratio": 1.0113709913431816
  },
  "runs": [
   {
    "run": 1,
    "panel": "A",
-   "label": "lamp 5 positions",
+   "label": "A, 7 lamp positions",
    "pooled": true,
-   "n_minutes": 40,
-   "expected": 40,
+   "dark": false,
+   "trimmed": false,
+   "n_minutes": 35,
+   "n_records": 35,
+   "n_missing_power": 0,
+   "expected": 35,
    "completeness_pct": 100.0,
-   "E_trk_Wh": 0.31182666666666664,
-   "E_fix_Wh": 0.263555,
-   "E_use_Wh": 0.1983416666666667,
-   "k_cal": 1.0418030914490217,
+   "E_trk_Wh": 0.2733350000000001,
+   "E_fix_Wh": 0.23471000000000009,
+   "E_use_Wh": 0.1761933333333333,
+   "k_cal": 1.0414007737661857,
    "calibrated": true,
-   "gross_raw_pct": 18.315595100326938,
-   "mae_deg": 0.5700000000000003,
-   "moves": 5,
-   "first_utc": "2026-12-03 10:50 UTC",
-   "last_utc": "2026-12-03 11:29 UTC",
-   "n_sim": 40,
-   "p_use_mean_mW": 297.5125,
-   "E_trk_corr_Wh": 0.29931439945427074,
-   "gross_pct": 13.568097533444924,
-   "gross_u95": 0.5496030368467714,
-   "net_pct": -61.688174086014655,
-   "net_u95": 4.408569243569829,
+   "gross_raw_pct": 16.45647820714925,
+   "mae_deg": 0.5800000000000002,
+   "moves": 7,
+   "first_utc": "2026-12-03 10:45 UTC",
+   "last_utc": "2026-12-03 11:19 UTC",
+   "n_sim": 35,
+   "tracking_share": 1.0,
+   "p_use_mean_mW": 302.0457142857142,
+   "E_trk_corr_Wh": 0.2624685969950787,
+   "gross_pct": 11.826763663703543,
+   "gross_u95": 0.6126396793262416,
+   "net_pct": -63.24176061448369,
+   "net_u95": 4.2498150057978235,
    "budget": {
-    "G": 0.13568097533444923,
-    "F": 0.7525627161945958,
-    "N": -0.6168817408601466,
-    "E_trk": 0.31182666666666664,
-    "E_trk_corr": 0.29931439945427074,
-    "E_fix": 0.263555,
-    "E_use": 0.1983416666666667,
-    "n_minutes": 40,
+    "G": 0.11826763663703543,
+    "F": 0.7506852427818723,
+    "N": -0.6324176061448369,
+    "E_trk": 0.2733350000000001,
+    "E_trk_corr": 0.2624685969950787,
+    "E_fix": 0.23471000000000009,
+    "E_use": 0.1761933333333333,
+    "n_minutes": 35,
     "n_runs": 1,
     "terms": [
      {
       "source": "k_cal, panel A on the tracker (runs 900)",
       "type": "A",
       "dist": "normal",
-      "u_gross": 0.0027029915465440917,
-      "u_net": 0.0027029915465440917,
-      "dof": 7
+      "u_gross": 0.0024958782634684905,
+      "u_net": 0.0024958782634684905,
+      "dof": 6
+     },
+     {
+      "source": "k_cal against light level (slope of the calibration ratio, A: -0.014 /W)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00043735632850253433,
+      "u_net": 0.00043735632850253433,
+      "dof": null
      },
      {
       "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 0.0004887076166179192,
-      "u_net": 0.0004887076166179192,
+      "u_gross": 0.00043064588516185945,
+      "u_net": 0.00043064588516185945,
       "dof": null
      },
      {
@@ -184,7 +218,7 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.007525627161945958,
+      "u_net": 0.007506852427818724,
       "dof": null
      },
      {
@@ -192,34 +226,42 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.02053526535600581,
+      "u_net": 0.020178475645029878,
       "dof": null
      },
      {
       "source": "resolution (0.1 mA current LSB)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 8.117276360115853e-05,
-      "u_net": 9.941592591720075e-05,
+      "u_gross": 8.526962272666375e-05,
+      "u_net": 0.00010443353311997709,
       "dof": null
      }
     ],
     "gross": {
-     "u_c": 0.002748015184233857,
-     "U": 0.005496030368467714,
-     "nu_eff": 7.478178073441593,
-     "k_t": 2.334818845118707,
-     "U_t": 0.006416117638821564
+     "u_c": 0.00257165620779732,
+     "nu_eff": 6.762531371910357,
+     "k": 2.382276750168643,
+     "U": 0.006126396793262416,
+     "U2": 0.00514331241559464
     },
     "net": {
-     "u_c": 0.022042846217849146,
-     "U": 0.04408569243569829,
-     "nu_eff": 30959.217362277846,
-     "k_t": 1.96,
-     "U_t": 0.043203978586984326
+     "u_c": 0.021682729621417464,
+     "nu_eff": 34175.389451368676,
+     "k": 1.96,
+     "U": 0.04249815005797823,
+     "U2": 0.04336545924283493
     },
     "k_by_panel": {
-     "A": 1.0418030914490217
+     "A": 1.0414007737661857
+    },
+    "k_info": {
+     "A": {
+      "k": 1.0414007737661857,
+      "u_rel": 0.0022319149564001884,
+      "dof": 6,
+      "calibrated": true
+     }
     },
     "calibrated": true
    }
@@ -227,53 +269,66 @@
   {
    "run": 2,
    "panel": "A",
-   "label": "lamp 5 positions",
+   "label": "A, 7 lamp positions",
    "pooled": true,
-   "n_minutes": 40,
-   "expected": 40,
+   "dark": false,
+   "trimmed": false,
+   "n_minutes": 35,
+   "n_records": 35,
+   "n_missing_power": 0,
+   "expected": 35,
    "completeness_pct": 100.0,
-   "E_trk_Wh": 0.31118000000000007,
-   "E_fix_Wh": 0.263345,
-   "E_use_Wh": 0.1987283333333334,
-   "k_cal": 1.0418030914490217,
+   "E_trk_Wh": 0.274545,
+   "E_fix_Wh": 0.2360316666666667,
+   "E_use_Wh": 0.17624833333333334,
+   "k_cal": 1.0414007737661857,
    "calibrated": true,
-   "gross_raw_pct": 18.16438512217816,
-   "mae_deg": 0.54,
-   "moves": 5,
-   "first_utc": "2026-12-03 11:35 UTC",
-   "last_utc": "2026-12-03 12:14 UTC",
-   "n_sim": 40,
-   "p_use_mean_mW": 298.09250000000003,
-   "E_trk_corr_Wh": 0.2986936807484286,
-   "gross_pct": 13.422954963423873,
-   "gross_u95": 0.5486225275836758,
-   "net_pct": -62.04015743033086,
-   "net_u95": 4.412911609605958,
+   "gross_raw_pct": 16.317019608950755,
+   "mae_deg": 0.6400000000000002,
+   "moves": 7,
+   "first_utc": "2026-12-03 11:25 UTC",
+   "last_utc": "2026-12-03 11:59 UTC",
+   "n_sim": 35,
+   "tracking_share": 1.0,
+   "p_use_mean_mW": 302.14,
+   "E_trk_corr_Wh": 0.2636304935775288,
+   "gross_pct": 11.692849226810864,
+   "gross_u95": 0.6121176321095625,
+   "net_pct": -62.978628470390774,
+   "net_u95": 4.226580295681084,
    "budget": {
-    "G": 0.13422954963423872,
-    "F": 0.7546311239375473,
-    "N": -0.6204015743033086,
-    "E_trk": 0.31118000000000007,
-    "E_trk_corr": 0.2986936807484286,
-    "E_fix": 0.263345,
-    "E_use": 0.1987283333333334,
-    "n_minutes": 40,
+    "G": 0.11692849226810864,
+    "F": 0.7467147769720164,
+    "N": -0.6297862847039077,
+    "E_trk": 0.274545,
+    "E_trk_corr": 0.2636304935775288,
+    "E_fix": 0.2360316666666667,
+    "E_use": 0.17624833333333334,
+    "n_minutes": 35,
     "n_runs": 1,
     "terms": [
      {
       "source": "k_cal, panel A on the tracker (runs 900)",
       "type": "A",
       "dist": "normal",
-      "u_gross": 0.0026995370628613386,
-      "u_net": 0.0026995370628613386,
-      "dof": 7
+      "u_gross": 0.002492889407122704,
+      "u_net": 0.002492889407122704,
+      "dof": 6
+     },
+     {
+      "source": "k_cal against light level (slope of the calibration ratio, A: -0.014 /W)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00045434738550929974,
+      "u_net": 0.00045434738550929974,
+      "dof": null
      },
      {
       "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 0.00048017398951266145,
-      "u_net": 0.00048017398951266145,
+      "u_gross": 0.0004476147673047349,
+      "u_net": 0.0004476147673047349,
       "dof": null
      },
      {
@@ -281,7 +336,7 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.0075463112393754726,
+      "u_net": 0.007467147769720164,
       "dof": null
      },
      {
@@ -289,185 +344,109 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.02055164085478027,
+      "u_net": 0.02006548564237128,
       "dof": null
      },
      {
       "source": "resolution (0.1 mA current LSB)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 8.123749344359428e-05,
-      "u_net": 9.949520345974992e-05,
+      "u_gross": 8.479215281922023e-05,
+      "u_net": 0.00010384875429959183,
       "dof": null
      }
     ],
     "gross": {
-     "u_c": 0.002743112637918379,
-     "U": 0.005486225275836758,
-     "nu_eff": 7.463034105920797,
-     "k_t": 2.3357153826590142,
-     "U_t": 0.006407130384752304
+     "u_c": 0.0025745830404072644,
+     "nu_eff": 6.826008394347511,
+     "k": 2.377540838662301,
+     "U": 0.006121176321095625,
+     "U2": 0.005149166080814529
     },
     "net": {
-     "u_c": 0.02206455804802979,
-     "U": 0.04412911609605958,
-     "nu_eff": 31240.774653949797,
-     "k_t": 1.96,
-     "U_t": 0.04324653377413839
+     "u_c": 0.02156418518204635,
+     "nu_eff": 33594.749903865486,
+     "k": 1.96,
+     "U": 0.042265802956810844,
+     "U2": 0.0431283703640927
     },
     "k_by_panel": {
-     "A": 1.0418030914490217
+     "A": 1.0414007737661857
+    },
+    "k_info": {
+     "A": {
+      "k": 1.0414007737661857,
+      "u_rel": 0.0022319149564001884,
+      "dof": 6,
+      "calibrated": true
+     }
     },
     "calibrated": true
    }
   },
   {
    "run": 3,
-   "panel": "A",
-   "label": "lamp 5 positions",
-   "pooled": true,
-   "n_minutes": 40,
-   "expected": 40,
-   "completeness_pct": 100.0,
-   "E_trk_Wh": 0.3076583333333332,
-   "E_fix_Wh": 0.2600083333333334,
-   "E_use_Wh": 0.19845,
-   "k_cal": 1.0418030914490217,
-   "calibrated": true,
-   "gross_raw_pct": 18.32633569436869,
-   "mae_deg": 0.6849999999999998,
-   "moves": 5,
-   "first_utc": "2026-12-03 12:20 UTC",
-   "last_utc": "2026-12-03 12:59 UTC",
-   "n_sim": 40,
-   "p_use_mean_mW": 297.67499999999995,
-   "E_trk_corr_Wh": 0.29531332346635464,
-   "gross_pct": 13.57840715349683,
-   "gross_u95": 0.5480208366410125,
-   "net_pct": -62.74606962609355,
-   "net_u95": 4.467866577662537,
-   "budget": {
-    "G": 0.1357840715349683,
-    "F": 0.7632447677959038,
-    "N": -0.6274606962609355,
-    "E_trk": 0.3076583333333332,
-    "E_trk_corr": 0.29531332346635464,
-    "E_fix": 0.2600083333333334,
-    "E_use": 0.19845,
-    "n_minutes": 40,
-    "n_runs": 1,
-    "terms": [
-     {
-      "source": "k_cal, panel A on the tracker (runs 900)",
-      "type": "A",
-      "dist": "normal",
-      "u_gross": 0.0027032369219307855,
-      "u_net": 0.0027032369219307855,
-      "dof": 7
-     },
-     {
-      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.00044035335701485474,
-      "u_net": 0.00044035335701485474,
-      "dof": null
-     },
-     {
-      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.0076324476779590375,
-      "dof": null
-     },
-     {
-      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.020815378459288263,
-      "dof": null
-     },
-     {
-      "source": "resolution (0.1 mA current LSB)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 8.228000786219671e-05,
-      "u_net": 0.00010077201764728503,
-      "dof": null
-     }
-    ],
-    "gross": {
-     "u_c": 0.002740104183205063,
-     "U": 0.005480208366410126,
-     "nu_eff": 7.389752626627316,
-     "k_t": 2.340105629503047,
-     "U_t": 0.006412133224543016
-    },
-    "net": {
-     "u_c": 0.022339332888312687,
-     "U": 0.044678665776625374,
-     "nu_eff": 32646.933668845737,
-     "k_t": 1.96,
-     "U_t": 0.04378509246109286
-    },
-    "k_by_panel": {
-     "A": 1.0418030914490217
-    },
-    "calibrated": true
-   }
-  },
-  {
-   "run": 4,
    "panel": "B",
-   "label": "lamp 5 positions",
+   "label": "B, 7 lamp positions",
    "pooled": true,
-   "n_minutes": 40,
-   "expected": 40,
+   "dark": false,
+   "trimmed": false,
+   "n_minutes": 35,
+   "n_records": 35,
+   "n_missing_power": 0,
+   "expected": 35,
    "completeness_pct": 100.0,
-   "E_trk_Wh": 0.29289999999999994,
-   "E_fix_Wh": 0.26268499999999995,
-   "E_use_Wh": 0.19868166666666665,
-   "k_cal": 0.9800884676145339,
+   "E_trk_Wh": 0.2593516666666667,
+   "E_fix_Wh": 0.236765,
+   "E_use_Wh": 0.17600499999999997,
+   "k_cal": 0.9822071462759869,
    "calibrated": true,
-   "gross_raw_pct": 11.502369758455945,
-   "mae_deg": 0.58,
-   "moves": 5,
-   "first_utc": "2026-12-03 13:50 UTC",
-   "last_utc": "2026-12-03 14:29 UTC",
-   "n_sim": 40,
-   "p_use_mean_mW": 298.0224999999999,
-   "E_trk_corr_Wh": 0.29885057285991523,
-   "gross_pct": 13.76765816849661,
-   "gross_u95": 0.414151226885622,
-   "net_pct": -61.867291168795845,
-   "net_u95": 4.409049025356918,
+   "gross_raw_pct": 9.539698294370663,
+   "mae_deg": 0.7657142857142856,
+   "moves": 7,
+   "first_utc": "2026-12-03 13:35 UTC",
+   "last_utc": "2026-12-03 14:09 UTC",
+   "n_sim": 35,
+   "tracking_share": 1.0,
+   "p_use_mean_mW": 301.72285714285704,
+   "E_trk_corr_Wh": 0.26404986733194913,
+   "gross_pct": 11.524029029607053,
+   "gross_u95": 0.5699641824939145,
+   "net_pct": -62.81339415371817,
+   "net_u95": 4.208184322615886,
    "budget": {
-    "G": 0.1376765816849661,
-    "F": 0.7563494933729246,
-    "N": -0.6186729116879585,
-    "E_trk": 0.29289999999999994,
-    "E_trk_corr": 0.29885057285991523,
-    "E_fix": 0.26268499999999995,
-    "E_use": 0.19868166666666665,
-    "n_minutes": 40,
+    "G": 0.11524029029607052,
+    "F": 0.7433742318332522,
+    "N": -0.6281339415371817,
+    "E_trk": 0.2593516666666667,
+    "E_trk_corr": 0.26404986733194913,
+    "E_fix": 0.236765,
+    "E_use": 0.17600499999999997,
+    "n_minutes": 35,
     "n_runs": 1,
     "terms": [
      {
       "source": "k_cal, panel B on the tracker (runs 901)",
       "type": "A",
       "dist": "normal",
-      "u_gross": 0.0020120543578726396,
-      "u_net": 0.0020120543578726396,
-      "dof": 7
+      "u_gross": 0.0023263193179678893,
+      "u_net": 0.0023263193179678893,
+      "dof": 6
+     },
+     {
+      "source": "k_cal against light level (slope of the calibration ratio, B: +0.0067 /W)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00017785748589358913,
+      "u_net": 0.00017785748589358913,
+      "dof": null
      },
      {
       "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 0.0004827375005088149,
-      "u_net": 0.0004827375005088149,
+      "u_gross": 0.0003561944471177474,
+      "u_net": 0.0003561944471177474,
       "dof": null
      },
      {
@@ -475,7 +454,7 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.007563494933729245,
+      "u_net": 0.007433742318332523,
       "dof": null
      },
      {
@@ -483,131 +462,42 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.020603277160485416,
+      "u_net": 0.020003336720566655,
       "dof": null
      },
      {
       "source": "resolution (0.1 mA current LSB)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 8.144160386357553e-05,
-      "u_net": 9.974518664981954e-05,
+      "u_gross": 8.452952569077039e-05,
+      "u_net": 0.0001035271030709346,
       "dof": null
      }
     ],
     "gross": {
-     "u_c": 0.00207075613442811,
-     "U": 0.00414151226885622,
-     "nu_eff": 7.853351362644209,
-     "k_t": 2.313712107154155,
-     "U_t": 0.004791133539190056
+     "u_c": 0.002361655050872163,
+     "nu_eff": 6.372939521115996,
+     "k": 2.413409961304153,
+     "U": 0.005699641824939144,
+     "U2": 0.004723310101744326
     },
     "net": {
-     "u_c": 0.022045245126784588,
-     "U": 0.044090490253569176,
-     "nu_eff": 100878.57317415955,
-     "k_t": 1.96,
-     "U_t": 0.043208680448497794
+     "u_c": 0.021470328176611667,
+     "nu_eff": 43534.0100135967,
+     "k": 1.96,
+     "U": 0.04208184322615886,
+     "U2": 0.04294065635322333
     },
     "k_by_panel": {
-     "B": 0.9800884676145339
+     "B": 0.9822071462759869
     },
-    "calibrated": true
-   }
-  },
-  {
-   "run": 5,
-   "panel": "B",
-   "label": "lamp 5 positions",
-   "pooled": true,
-   "n_minutes": 40,
-   "expected": 40,
-   "completeness_pct": 100.0,
-   "E_trk_Wh": 0.29531833333333335,
-   "E_fix_Wh": 0.2652933333333333,
-   "E_use_Wh": 0.19780833333333336,
-   "k_cal": 0.9800884676145339,
-   "calibrated": true,
-   "gross_raw_pct": 11.31766095391266,
-   "mae_deg": 0.6075000000000002,
-   "moves": 5,
-   "first_utc": "2026-12-03 14:35 UTC",
-   "last_utc": "2026-12-03 15:14 UTC",
-   "n_sim": 40,
-   "p_use_mean_mW": 296.71250000000003,
-   "E_trk_corr_Wh": 0.3013180371891502,
-   "gross_pct": 13.579196809500239,
-   "gross_u95": 0.4150006629318098,
-   "net_pct": -60.98292310807529,
-   "net_u95": 4.36391053761798,
-   "budget": {
-    "G": 0.13579196809500238,
-    "F": 0.7456211991757553,
-    "N": -0.6098292310807529,
-    "E_trk": 0.29531833333333335,
-    "E_trk_corr": 0.3013180371891502,
-    "E_fix": 0.2652933333333333,
-    "E_use": 0.19780833333333336,
-    "n_minutes": 40,
-    "n_runs": 1,
-    "terms": [
-     {
-      "source": "k_cal, panel B on the tracker (runs 901)",
-      "type": "A",
-      "dist": "normal",
-      "u_gross": 0.0020087212972755967,
-      "u_net": 0.0020087212972755967,
-      "dof": 7
-     },
-     {
-      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0005139791379811219,
-      "u_net": 0.0005139791379811219,
-      "dof": null
-     },
-     {
-      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.007456211991757554,
-      "dof": null
-     },
-     {
-      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.02040070812522784,
-      "dof": null
-     },
-     {
-      "source": "resolution (0.1 mA current LSB)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 8.064087944502941e-05,
-      "u_net": 9.876450352480717e-05,
-      "dof": null
+    "k_info": {
+     "B": {
+      "k": 0.9822071462759869,
+      "u_rel": 0.002085935504850085,
+      "dof": 6,
+      "calibrated": true
      }
-    ],
-    "gross": {
-     "u_c": 0.002075003314659049,
-     "U": 0.004150006629318098,
-     "nu_eff": 7.97066364335737,
-     "k_t": 2.3075200635524875,
-     "U_t": 0.004788111780513671
-    },
-    "net": {
-     "u_c": 0.0218195526880899,
-     "U": 0.0436391053761798,
-     "nu_eff": 97454.67460078919,
-     "k_t": 1.96,
-     "U_t": 0.0427663232686562
-    },
-    "k_by_panel": {
-     "B": 0.9800884676145339
     },
     "calibrated": true
    }
@@ -615,53 +505,66 @@
   {
    "run": 11,
    "panel": "A",
-   "label": "Wi-Fi kept on, D9",
-   "pooled": true,
-   "n_minutes": 20,
-   "expected": 20,
+   "label": "Wi-Fi off between uploads, D9",
+   "pooled": false,
+   "dark": false,
+   "trimmed": false,
+   "n_minutes": 30,
+   "n_records": 30,
+   "n_missing_power": 0,
+   "expected": 30,
    "completeness_pct": 100.0,
-   "E_trk_Wh": 0.15392999999999998,
-   "E_fix_Wh": 0.13116833333333333,
-   "E_use_Wh": 0.10127833333333333,
-   "k_cal": 1.0418030914490217,
+   "E_trk_Wh": 0.15675833333333336,
+   "E_fix_Wh": 0.12915833333333335,
+   "E_use_Wh": 0.11402666666666668,
+   "k_cal": 1.0414007737661857,
    "calibrated": true,
-   "gross_raw_pct": 17.353019656675254,
-   "mae_deg": 0.32,
-   "moves": 5,
-   "first_utc": "2026-12-03 15:20 UTC",
-   "last_utc": "2026-12-03 15:39 UTC",
-   "n_sim": 20,
-   "p_use_mean_mW": 303.835,
-   "E_trk_corr_Wh": 0.14775344905715534,
-   "gross_pct": 12.644146115415577,
-   "gross_u95": 0.5438145969588446,
-   "net_pct": -64.56834165475253,
-   "net_u95": 4.439102462737312,
+   "gross_raw_pct": 21.36912058842507,
+   "mae_deg": 0.45000000000000007,
+   "moves": 7,
+   "first_utc": "2026-12-03 12:05 UTC",
+   "last_utc": "2026-12-03 12:34 UTC",
+   "n_sim": 30,
+   "tracking_share": 0.6666666666666666,
+   "p_use_mean_mW": 228.05333333333334,
+   "E_trk_corr_Wh": 0.15052642295090957,
+   "gross_pct": 16.544104484864476,
+   "gross_u95": 0.6449452838597187,
+   "net_pct": -71.74030096064814,
+   "net_u95": 6.422307299495246,
    "budget": {
-    "G": 0.12644146115415578,
-    "F": 0.772124877701681,
-    "N": -0.6456834165475253,
-    "E_trk": 0.15392999999999998,
-    "E_trk_corr": 0.14775344905715534,
-    "E_fix": 0.13116833333333333,
-    "E_use": 0.10127833333333333,
-    "n_minutes": 20,
+    "G": 0.16544104484864475,
+    "F": 0.8828440544551261,
+    "N": -0.7174030096064814,
+    "E_trk": 0.15675833333333336,
+    "E_trk_corr": 0.15052642295090957,
+    "E_fix": 0.12915833333333335,
+    "E_use": 0.11402666666666668,
+    "n_minutes": 30,
     "n_runs": 1,
     "terms": [
      {
       "source": "k_cal, panel A on the tracker (runs 900)",
       "type": "A",
       "dist": "normal",
-      "u_gross": 0.0026810009265848616,
-      "u_net": 0.0026810009265848616,
-      "dof": 7
+      "u_gross": 0.002601165298800353,
+      "u_net": 0.002601165298800353,
+      "dof": 6
+     },
+     {
+      "source": "k_cal against light level (slope of the calibration ratio, A: -0.014 /W)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0009103322304284653,
+      "u_net": 0.0009103322304284653,
+      "dof": null
      },
      {
       "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 0.00043851021329721016,
-      "u_net": 0.00043851021329721016,
+      "u_gross": 0.00047672164314258974,
+      "u_net": 0.00047672164314258974,
       "dof": null
      },
      {
@@ -669,7 +572,7 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.00772124877701681,
+      "u_net": 0.008828440544551262,
       "dof": null
      },
      {
@@ -677,34 +580,42 @@
       "type": "B",
       "dist": "rectangular",
       "u_gross": 0.0,
-      "u_net": 0.02063063440452641,
+      "u_net": 0.031430459231695816,
       "dof": null
      },
      {
       "source": "resolution (0.1 mA current LSB)",
       "type": "B",
       "dist": "rectangular",
-      "u_gross": 0.00011532875236866737,
-      "u_net": 0.00014124829798751592,
+      "u_gross": 0.00014345976261621909,
+      "u_net": 0.0001757016085152691,
       "dof": null
      }
     ],
     "gross": {
-     "u_c": 0.002719072984794223,
-     "U": 0.005438145969588446,
-     "nu_eff": 7.406169438750557,
-     "k_t": 2.3391145572382954,
-     "U_t": 0.0063602232009255496
+     "u_c": 0.002800466016571254,
+     "nu_eff": 8.061218104207104,
+     "k": 2.302992716367101,
+     "U": 0.006449452838597187,
+     "U2": 0.005600932033142508
     },
     "net": {
-     "u_c": 0.02219551231368656,
-     "U": 0.04439102462737312,
-     "nu_eff": 32882.95808589183,
-     "k_t": 1.96,
-     "U_t": 0.043503204134825654
+     "u_c": 0.03276687397701656,
+     "nu_eff": 151084.35235532254,
+     "k": 1.96,
+     "U": 0.06422307299495246,
+     "U2": 0.06553374795403312
     },
     "k_by_panel": {
-     "A": 1.0418030914490217
+     "A": 1.0414007737661857
+    },
+    "k_info": {
+     "A": {
+      "k": 1.0414007737661857,
+      "u_rel": 0.0022319149564001884,
+      "dof": 6,
+      "calibrated": true
+     }
     },
     "calibrated": true
    }
@@ -712,134 +623,77 @@
   {
    "run": 12,
    "panel": "A",
-   "label": "Wi-Fi off between uploads, D9",
+   "label": "lamp off, Wi-Fi kept on, D9",
    "pooled": false,
-   "n_minutes": 20,
-   "expected": 20,
+   "dark": true,
+   "trimmed": false,
+   "n_minutes": 10,
+   "n_records": 10,
+   "n_missing_power": 0,
+   "expected": 10,
    "completeness_pct": 100.0,
-   "E_trk_Wh": 0.1531416666666667,
-   "E_fix_Wh": 0.13020833333333331,
-   "E_use_Wh": 0.07599333333333334,
-   "k_cal": 1.0418030914490217,
+   "E_trk_Wh": 0.0003400000000000001,
+   "E_fix_Wh": 0.00032500000000000004,
+   "E_use_Wh": 0.04843666666666666,
+   "k_cal": 1.0414007737661857,
    "calibrated": true,
-   "gross_raw_pct": 17.612800000000043,
-   "mae_deg": 0.3050000000000003,
-   "moves": 5,
-   "first_utc": "2026-12-03 15:45 UTC",
-   "last_utc": "2026-12-03 16:04 UTC",
-   "n_sim": 20,
-   "p_use_mean_mW": 227.98,
-   "E_trk_corr_Wh": 0.14699674816060032,
-   "gross_pct": 12.893502587341054,
-   "gross_u95": 0.5444707745227105,
-   "net_pct": -45.469377412658964,
-   "net_u95": 4.351562922306022,
-   "budget": {
-    "G": 0.12893502587341055,
-    "F": 0.5836288000000002,
-    "N": -0.4546937741265896,
-    "E_trk": 0.1531416666666667,
-    "E_trk_corr": 0.14699674816060032,
-    "E_fix": 0.13020833333333331,
-    "E_use": 0.07599333333333334,
-    "n_minutes": 20,
-    "n_runs": 1,
-    "terms": [
-     {
-      "source": "k_cal, panel A on the tracker (runs 900)",
-      "type": "A",
-      "dist": "normal",
-      "u_gross": 0.002686935766124567,
-      "u_net": 0.002686935766124567,
-      "dof": 7
-     },
-     {
-      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0004220061909679727,
-      "u_net": 0.0004220061909679727,
-      "dof": null
-     },
-     {
-      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.005836288000000002,
-      "dof": null
-     },
-     {
-      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0,
-      "u_net": 0.020782739945864107,
-      "dof": null
-     },
-     {
-      "source": "resolution (0.1 mA current LSB)",
-      "type": "B",
-      "dist": "rectangular",
-      "u_gross": 0.0001161790481941311,
-      "u_net": 0.0001422896934389183,
-      "dof": null
-     }
-    ],
-    "gross": {
-     "u_c": 0.0027223538726135524,
-     "U": 0.005444707745227105,
-     "nu_eff": 7.376446768715501,
-     "k_t": 2.3409121321681203,
-     "U_t": 0.0063727912084559305
-    },
-    "net": {
-     "u_c": 0.02175781461153011,
-     "U": 0.04351562922306022,
-     "nu_eff": 30097.470038205523,
-     "k_t": 1.96,
-     "U_t": 0.042645316638599017
-    },
-    "k_by_panel": {
-     "A": 1.0418030914490217
-    },
-    "calibrated": true
-   }
+   "gross_raw_pct": 4.6153846153846265,
+   "mae_deg": null,
+   "moves": 0,
+   "first_utc": "2026-12-03 12:40 UTC",
+   "last_utc": "2026-12-03 12:49 UTC",
+   "n_sim": 10,
+   "tracking_share": 0.0,
+   "p_use_mean_mW": 290.61999999999995,
+   "E_trk_corr_Wh": null,
+   "gross_pct": null,
+   "gross_u95": null,
+   "net_pct": null,
+   "net_u95": null,
+   "budget": null
   }
  ],
  "overall": {
-  "G": 0.13497997156074626,
-  "F": 0.7560489285216216,
-  "N": -0.6210689569608754,
-  "E_trk": 1.6728133333333333,
-  "E_trk_corr": 1.6412434627752748,
-  "E_fix": 1.4460549999999999,
-  "E_use": 1.0932883333333334,
-  "n_minutes": 220,
-  "n_runs": 6,
+  "G": 0.11680779154668519,
+  "F": 0.7469140455684751,
+  "N": -0.6301062540217899,
+  "E_trk": 0.8072316666666668,
+  "E_trk_corr": 0.7901489579045567,
+  "E_fix": 0.7075066666666667,
+  "E_use": 0.5284466666666666,
+  "n_minutes": 105,
+  "n_runs": 3,
   "terms": [
    {
     "source": "k_cal, panel A on the tracker (runs 900)",
     "type": "A",
     "dist": "normal",
-    "u_gross": 0.0017135054162879418,
-    "u_net": 0.0017135054162879418,
-    "dof": 7
+    "u_gross": 0.0016596429180373428,
+    "u_net": 0.0016596429180373428,
+    "dof": 6
    },
    {
     "source": "k_cal, panel B on the tracker (runs 901)",
     "type": "A",
     "dist": "normal",
-    "u_gross": 0.000734022473342767,
-    "u_net": 0.000734022473342767,
-    "dof": 7
+    "u_gross": 0.0007784958351186334,
+    "u_net": 0.0007784958351186334,
+    "dof": 6
+   },
+   {
+    "source": "k_cal against light level (slope of the calibration ratio, A: -0.014 /W, B: +0.0067 /W)",
+    "type": "B",
+    "dist": "rectangular",
+    "u_gross": 0.00030256386250924886,
+    "u_net": 0.00030256386250924886,
+    "dof": null
    },
    {
     "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
     "type": "B",
     "dist": "rectangular",
-    "u_gross": 0.00047690539297615874,
-    "u_net": 0.00047690539297615874,
+    "u_gross": 0.00040902653510027214,
+    "u_net": 0.00040902653510027214,
     "dof": null
    },
    {
@@ -847,7 +701,7 @@
     "type": "B",
     "dist": "rectangular",
     "u_gross": 0.0,
-    "u_net": 0.007560489285216216,
+    "u_net": 0.007469140455684751,
     "dof": null
    },
    {
@@ -855,199 +709,194 @@
     "type": "B",
     "dist": "rectangular",
     "u_gross": 0.0,
-    "u_net": 0.02058493296241264,
+    "u_net": 0.02008217127179234,
     "dof": null
    },
    {
     "source": "resolution (0.1 mA current LSB)",
     "type": "B",
     "dist": "rectangular",
-    "u_gross": 3.4695897430184154e-05,
-    "u_net": 4.249362243594665e-05,
+    "u_gross": 4.8995481022767693e-05,
+    "u_net": 6.0006964103998656e-05,
     "dof": null
    },
    {
-    "source": "repeatability between 6 runs",
+    "source": "repeatability between 3 runs",
     "type": "A",
     "dist": "normal",
-    "u_gross": 0.0016278008362047244,
-    "u_net": 0.005068428219966551,
-    "dof": 5
+    "u_gross": 0.0008758538502949042,
+    "u_net": 0.0012473053831047404,
+    "dof": 2
    }
   ],
   "gross": {
-   "u_c": 0.0025205689684111754,
-   "U": 0.005041137936822351,
-   "nu_eff": 15.076854880378763,
-   "k_t": 2.130082442685962,
-   "U_t": 0.0053690197051917115
+   "u_c": 0.0020949554893214973,
+   "nu_eff": 11.8906478433813,
+   "k": 2.181253138661952,
+   "U": 0.0045696282364396015,
+   "U2": 0.004189910978642995
   },
   "net": {
-   "u_c": 0.022589678222247053,
-   "U": 0.045179356444494105,
-   "nu_eff": 1954.1066517060901,
-   "k_t": 1.96,
-   "U_t": 0.04427576931560422
+   "u_c": 0.021546701642451278,
+   "nu_eff": 84994.70965147897,
+   "k": 1.96,
+   "U": 0.0422315352192045,
+   "U2": 0.043093403284902555
   },
   "k_by_panel": {
-   "A": 1.0418030914490217,
-   "B": 0.9800884676145339
+   "A": 1.0414007737661857,
+   "B": 0.9822071462759869
+  },
+  "k_info": {
+   "A": {
+    "k": 1.0414007737661857,
+    "u_rel": 0.0022319149564001884,
+    "dof": 6,
+    "calibrated": true
+   },
+   "B": {
+    "k": 0.9822071462759869,
+    "u_rel": 0.002085935504850085,
+    "dof": 6,
+    "calibrated": true
+   }
   },
   "calibrated": true
  },
  "swap_check": {
-  "R_A": 1.1813773722601235,
-  "R_B": 1.1140955910438246,
-  "gross_swap_pct": 14.724335770312603,
+  "R_A": 1.1638655313423854,
+  "R_B": 1.0953969829437067,
+  "gross_swap_pct": 12.911239103316152,
   "note": "panel swap cancels the difference between the panels, not between the two INA219 channels; the calibrated figure removes both"
  },
  "breakeven": {
-  "gain_mW": 53.23321712052952,
-  "use_mW": 298.16954545454547,
-  "scale": 5.601193419879853
+  "gain_mW": 47.22416642165144,
+  "use_mW": 301.96952380952376,
+  "scale": 6.3943854744480175
  },
  "pointing": {
-  "n": 220,
-  "mae_deg": 0.5713636363636364,
-  "p95_abs_deg": 1.5
+  "n": 105,
+  "mae_deg": 0.661904761904762,
+  "p95_abs_deg": 1.8000000000000007
  },
  "completeness": {
   "pct": 100.0,
-  "received": 320,
-  "expected": 320,
-  "scope": "inside the 9 runs"
+  "received": 215,
+  "expected": 215,
+  "scope": "inside the 7 runs (first to last record of each run)"
  },
  "p_use_by_state": {
   "TRK": {
-   "mean_mW": 289.8792307692308,
-   "sd_mW": 10.494074048699586,
-   "n_minutes": 260,
-   "share_pct": 74.28571428571429,
-   "energy_share_pct": 72.55792370927387
+   "mean_mW": 284.7964285714286,
+   "sd_mW": 3.033136200484341,
+   "n_minutes": 140,
+   "share_pct": 75.67567567567568,
+   "energy_share_pct": 71.55843270135036
   },
   "MOV": {
-   "mean_mW": 350.01,
-   "sd_mW": 10.415048284536699,
-   "n_minutes": 40,
-   "share_pct": 11.428571428571429,
-   "energy_share_pct": 13.478291425067171
+   "mean_mW": 369.7457142857143,
+   "sd_mW": 2.9176282528534587,
+   "n_minutes": 35,
+   "share_pct": 18.91891891891892,
+   "energy_share_pct": 23.225733504669876
   },
   "IDL": {
-   "mean_mW": 290.094,
-   "sd_mW": 10.47577204792086,
-   "n_minutes": 50,
-   "share_pct": 14.285714285714286,
-   "energy_share_pct": 13.963784865658967
+   "mean_mW": 290.62,
+   "sd_mW": 11.5384189173002,
+   "n_minutes": 10,
+   "share_pct": 5.405405405405405,
+   "energy_share_pct": 5.21583379397977
   }
  },
  "p_use_by_run_state": {
   "1": {
    "MOV": {
-    "mean_mW": 351.44,
-    "n_minutes": 5
+    "mean_mW": 370.12857142857143,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 289.8085714285714,
-    "n_minutes": 35
+    "mean_mW": 285.025,
+    "n_minutes": 28
    }
   },
   "2": {
    "MOV": {
-    "mean_mW": 350.18,
-    "n_minutes": 5
+    "mean_mW": 369.4142857142857,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 290.65142857142854,
-    "n_minutes": 35
+    "mean_mW": 285.32142857142856,
+    "n_minutes": 28
    }
   },
   "3": {
    "MOV": {
-    "mean_mW": 350.9,
-    "n_minutes": 5
+    "mean_mW": 370.45714285714286,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 290.07142857142856,
-    "n_minutes": 35
-   }
-  },
-  "4": {
-   "MOV": {
-    "mean_mW": 351.6,
-    "n_minutes": 5
-   },
-   "TRK": {
-    "mean_mW": 290.36857142857144,
-    "n_minutes": 35
-   }
-  },
-  "5": {
-   "MOV": {
-    "mean_mW": 349.54,
-    "n_minutes": 5
-   },
-   "TRK": {
-    "mean_mW": 289.1657142857143,
-    "n_minutes": 35
+    "mean_mW": 284.5392857142857,
+    "n_minutes": 28
    }
   },
   "11": {
+   "IDL": {
+    "mean_mW": 214.74,
+    "n_minutes": 10
+   },
    "MOV": {
-    "mean_mW": 349.14,
-    "n_minutes": 5
+    "mean_mW": 285.3285714285714,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 288.73333333333335,
-    "n_minutes": 15
+    "mean_mW": 207.45384615384617,
+    "n_minutes": 13
    }
   },
   "12": {
-   "MOV": {
-    "mean_mW": 273.0,
-    "n_minutes": 5
-   },
-   "TRK": {
-    "mean_mW": 212.97333333333333,
-    "n_minutes": 15
+   "IDL": {
+    "mean_mW": 290.62,
+    "n_minutes": 10
    }
   },
   "900": {
    "MOV": {
-    "mean_mW": 348.64,
-    "n_minutes": 5
+    "mean_mW": 369.64285714285717,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 289.9942857142857,
-    "n_minutes": 35
+    "mean_mW": 284.26785714285717,
+    "n_minutes": 28
    }
   },
   "901": {
    "MOV": {
-    "mean_mW": 348.64,
-    "n_minutes": 5
+    "mean_mW": 369.0857142857143,
+    "n_minutes": 7
    },
    "TRK": {
-    "mean_mW": 289.5857142857143,
-    "n_minutes": 35
+    "mean_mW": 284.8285714285714,
+    "n_minutes": 28
    }
   }
  },
- "p_use_mean_mW": 296.782,
- "p_use_u95_mW": 16.770222102651633,
- "movement_share_pct": 2.315533931332732,
+ "p_use_scope": "minutes inside runs (run 0 left out), not-pooled runs left out",
+ "p_use_mean_mW": 301.1827027027027,
+ "p_use_u95_mW": 16.4516167899975,
+ "movement_share_pct": 5.33612532933229,
  "model": {
   "case_a_mW": 299.0,
   "case_a_name": "always awake, Wi-Fi on, servo powered",
   "case_b_mW": 120.0,
   "case_b_name": "data link as built",
-  "measured_mean_mW": 296.782,
-  "measured_u95_mW": 16.770222102651633,
-  "ratio_to_a": 0.9925819397993311,
+  "measured_mean_mW": 301.1827027027027,
+  "measured_u95_mW": 16.4516167899975,
+  "ratio_to_a": 1.0073000090391395,
   "within_tolerance": true,
   "tolerance_pct": 20.0,
-  "in_range_b_to_a": true,
+  "in_range_b_to_a": false,
   "dec_budget_mW": 29.0,
-  "dec_budget_ratio": 10.233862068965516,
+  "dec_budget_ratio": 10.385610438024232,
   "breakeven_months": [
    "May",
    "June",
@@ -1056,14 +905,17 @@
  },
  "uploads": null,
  "notes": [
-  "370 of 370 records are SIMULATED (s=1): not a measurement.",
-  "Run 12 is listed but not pooled (another configuration): left out of the pooled gains, P_use by state, the model check and the following error.",
+  "255 of 255 records are SIMULATED (s=1): not a measurement.",
+  "Run 12 has the lamp off for most minutes (or no fixed-panel energy): used for consumption only, not for gains.",
+  "Run 11 is listed but not pooled (another configuration): left out of the pooled gains, P_use by state, the model check and the following error.",
   "The following error compares the panel with the tracker's own sun estimate from the photodiodes, so it is a control error, not an absolute pointing accuracy.",
   "Lamp tests: the gain depends on the lamp positions chosen; it is not a field (sun) gain."
  ],
+ "warnings": [],
  "not_pooled": [
-  12
+  11
  ],
+ "trims": {},
  "ina": {
   "i_pct": 0.5,
   "v_pct": 0.5,
@@ -1074,58 +926,58 @@
  },
  "mismatch_tol_pct": 5.0,
  "keys": {
-  "E_trk_Wh": "1.67",
-  "E_fix_Wh": "1.45",
-  "E_use_Wh": "1.09",
-  "n_minutes": "220",
-  "gross_pct": "13.50",
-  "gross_u95": "0.50",
-  "net_pct": "-62.1",
-  "net_u95": "4.5",
-  "k_cal": "1.0418 (panel A on the tracker) and 0.9801 (panel B on the tracker)",
-  "P_use_mW_by_state": "290 / 350 / 290",
-  "P_use_mean_mW": "297",
-  "P_use_u95_mW": "17",
-  "model_ratio": "0.99",
-  "dec_budget_ratio": "10.2",
+  "E_trk_Wh": "0.807",
+  "E_fix_Wh": "0.708",
+  "E_use_Wh": "0.528",
+  "n_minutes": "105",
+  "gross_pct": "11.68",
+  "gross_u95": "0.46",
+  "net_pct": "\u221263.0",
+  "net_u95": "4.2",
+  "k_cal": "1.0414 (panel A on the tracker) and 0.9822 (panel B on the tracker)",
+  "P_use_mW_by_state": "285 / 370 / 291",
+  "P_use_mean_mW": "301",
+  "P_use_u95_mW": "16",
+  "model_ratio": "1.01",
+  "dec_budget_ratio": "10.4",
   "breakeven_months": "May, June and July",
-  "movement_share_pct": "2.3",
-  "mae_deg": "0.6",
+  "movement_share_pct": "5.3",
+  "mae_deg": "0.7",
   "completeness_pct": "100.0",
-  "n_records": "370",
-  "first_upload_utc": "2026-12-03 10:00 UTC"
+  "n_records": "255",
+  "first_upload_utc": "2026-12-03 10:00 UTC (time stamp of the first stored record)"
  },
  "values": {
-  "E_trk_Wh": 1.6728133333333333,
-  "E_fix_Wh": 1.4460549999999999,
-  "E_use_Wh": 1.0932883333333334,
-  "n_minutes": 220,
-  "gross_pct": 13.497997156074625,
-  "gross_u95": 0.5041137936822351,
-  "net_pct": -62.10689569608754,
-  "net_u95": 4.517935644449411,
+  "E_trk_Wh": 0.8072316666666668,
+  "E_fix_Wh": 0.7075066666666667,
+  "E_use_Wh": 0.5284466666666666,
+  "n_minutes": 105,
+  "gross_pct": 11.68077915466852,
+  "gross_u95": 0.4569628236439601,
+  "net_pct": -63.01062540217899,
+  "net_u95": 4.22315352192045,
   "k_cal": {
-   "A": 1.0418030914490217,
-   "B": 0.9800884676145339
+   "A": 1.0414007737661857,
+   "B": 0.9822071462759869
   },
   "P_use_mW_by_state": {
-   "TRK": 289.8792307692308,
-   "MOV": 350.01,
-   "IDL": 290.094
+   "TRK": 284.7964285714286,
+   "MOV": 369.7457142857143,
+   "IDL": 290.62
   },
-  "P_use_mean_mW": 296.782,
-  "P_use_u95_mW": 16.770222102651633,
-  "model_ratio": 0.9925819397993311,
-  "dec_budget_ratio": 10.233862068965516,
+  "P_use_mean_mW": 301.1827027027027,
+  "P_use_u95_mW": 16.4516167899975,
+  "model_ratio": 1.0073000090391395,
+  "dec_budget_ratio": 10.385610438024232,
   "breakeven_months": [
    "May",
    "June",
    "July"
   ],
-  "movement_share_pct": 2.315533931332732,
-  "mae_deg": 0.5713636363636364,
+  "movement_share_pct": 5.33612532933229,
+  "mae_deg": 0.661904761904762,
   "completeness_pct": 100.0,
-  "n_records": 370,
+  "n_records": 255,
   "first_upload_utc": "2026-12-03 10:00 UTC"
  }
 }

@@ -27,7 +27,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 | Nightly analysis (MATLAB) | Live on ThingSpeak, 00:20 UTC | Daily rows match the Python reference ([analysis](analysis/README.md)) | Writes zeros until real data arrives |
 | Phone dashboard | Live | 32 unit and 9 real-Chrome tests ([dashboard](dashboard/README.md)) | Real data from the board |
 | Energy model | Done; modelled, not measured | [Power budget](docs/energy/power_budget.md) | Measured P_use from the own-use channel (3 Dec) |
-| Results pipeline for Ch 4 | Written and tested on simulated data | 61 analysis tests; recovers a simulated session's known k_cal and gains; Monte Carlo agrees with the budget ([analysis](analysis/README.md)) | Run on the 3 Dec data |
+| Results pipeline for Ch 4 | Written, independently reviewed, tested on simulated data | 76 analysis tests; recovers a simulated session's known k_cal and gains; Monte Carlo agrees with the budget; the review's 2 high and 6 medium findings fixed ([analysis](analysis/README.md), [review](docs/research/review_report_results_2026-11-30.md)) | Run on the 3 Dec data |
 | AM's full tracker firmware (19 Nov) | Not adopted; kept as the tested reference | 215 PC tests ([tests](firmware/TESTS.md)) | — |
 | Report | Lem's skeleton matches the official structure | [Criteria and plan](docs/team/REPORT_CRITERIA_AND_PLAN.md) | Agree the split; drafts Fri 4 Dec; upload Fri 11 Dec |
 | Minutes, action log, AI log | Behind: no minutes for 25/11, 26/11; 6 AI-usage entries | Notion | Back-fill this week; everyone logs their AI use |
