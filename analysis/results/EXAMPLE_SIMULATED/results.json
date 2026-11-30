@@ -1,0 +1,1131 @@
+{
+ "generated_utc": "2026-11-30 07:44 UTC",
+ "contract": "1.5",
+ "n_records": 370,
+ "duplicates_dropped": 0,
+ "n_sim": 370,
+ "simulated": true,
+ "first_utc": "2026-12-03 10:00 UTC",
+ "last_utc": "2026-12-03 16:09 UTC",
+ "v_supply_mean_V": 4.9713972972972975,
+ "calibration": {
+  "A": {
+   "panel": "A",
+   "runs": [
+    900
+   ],
+   "n_minutes": 40,
+   "E_trk_Wh": 0.27364000000000005,
+   "E_fix_Wh": 0.26266,
+   "offset_sums": [
+    99.07482360483404,
+    16.418400000000005,
+    97.0623015617815,
+    15.759600000000002
+   ],
+   "k_cal": 1.0418030914490217,
+   "u_rel": 0.0023800623636827953,
+   "dof": 7,
+   "block_min": 5,
+   "n_blocks": 8,
+   "blocks": [
+    {
+     "t": 1796292300000,
+     "ratio": 1.0333136444181923
+    },
+    {
+     "t": 1796292600000,
+     "ratio": 1.0356546561103033
+    },
+    {
+     "t": 1796292900000,
+     "ratio": 1.036423998102917
+    },
+    {
+     "t": 1796293200000,
+     "ratio": 1.0417021658221604
+    },
+    {
+     "t": 1796293500000,
+     "ratio": 1.0399443472016516
+    },
+    {
+     "t": 1796293800000,
+     "ratio": 1.045804794520548
+    },
+    {
+     "t": 1796294100000,
+     "ratio": 1.0492536509134018
+    },
+    {
+     "t": 1796294400000,
+     "ratio": 1.0532312622396298
+    }
+   ],
+   "n_sim": 40,
+   "method": "standard error over 8 blocks of 5 min"
+  },
+  "B": {
+   "panel": "B",
+   "runs": [
+    901
+   ],
+   "n_minutes": 40,
+   "E_trk_Wh": 0.25849833333333333,
+   "E_fix_Wh": 0.26375000000000004,
+   "offset_sums": [
+    96.30624079677898,
+    15.5099,
+    97.2780872867836,
+    15.825000000000001
+   ],
+   "k_cal": 0.9800884676145339,
+   "u_rel": 0.0017685644499183314,
+   "dof": 7,
+   "block_min": 5,
+   "n_blocks": 8,
+   "blocks": [
+    {
+     "t": 1796303100000,
+     "ratio": 0.9756725146198831
+    },
+    {
+     "t": 1796303400000,
+     "ratio": 0.9768823246106921
+    },
+    {
+     "t": 1796303700000,
+     "ratio": 0.9754674005884031
+    },
+    {
+     "t": 1796304000000,
+     "ratio": 0.9774906586233285
+    },
+    {
+     "t": 1796304300000,
+     "ratio": 0.9790901764126443
+    },
+    {
+     "t": 1796304600000,
+     "ratio": 0.9830613019548302
+    },
+    {
+     "t": 1796304900000,
+     "ratio": 0.9862039463130315
+    },
+    {
+     "t": 1796305200000,
+     "ratio": 0.9880457075886316
+    }
+   ],
+   "n_sim": 40,
+   "method": "standard error over 8 blocks of 5 min"
+  }
+ },
+ "calibration_split": {
+  "panel_ratio_A_over_B": 1.0310035992179885,
+  "channel_ratio": 1.0104747376626275
+ },
+ "runs": [
+  {
+   "run": 1,
+   "panel": "A",
+   "label": "lamp 5 positions",
+   "pooled": true,
+   "n_minutes": 40,
+   "expected": 40,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.31182666666666664,
+   "E_fix_Wh": 0.263555,
+   "E_use_Wh": 0.1983416666666667,
+   "k_cal": 1.0418030914490217,
+   "calibrated": true,
+   "gross_raw_pct": 18.315595100326938,
+   "mae_deg": 0.5700000000000003,
+   "moves": 5,
+   "first_utc": "2026-12-03 10:50 UTC",
+   "last_utc": "2026-12-03 11:29 UTC",
+   "n_sim": 40,
+   "p_use_mean_mW": 297.5125,
+   "E_trk_corr_Wh": 0.29931439945427074,
+   "gross_pct": 13.568097533444924,
+   "gross_u95": 0.5496030368467714,
+   "net_pct": -61.688174086014655,
+   "net_u95": 4.408569243569829,
+   "budget": {
+    "G": 0.13568097533444923,
+    "F": 0.7525627161945958,
+    "N": -0.6168817408601466,
+    "E_trk": 0.31182666666666664,
+    "E_trk_corr": 0.29931439945427074,
+    "E_fix": 0.263555,
+    "E_use": 0.1983416666666667,
+    "n_minutes": 40,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel A on the tracker (runs 900)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0027029915465440917,
+      "u_net": 0.0027029915465440917,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0004887076166179192,
+      "u_net": 0.0004887076166179192,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.007525627161945958,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.02053526535600581,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 8.117276360115853e-05,
+      "u_net": 9.941592591720075e-05,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.002748015184233857,
+     "U": 0.005496030368467714,
+     "nu_eff": 7.478178073441593,
+     "k_t": 2.334818845118707,
+     "U_t": 0.006416117638821564
+    },
+    "net": {
+     "u_c": 0.022042846217849146,
+     "U": 0.04408569243569829,
+     "nu_eff": 30959.217362277846,
+     "k_t": 1.96,
+     "U_t": 0.043203978586984326
+    },
+    "k_by_panel": {
+     "A": 1.0418030914490217
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 2,
+   "panel": "A",
+   "label": "lamp 5 positions",
+   "pooled": true,
+   "n_minutes": 40,
+   "expected": 40,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.31118000000000007,
+   "E_fix_Wh": 0.263345,
+   "E_use_Wh": 0.1987283333333334,
+   "k_cal": 1.0418030914490217,
+   "calibrated": true,
+   "gross_raw_pct": 18.16438512217816,
+   "mae_deg": 0.54,
+   "moves": 5,
+   "first_utc": "2026-12-03 11:35 UTC",
+   "last_utc": "2026-12-03 12:14 UTC",
+   "n_sim": 40,
+   "p_use_mean_mW": 298.09250000000003,
+   "E_trk_corr_Wh": 0.2986936807484286,
+   "gross_pct": 13.422954963423873,
+   "gross_u95": 0.5486225275836758,
+   "net_pct": -62.04015743033086,
+   "net_u95": 4.412911609605958,
+   "budget": {
+    "G": 0.13422954963423872,
+    "F": 0.7546311239375473,
+    "N": -0.6204015743033086,
+    "E_trk": 0.31118000000000007,
+    "E_trk_corr": 0.2986936807484286,
+    "E_fix": 0.263345,
+    "E_use": 0.1987283333333334,
+    "n_minutes": 40,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel A on the tracker (runs 900)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0026995370628613386,
+      "u_net": 0.0026995370628613386,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00048017398951266145,
+      "u_net": 0.00048017398951266145,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.0075463112393754726,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.02055164085478027,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 8.123749344359428e-05,
+      "u_net": 9.949520345974992e-05,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.002743112637918379,
+     "U": 0.005486225275836758,
+     "nu_eff": 7.463034105920797,
+     "k_t": 2.3357153826590142,
+     "U_t": 0.006407130384752304
+    },
+    "net": {
+     "u_c": 0.02206455804802979,
+     "U": 0.04412911609605958,
+     "nu_eff": 31240.774653949797,
+     "k_t": 1.96,
+     "U_t": 0.04324653377413839
+    },
+    "k_by_panel": {
+     "A": 1.0418030914490217
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 3,
+   "panel": "A",
+   "label": "lamp 5 positions",
+   "pooled": true,
+   "n_minutes": 40,
+   "expected": 40,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.3076583333333332,
+   "E_fix_Wh": 0.2600083333333334,
+   "E_use_Wh": 0.19845,
+   "k_cal": 1.0418030914490217,
+   "calibrated": true,
+   "gross_raw_pct": 18.32633569436869,
+   "mae_deg": 0.6849999999999998,
+   "moves": 5,
+   "first_utc": "2026-12-03 12:20 UTC",
+   "last_utc": "2026-12-03 12:59 UTC",
+   "n_sim": 40,
+   "p_use_mean_mW": 297.67499999999995,
+   "E_trk_corr_Wh": 0.29531332346635464,
+   "gross_pct": 13.57840715349683,
+   "gross_u95": 0.5480208366410125,
+   "net_pct": -62.74606962609355,
+   "net_u95": 4.467866577662537,
+   "budget": {
+    "G": 0.1357840715349683,
+    "F": 0.7632447677959038,
+    "N": -0.6274606962609355,
+    "E_trk": 0.3076583333333332,
+    "E_trk_corr": 0.29531332346635464,
+    "E_fix": 0.2600083333333334,
+    "E_use": 0.19845,
+    "n_minutes": 40,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel A on the tracker (runs 900)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0027032369219307855,
+      "u_net": 0.0027032369219307855,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00044035335701485474,
+      "u_net": 0.00044035335701485474,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.0076324476779590375,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.020815378459288263,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 8.228000786219671e-05,
+      "u_net": 0.00010077201764728503,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.002740104183205063,
+     "U": 0.005480208366410126,
+     "nu_eff": 7.389752626627316,
+     "k_t": 2.340105629503047,
+     "U_t": 0.006412133224543016
+    },
+    "net": {
+     "u_c": 0.022339332888312687,
+     "U": 0.044678665776625374,
+     "nu_eff": 32646.933668845737,
+     "k_t": 1.96,
+     "U_t": 0.04378509246109286
+    },
+    "k_by_panel": {
+     "A": 1.0418030914490217
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 4,
+   "panel": "B",
+   "label": "lamp 5 positions",
+   "pooled": true,
+   "n_minutes": 40,
+   "expected": 40,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.29289999999999994,
+   "E_fix_Wh": 0.26268499999999995,
+   "E_use_Wh": 0.19868166666666665,
+   "k_cal": 0.9800884676145339,
+   "calibrated": true,
+   "gross_raw_pct": 11.502369758455945,
+   "mae_deg": 0.58,
+   "moves": 5,
+   "first_utc": "2026-12-03 13:50 UTC",
+   "last_utc": "2026-12-03 14:29 UTC",
+   "n_sim": 40,
+   "p_use_mean_mW": 298.0224999999999,
+   "E_trk_corr_Wh": 0.29885057285991523,
+   "gross_pct": 13.76765816849661,
+   "gross_u95": 0.414151226885622,
+   "net_pct": -61.867291168795845,
+   "net_u95": 4.409049025356918,
+   "budget": {
+    "G": 0.1376765816849661,
+    "F": 0.7563494933729246,
+    "N": -0.6186729116879585,
+    "E_trk": 0.29289999999999994,
+    "E_trk_corr": 0.29885057285991523,
+    "E_fix": 0.26268499999999995,
+    "E_use": 0.19868166666666665,
+    "n_minutes": 40,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel B on the tracker (runs 901)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0020120543578726396,
+      "u_net": 0.0020120543578726396,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0004827375005088149,
+      "u_net": 0.0004827375005088149,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.007563494933729245,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.020603277160485416,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 8.144160386357553e-05,
+      "u_net": 9.974518664981954e-05,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.00207075613442811,
+     "U": 0.00414151226885622,
+     "nu_eff": 7.853351362644209,
+     "k_t": 2.313712107154155,
+     "U_t": 0.004791133539190056
+    },
+    "net": {
+     "u_c": 0.022045245126784588,
+     "U": 0.044090490253569176,
+     "nu_eff": 100878.57317415955,
+     "k_t": 1.96,
+     "U_t": 0.043208680448497794
+    },
+    "k_by_panel": {
+     "B": 0.9800884676145339
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 5,
+   "panel": "B",
+   "label": "lamp 5 positions",
+   "pooled": true,
+   "n_minutes": 40,
+   "expected": 40,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.29531833333333335,
+   "E_fix_Wh": 0.2652933333333333,
+   "E_use_Wh": 0.19780833333333336,
+   "k_cal": 0.9800884676145339,
+   "calibrated": true,
+   "gross_raw_pct": 11.31766095391266,
+   "mae_deg": 0.6075000000000002,
+   "moves": 5,
+   "first_utc": "2026-12-03 14:35 UTC",
+   "last_utc": "2026-12-03 15:14 UTC",
+   "n_sim": 40,
+   "p_use_mean_mW": 296.71250000000003,
+   "E_trk_corr_Wh": 0.3013180371891502,
+   "gross_pct": 13.579196809500239,
+   "gross_u95": 0.4150006629318098,
+   "net_pct": -60.98292310807529,
+   "net_u95": 4.36391053761798,
+   "budget": {
+    "G": 0.13579196809500238,
+    "F": 0.7456211991757553,
+    "N": -0.6098292310807529,
+    "E_trk": 0.29531833333333335,
+    "E_trk_corr": 0.3013180371891502,
+    "E_fix": 0.2652933333333333,
+    "E_use": 0.19780833333333336,
+    "n_minutes": 40,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel B on the tracker (runs 901)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0020087212972755967,
+      "u_net": 0.0020087212972755967,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0005139791379811219,
+      "u_net": 0.0005139791379811219,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.007456211991757554,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.02040070812522784,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 8.064087944502941e-05,
+      "u_net": 9.876450352480717e-05,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.002075003314659049,
+     "U": 0.004150006629318098,
+     "nu_eff": 7.97066364335737,
+     "k_t": 2.3075200635524875,
+     "U_t": 0.004788111780513671
+    },
+    "net": {
+     "u_c": 0.0218195526880899,
+     "U": 0.0436391053761798,
+     "nu_eff": 97454.67460078919,
+     "k_t": 1.96,
+     "U_t": 0.0427663232686562
+    },
+    "k_by_panel": {
+     "B": 0.9800884676145339
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 11,
+   "panel": "A",
+   "label": "Wi-Fi kept on, D9",
+   "pooled": true,
+   "n_minutes": 20,
+   "expected": 20,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.15392999999999998,
+   "E_fix_Wh": 0.13116833333333333,
+   "E_use_Wh": 0.10127833333333333,
+   "k_cal": 1.0418030914490217,
+   "calibrated": true,
+   "gross_raw_pct": 17.353019656675254,
+   "mae_deg": 0.32,
+   "moves": 5,
+   "first_utc": "2026-12-03 15:20 UTC",
+   "last_utc": "2026-12-03 15:39 UTC",
+   "n_sim": 20,
+   "p_use_mean_mW": 303.835,
+   "E_trk_corr_Wh": 0.14775344905715534,
+   "gross_pct": 12.644146115415577,
+   "gross_u95": 0.5438145969588446,
+   "net_pct": -64.56834165475253,
+   "net_u95": 4.439102462737312,
+   "budget": {
+    "G": 0.12644146115415578,
+    "F": 0.772124877701681,
+    "N": -0.6456834165475253,
+    "E_trk": 0.15392999999999998,
+    "E_trk_corr": 0.14775344905715534,
+    "E_fix": 0.13116833333333333,
+    "E_use": 0.10127833333333333,
+    "n_minutes": 20,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel A on the tracker (runs 900)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.0026810009265848616,
+      "u_net": 0.0026810009265848616,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00043851021329721016,
+      "u_net": 0.00043851021329721016,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.00772124877701681,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.02063063440452641,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.00011532875236866737,
+      "u_net": 0.00014124829798751592,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.002719072984794223,
+     "U": 0.005438145969588446,
+     "nu_eff": 7.406169438750557,
+     "k_t": 2.3391145572382954,
+     "U_t": 0.0063602232009255496
+    },
+    "net": {
+     "u_c": 0.02219551231368656,
+     "U": 0.04439102462737312,
+     "nu_eff": 32882.95808589183,
+     "k_t": 1.96,
+     "U_t": 0.043503204134825654
+    },
+    "k_by_panel": {
+     "A": 1.0418030914490217
+    },
+    "calibrated": true
+   }
+  },
+  {
+   "run": 12,
+   "panel": "A",
+   "label": "Wi-Fi off between uploads, D9",
+   "pooled": false,
+   "n_minutes": 20,
+   "expected": 20,
+   "completeness_pct": 100.0,
+   "E_trk_Wh": 0.1531416666666667,
+   "E_fix_Wh": 0.13020833333333331,
+   "E_use_Wh": 0.07599333333333334,
+   "k_cal": 1.0418030914490217,
+   "calibrated": true,
+   "gross_raw_pct": 17.612800000000043,
+   "mae_deg": 0.3050000000000003,
+   "moves": 5,
+   "first_utc": "2026-12-03 15:45 UTC",
+   "last_utc": "2026-12-03 16:04 UTC",
+   "n_sim": 20,
+   "p_use_mean_mW": 227.98,
+   "E_trk_corr_Wh": 0.14699674816060032,
+   "gross_pct": 12.893502587341054,
+   "gross_u95": 0.5444707745227105,
+   "net_pct": -45.469377412658964,
+   "net_u95": 4.351562922306022,
+   "budget": {
+    "G": 0.12893502587341055,
+    "F": 0.5836288000000002,
+    "N": -0.4546937741265896,
+    "E_trk": 0.1531416666666667,
+    "E_trk_corr": 0.14699674816060032,
+    "E_fix": 0.13020833333333331,
+    "E_use": 0.07599333333333334,
+    "n_minutes": 20,
+    "n_runs": 1,
+    "terms": [
+     {
+      "source": "k_cal, panel A on the tracker (runs 900)",
+      "type": "A",
+      "dist": "normal",
+      "u_gross": 0.002686935766124567,
+      "u_net": 0.002686935766124567,
+      "dof": 7
+     },
+     {
+      "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0004220061909679727,
+      "u_net": 0.0004220061909679727,
+      "dof": null
+     },
+     {
+      "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.005836288000000002,
+      "dof": null
+     },
+     {
+      "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0,
+      "u_net": 0.020782739945864107,
+      "dof": null
+     },
+     {
+      "source": "resolution (0.1 mA current LSB)",
+      "type": "B",
+      "dist": "rectangular",
+      "u_gross": 0.0001161790481941311,
+      "u_net": 0.0001422896934389183,
+      "dof": null
+     }
+    ],
+    "gross": {
+     "u_c": 0.0027223538726135524,
+     "U": 0.005444707745227105,
+     "nu_eff": 7.376446768715501,
+     "k_t": 2.3409121321681203,
+     "U_t": 0.0063727912084559305
+    },
+    "net": {
+     "u_c": 0.02175781461153011,
+     "U": 0.04351562922306022,
+     "nu_eff": 30097.470038205523,
+     "k_t": 1.96,
+     "U_t": 0.042645316638599017
+    },
+    "k_by_panel": {
+     "A": 1.0418030914490217
+    },
+    "calibrated": true
+   }
+  }
+ ],
+ "overall": {
+  "G": 0.13497997156074626,
+  "F": 0.7560489285216216,
+  "N": -0.6210689569608754,
+  "E_trk": 1.6728133333333333,
+  "E_trk_corr": 1.6412434627752748,
+  "E_fix": 1.4460549999999999,
+  "E_use": 1.0932883333333334,
+  "n_minutes": 220,
+  "n_runs": 6,
+  "terms": [
+   {
+    "source": "k_cal, panel A on the tracker (runs 900)",
+    "type": "A",
+    "dist": "normal",
+    "u_gross": 0.0017135054162879418,
+    "u_net": 0.0017135054162879418,
+    "dof": 7
+   },
+   {
+    "source": "k_cal, panel B on the tracker (runs 901)",
+    "type": "A",
+    "dist": "normal",
+    "u_gross": 0.000734022473342767,
+    "u_net": 0.000734022473342767,
+    "dof": 7
+   },
+   {
+    "source": "INA219 offset on the panel channels, left after k_cal (2 mA, 15 ohm loads)",
+    "type": "B",
+    "dist": "rectangular",
+    "u_gross": 0.00047690539297615874,
+    "u_net": 0.00047690539297615874,
+    "dof": null
+   },
+   {
+    "source": "INA219 + shunt gain, use channel against fixed channel (0.7 % each)",
+    "type": "B",
+    "dist": "rectangular",
+    "u_gross": 0.0,
+    "u_net": 0.007560489285216216,
+    "dof": null
+   },
+   {
+    "source": "INA219 offset on P_use (2 mA x 2 channels at 4.97 V)",
+    "type": "B",
+    "dist": "rectangular",
+    "u_gross": 0.0,
+    "u_net": 0.02058493296241264,
+    "dof": null
+   },
+   {
+    "source": "resolution (0.1 mA current LSB)",
+    "type": "B",
+    "dist": "rectangular",
+    "u_gross": 3.4695897430184154e-05,
+    "u_net": 4.249362243594665e-05,
+    "dof": null
+   },
+   {
+    "source": "repeatability between 6 runs",
+    "type": "A",
+    "dist": "normal",
+    "u_gross": 0.0016278008362047244,
+    "u_net": 0.005068428219966551,
+    "dof": 5
+   }
+  ],
+  "gross": {
+   "u_c": 0.0025205689684111754,
+   "U": 0.005041137936822351,
+   "nu_eff": 15.076854880378763,
+   "k_t": 2.130082442685962,
+   "U_t": 0.0053690197051917115
+  },
+  "net": {
+   "u_c": 0.022589678222247053,
+   "U": 0.045179356444494105,
+   "nu_eff": 1954.1066517060901,
+   "k_t": 1.96,
+   "U_t": 0.04427576931560422
+  },
+  "k_by_panel": {
+   "A": 1.0418030914490217,
+   "B": 0.9800884676145339
+  },
+  "calibrated": true
+ },
+ "swap_check": {
+  "R_A": 1.1813773722601235,
+  "R_B": 1.1140955910438246,
+  "gross_swap_pct": 14.724335770312603,
+  "note": "panel swap cancels the difference between the panels, not between the two INA219 channels; the calibrated figure removes both"
+ },
+ "breakeven": {
+  "gain_mW": 53.23321712052952,
+  "use_mW": 298.16954545454547,
+  "scale": 5.601193419879853
+ },
+ "pointing": {
+  "n": 220,
+  "mae_deg": 0.5713636363636364,
+  "p95_abs_deg": 1.5
+ },
+ "completeness": {
+  "pct": 100.0,
+  "received": 320,
+  "expected": 320,
+  "scope": "inside the 9 runs"
+ },
+ "p_use_by_state": {
+  "TRK": {
+   "mean_mW": 289.8792307692308,
+   "sd_mW": 10.494074048699586,
+   "n_minutes": 260,
+   "share_pct": 74.28571428571429,
+   "energy_share_pct": 72.55792370927387
+  },
+  "MOV": {
+   "mean_mW": 350.01,
+   "sd_mW": 10.415048284536699,
+   "n_minutes": 40,
+   "share_pct": 11.428571428571429,
+   "energy_share_pct": 13.478291425067171
+  },
+  "IDL": {
+   "mean_mW": 290.094,
+   "sd_mW": 10.47577204792086,
+   "n_minutes": 50,
+   "share_pct": 14.285714285714286,
+   "energy_share_pct": 13.963784865658967
+  }
+ },
+ "p_use_by_run_state": {
+  "1": {
+   "MOV": {
+    "mean_mW": 351.44,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 289.8085714285714,
+    "n_minutes": 35
+   }
+  },
+  "2": {
+   "MOV": {
+    "mean_mW": 350.18,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 290.65142857142854,
+    "n_minutes": 35
+   }
+  },
+  "3": {
+   "MOV": {
+    "mean_mW": 350.9,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 290.07142857142856,
+    "n_minutes": 35
+   }
+  },
+  "4": {
+   "MOV": {
+    "mean_mW": 351.6,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 290.36857142857144,
+    "n_minutes": 35
+   }
+  },
+  "5": {
+   "MOV": {
+    "mean_mW": 349.54,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 289.1657142857143,
+    "n_minutes": 35
+   }
+  },
+  "11": {
+   "MOV": {
+    "mean_mW": 349.14,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 288.73333333333335,
+    "n_minutes": 15
+   }
+  },
+  "12": {
+   "MOV": {
+    "mean_mW": 273.0,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 212.97333333333333,
+    "n_minutes": 15
+   }
+  },
+  "900": {
+   "MOV": {
+    "mean_mW": 348.64,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 289.9942857142857,
+    "n_minutes": 35
+   }
+  },
+  "901": {
+   "MOV": {
+    "mean_mW": 348.64,
+    "n_minutes": 5
+   },
+   "TRK": {
+    "mean_mW": 289.5857142857143,
+    "n_minutes": 35
+   }
+  }
+ },
+ "p_use_mean_mW": 296.782,
+ "p_use_u95_mW": 16.770222102651633,
+ "movement_share_pct": 2.315533931332732,
+ "model": {
+  "case_a_mW": 299.0,
+  "case_a_name": "always awake, Wi-Fi on, servo powered",
+  "case_b_mW": 120.0,
+  "case_b_name": "data link as built",
+  "measured_mean_mW": 296.782,
+  "measured_u95_mW": 16.770222102651633,
+  "ratio_to_a": 0.9925819397993311,
+  "within_tolerance": true,
+  "tolerance_pct": 20.0,
+  "in_range_b_to_a": true,
+  "dec_budget_mW": 29.0,
+  "dec_budget_ratio": 10.233862068965516,
+  "breakeven_months": [
+   "May",
+   "June",
+   "July"
+  ]
+ },
+ "uploads": null,
+ "notes": [
+  "370 of 370 records are SIMULATED (s=1): not a measurement.",
+  "Run 12 is listed but not pooled (another configuration): left out of the pooled gains, P_use by state, the model check and the following error.",
+  "The following error compares the panel with the tracker's own sun estimate from the photodiodes, so it is a control error, not an absolute pointing accuracy.",
+  "Lamp tests: the gain depends on the lamp positions chosen; it is not a field (sun) gain."
+ ],
+ "not_pooled": [
+  12
+ ],
+ "ina": {
+  "i_pct": 0.5,
+  "v_pct": 0.5,
+  "shunt_pct": 1.0,
+  "offset_ma": 2.0,
+  "lsb_ma": 0.1,
+  "use_channels": 2
+ },
+ "mismatch_tol_pct": 5.0,
+ "keys": {
+  "E_trk_Wh": "1.67",
+  "E_fix_Wh": "1.45",
+  "E_use_Wh": "1.09",
+  "n_minutes": "220",
+  "gross_pct": "13.50",
+  "gross_u95": "0.50",
+  "net_pct": "-62.1",
+  "net_u95": "4.5",
+  "k_cal": "1.0418 (panel A on the tracker) and 0.9801 (panel B on the tracker)",
+  "P_use_mW_by_state": "290 / 350 / 290",
+  "P_use_mean_mW": "297",
+  "P_use_u95_mW": "17",
+  "model_ratio": "0.99",
+  "dec_budget_ratio": "10.2",
+  "breakeven_months": "May, June and July",
+  "movement_share_pct": "2.3",
+  "mae_deg": "0.6",
+  "completeness_pct": "100.0",
+  "n_records": "370",
+  "first_upload_utc": "2026-12-03 10:00 UTC"
+ },
+ "values": {
+  "E_trk_Wh": 1.6728133333333333,
+  "E_fix_Wh": 1.4460549999999999,
+  "E_use_Wh": 1.0932883333333334,
+  "n_minutes": 220,
+  "gross_pct": 13.497997156074625,
+  "gross_u95": 0.5041137936822351,
+  "net_pct": -62.10689569608754,
+  "net_u95": 4.517935644449411,
+  "k_cal": {
+   "A": 1.0418030914490217,
+   "B": 0.9800884676145339
+  },
+  "P_use_mW_by_state": {
+   "TRK": 289.8792307692308,
+   "MOV": 350.01,
+   "IDL": 290.094
+  },
+  "P_use_mean_mW": 296.782,
+  "P_use_u95_mW": 16.770222102651633,
+  "model_ratio": 0.9925819397993311,
+  "dec_budget_ratio": 10.233862068965516,
+  "breakeven_months": [
+   "May",
+   "June",
+   "July"
+  ],
+  "movement_share_pct": 2.315533931332732,
+  "mae_deg": 0.5713636363636364,
+  "completeness_pct": 100.0,
+  "n_records": 370,
+  "first_upload_utc": "2026-12-03 10:00 UTC"
+ }
+}
