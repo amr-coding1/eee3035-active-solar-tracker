@@ -23,7 +23,7 @@ The lead model's prompts to each agent and the agents' raw outputs are part of t
 - **With AM's OK (asked in the session, answered by AM):**
   - pushed this work to `main` (commit c0c411d). AM chose to publish the AI-drafted report sections too, after being told that Turnitin can match public text;
   - added three insert-only Notion entries: an App / Website progress log 30/11, an Action Log 30/11 block (proposed actions with owners), and an AI-usage record;
-  - typed three WhatsApp drafts into the chat boxes (group, CO, LA) for AM to send himself.
+  - typed three WhatsApp drafts into the chat boxes (group, CO, LA) for AM to send himself. These drafts were not kept: they were gone after WhatsApp Web reloaded, and AM then asked for one short message instead, which he sends himself.
 - **Did not:** send any message, type any password or API key, edit LA's report, push to CO's repository, or change anything on ThingSpeak.
 
 ## Challenges and corrections found during the session
@@ -57,4 +57,15 @@ The lead model's prompts to each agent and the agents' raw outputs are part of t
 
 ## Adaptation (AM to complete)
 
-For each output, say whether you accepted, changed or rejected it, and why. Items to cover: the drop-in module vs the full data link; the page budget and section split; the v3 report sections (rewrite in your own words); the evidence pack (the group rewrites it); the advice on public drafts and Turnitin.
+Decisions AM made in the session (recorded by the AI):
+
+- AM approved the push to GitHub, and chose to publish the AI-drafted report sections too, after the Turnitin warning.
+- AM approved the insert-only Notion entries.
+- AM rejected the three long WhatsApp messages in favour of one short summary for the group.
+
+Still for AM: for each output, say whether you accepted, changed or rejected it, and why. Items to cover:
+
+- the drop-in module vs the full data link;
+- the page budget and section split;
+- the v3 report sections (rewrite in your own words);
+- the evidence pack (the group rewrites it).
