@@ -1,0 +1,34 @@
+From e6fc2009a412bfe52d519fabcb70ca9a8f8f0e55 Mon Sep 17 00:00:00 2001
+From: "Abdulrahman Mustafa (AM)" <amr-coding1@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 06:19:47 +0000
+Subject: [PATCH 2/2] Build: pin espressif32@6.9.0 so every laptop builds the
+ same [AM]
+
+A fresh PlatformIO install now gets espressif32 8.0.0 (Arduino-ESP32 3.3.12),
+where arduino-libraries/Servo 1.3.0 fails to compile
+(SOC_LEDC_TIMER_BIT_WIDE_NUM undeclared). 6.9.0 (Arduino-ESP32 2.0.17)
+builds the project unchanged. Alternative: #include <ESP32Servo.h> and drop
+arduino-libraries/Servo (also checked).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KyEGKUxCezowj4MqzEkAAp
+---
+ .../Sun-Tracking-Solar-Panel/platformio.ini                     | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/platformio.ini b/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/platformio.ini
+index 60b7bef..2c6f718 100644
+--- a/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/platformio.ini	
++++ b/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/platformio.ini	
+@@ -9,7 +9,7 @@
+ ; https://docs.platformio.org/page/projectconf.html
+ 
+ [env:arduino_nano_esp32]
+-platform = espressif32
++platform = espressif32@6.9.0   ; [AM] pinned: 8.0.0 (Arduino-ESP32 3.3.12) breaks arduino-libraries/Servo
+ board = arduino_nano_esp32
+ framework = arduino
+ lib_deps = 
+-- 
+2.43.0
+

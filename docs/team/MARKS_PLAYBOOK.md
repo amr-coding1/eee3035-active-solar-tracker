@@ -1,5 +1,7 @@
 # EEE3035 Group 8 – Marks Playbook
 
+> **30 Nov: superseded in part.** Vlad released the official report structure and marking criteria on 23 Nov. Where this playbook disagrees, follow [REPORT_CRITERIA_AND_PLAN.md](REPORT_CRITERIA_AND_PLAN.md). The main differences: the main body is 35–40 pages, not 20–25; Ch 3/4 are individual at about 4 pages each; Ch 2 is 60 % of the group mark.
+
 19 Nov 2026 · AM. Moved here from Claude Docs on 19 Nov (evening). Notes in *[italics in brackets]* mark what changed after the playbook was written. Overview of the whole repository: [START_HERE.md](../../START_HERE.md).
 
 ## Bottom line
