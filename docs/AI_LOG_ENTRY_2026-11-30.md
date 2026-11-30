@@ -20,6 +20,10 @@ The lead model's prompts to each agent and the agents' raw outputs are part of t
   - an integration guide with bench steps D1–D8;
   - a review of CO's commit 77558f0.
 - **Wrote:** `docs/team/REPORT_CRITERIA_AND_PLAN.md` (official criteria, marks map, page budget, proposed section split, plan to 11 Dec), `docs/team/STATUS_2026-11-30.md`, this log, research files (module descriptor and AHEP mapping, technical evidence with 42 references). Agents drafted `docs/report/AM_REPORT_SECTIONS_DRAFT_v3.md` and `docs/report/GROUP_CH2_CH5_EVIDENCE_PACK.md` (with a Gantt figure in Vlad's format). These are drafts for AM and the group to rewrite in their own words.
+- **With AM's OK (asked in the session, answered by AM):**
+  - pushed this work to `main` (commit c0c411d). AM chose to publish the AI-drafted report sections too, after being told that Turnitin can match public text;
+  - added three insert-only Notion entries: an App / Website progress log 30/11, an Action Log 30/11 block (proposed actions with owners), and an AI-usage record;
+  - typed three WhatsApp drafts into the chat boxes (group, CO, LA) for AM to send himself.
 - **Did not:** send any message, type any password or API key, edit LA's report, push to CO's repository, or change anything on ThingSpeak.
 
 ## Challenges and corrections found during the session
