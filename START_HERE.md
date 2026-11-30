@@ -1,6 +1,6 @@
 # Start here: EEE3035 Group 8, Active Solar Tracker
 
-Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 30 Nov 2026 (AM).
+Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 30 Nov 2026, evening (AM).
 
 **Live:** [phone dashboard](https://amr-coding1.github.io/eee3035-active-solar-tracker/dashboard/) · [project hub](https://amr-coding1.github.io/eee3035-active-solar-tracker/) · ThingSpeak [raw samples 3578277](https://thingspeak.mathworks.com/channels/3578277) and [daily results 3578278](https://thingspeak.mathworks.com/channels/3578278)
 
@@ -14,6 +14,7 @@ Eleven days to the report (Fri 11 Dec, 4 pm). The tracker is built and follows t
 4. **[Review of Chimdi's firmware](firmware/integration_chimdi/REVIEW_77558f0.md).** It does not build on a fresh PlatformIO install, and `while (!Serial)` blocks power-bank runs. The servo target needs constraining and a deadband. For the shaking, balance the panel first.
 5. **The cloud side is live and waiting:** ThingSpeak, the nightly MATLAB job (00:20 UTC) and the phone dashboard.
 6. **The report is a skeleton** (Lem's .docx, every section "[Write here]"). Drafts are due Fri 4 Dec. AI-assisted drafts for AM's sections and an evidence pack for Ch 2/Ch 5 (with a Gantt in Vlad's format) are in `docs/report/`, for their authors to rewrite.
+7. **Thursday's data goes straight into Chapter 4.** [`report_results.py`](analysis/py/report_results.py) turns the lab runs into the energy table, gains with uncertainty, consumption by state against the model, and five figures, in one command ([worked example on simulated data](analysis/results/EXAMPLE_SIMULATED/results.md)). The [bench card](docs/team/BENCH_CARD_2-3DEC.md) for Wed/Thu fixes the run ids and lamp positions it needs.
 
 Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team/STATUS_2026-11-30.md](docs/team/STATUS_2026-11-30.md).
 
@@ -26,6 +27,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 | Nightly analysis (MATLAB) | Live on ThingSpeak, 00:20 UTC | Daily rows match the Python reference ([analysis](analysis/README.md)) | Writes zeros until real data arrives |
 | Phone dashboard | Live | 32 unit and 9 real-Chrome tests ([dashboard](dashboard/README.md)) | Real data from the board |
 | Energy model | Done; modelled, not measured | [Power budget](docs/energy/power_budget.md) | Measured P_use from the own-use channel (3 Dec) |
+| Results pipeline for Ch 4 | Written and tested on simulated data | 61 analysis tests; recovers a simulated session's known k_cal and gains; Monte Carlo agrees with the budget ([analysis](analysis/README.md)) | Run on the 3 Dec data |
 | AM's full tracker firmware (19 Nov) | Not adopted; kept as the tested reference | 215 PC tests ([tests](firmware/TESTS.md)) | — |
 | Report | Lem's skeleton matches the official structure | [Criteria and plan](docs/team/REPORT_CRITERIA_AND_PLAN.md) | Agree the split; drafts Fri 4 Dec; upload Fri 11 Dec |
 | Minutes, action log, AI log | Behind: no minutes for 25/11, 26/11; 6 AI-usage entries | Notion | Back-fill this week; everyone logs their AI use |
@@ -34,6 +36,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 
 | Date | What | Where |
 | --- | --- | --- |
+| 30 Nov, evening | Results pipeline for Ch 4 with uncertainty budget and figures; bench card for 2–3 Dec; AM's sections v4, viva Q&A, four report figures; Ch 5 AI-evaluation draft | [Pipeline](analysis/py/report_results.py), [bench card](docs/team/BENCH_CARD_2-3DEC.md), [drafts](docs/report/) |
 | 30 Nov | Data link for Chimdi's firmware (drop-in transmission, tests, bench steps), review of his code, official report criteria with a page budget and plan, report drafts and evidence pack | [Integration](firmware/integration_chimdi/INTEGRATION.md), [plan](docs/team/REPORT_CRITERIA_AND_PLAN.md), [status](docs/team/STATUS_2026-11-30.md) |
 | 23–29 Nov | Report criteria released; prototype built (25 Nov); Chimdi's firmware tracks but shakes (27 Nov); printed sunflower tower (29 Nov) | Group chat, SurreyLearn |
 | 19 Nov, evening | Everything gathered in this repo: team status, marks playbook, report draft, this page | This page |
@@ -52,8 +55,8 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 | Tue 1 Dec | LA + all | Agree the section split, page budget and editor ([plan](docs/team/REPORT_CRITERIA_AND_PLAN.md)); back-fill the minutes for 25/11 and 26/11 |
 | Tue 1 Dec | CO + AM | Review and merge the data link (`am/transmission`); fixes from the review |
 | Tue 1 Dec | CH | Balance the panel; re-test the shaking; ask Lawrence for a metal-gear servo from stock |
-| Wed 2 Dec | CO + AM | Flash; bench steps D1–D6 (first real upload to the dashboard) |
-| Thu 3 Dec | All | Calibration run 900, tracking runs 1–5, P_use by state, pointing error; minutes |
+| Wed 2 Dec | CO + AM | Flash; bench steps D1–D6 and the zero check ([bench card](docs/team/BENCH_CARD_2-3DEC.md)) |
+| Thu 3 Dec | All | Calibration run 900, tracking runs 1–2, Wi-Fi-off run 11 (then 901 and 3 if time), on the power bank; minutes. Same day: `report_results.py` |
 | Fri 4 Dec | Everyone | First drafts in the .docx, own words, initialled |
 | Tue 8 Dec | LA | Results freeze |
 | Fri 11 Dec | Everyone | Upload "Group 8 Final Group Report.pdf" before 4 pm |

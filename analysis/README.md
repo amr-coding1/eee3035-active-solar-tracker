@@ -13,6 +13,10 @@ sections 3.2, 4, 5, 6 and 8. Everything here is owned by "Agent M".
 | `py/test_ast_metrics.py` | 40 pytest cases with hand-computed expectations |
 | `py/ast_sim.py`, `py/make_sample_csv.py` | simulator for tests and the example CSV (every sample marked `s=1` / `sim=1`) |
 | `figures/` | example figures made from `figures/sample_raw_SIMULATED.csv` (**simulated data**) |
+| `py/report_results.py` | **Chapter 4 results** (AM, 30 Nov): per-run and pooled energies, k_cal from the calibration runs, gross and net gain with a GUM uncertainty budget (U, k = 2), P_use by state against `docs/energy/power_budget.md`, following error, completeness, uploads from the serial log; writes `results.json`, `results.md`, five report figures, and fills the `[TBM:key]` placeholders of the report draft |
+| `py/lab_sim.py` | simulated lamp session with known truth (panel ratio 1.03, channel ratio 1.01) for the tests and the worked example; every record `s=1` |
+| `py/test_report_results.py` | 20 pytest cases: hand-computed energies, gains and budget terms; recovery of the simulated truth; Monte Carlo against the analytic budget; fill; serial log; fetch through the mock ThingSpeak |
+| `results/EXAMPLE_SIMULATED/` | worked example of `report_results.py --demo` (**simulated data**) |
 | `tests/run_tests.sh` | runs everything below |
 | `tests/nightly_check.py` | `ast_nightly.m` in Octave against the mock, checked row by row against the reference |
 | `tests/vis_check.py` | runs the five visualisations and the report figures in Octave |
@@ -166,6 +170,7 @@ Results on 13 Nov 2026 (GNU Octave 8.4.0, Python 3.13, the shared
 | Step | Result |
 |---|---|
 | pytest `py/test_ast_metrics.py` | 40 passed |
+| pytest `py/test_report_results.py` (30 Nov) | 20 passed (`python3 -m pytest -q analysis/py`: 61 passed with the existing tests) |
 | MATLAB lint (7 files) | passed, 0 problems |
 | Nightly check, scenarios A, B, D | 21 channel-2 rows: 21 identical to the reference character for character, 21 agree under rule 6.5 |
 | Largest difference from the UNROUNDED reference | energies 8.0e-6 relative (6 s.f. rounding), percentages and angles 4.6e-5 (4 dp rounding) |

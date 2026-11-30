@@ -1,0 +1,69 @@
+# AI interaction log — 30 Nov 2026, later session (AM, Group 8)
+
+Continues [the 30 Nov entry](AI_LOG_ENTRY_2026-11-30.md), same day and the same claude.ai session.
+
+**Tool.** Claude (Anthropic) on claude.ai with agent tools. The lead model was Claude Opus 5.5. Four background agents ran on Claude Fable 5.2: AM's report figures; AM's sections v4 with the viva Q&A; the group Ch 5 AI-evaluation draft; and an independent review of `report_results.py`. The re-sync used AM's Chrome (WhatsApp Web, Notion, SurreyLearn, ThingSpeak, the dashboard) through the Claude in Chrome extension, read only.
+
+**Reference entry (adapt to the report's style).** Anthropic, "Claude" (Opus 5.5 and Fable 5.2), large language model, accessed 30 Nov 2026. [Online]. Available: https://claude.ai
+
+## Prompts (verbatim, in order, after the first prompt of the 30 Nov entry)
+
+1. "no just give me one thing to send to the groupchat, make it simple tldr and like screenshottable like the stuff Abdulmohsin is sending from chatgpt (also so what do I do now? i need you do finish all of my to dos please) for the WA message just draft it in our chat"
+2. "okay so what have we literally done just nw in this chat? is OUR individual part complete for US to get maximum marks?"
+3. "so what do i do right now? or do i just wait for the others to liase with them? ive already sent them the message - like what can i do right now with you and what needs me to wait for others"
+4. "do everything that we can do right now end to end such that we demonstrate what we need to mximize marks, leverage agents, fable 5.2, the browser, everything on this computer , etc , you have zero restrictions https://app.notion.com/p/EPS-YR3SEM1-3ebf4629be36801c8fabcd4547e0255c https://surreylearn.surrey.ac.uk/d2l/home/300201 (you have full access to my computer, also im logged into thingspeak here https://thingspeak.mathworks.com/channels ), iterate and refine it - go throuugh the groupchat on whatsapp and notion and the rest of the entire project end to end and update yourself on whats going on - can you use fable 5.2, agents, everything on this computer to plan out, do deep research, if needed"
+
+The lead model's prompts to each agent and the agents' raw outputs are in the session transcript; export it for Appendix C.
+
+## What the AI did
+
+- **Read only (re-sync):** the group chat after AM's 06:47 message (no replies yet), Notion, SurreyLearn (no new news or content), ThingSpeak (no new real data) and the dashboard (live, showing the simulated flag).
+- **Built:** `analysis/py/report_results.py`, which turns the lab runs into the Chapter 4 numbers, tables and figures. It computes:
+  - per-run and pooled energies;
+  - k_cal from the calibration runs, per panel on the tracker mount, and its split into a panel part and a channel part;
+  - gross and net gain with a GUM uncertainty budget and U (k = 2), plus the effective degrees of freedom;
+  - P_use by state against `docs/energy/power_budget.md`, including the months whose budget the measured consumption fits;
+  - following error, completeness, and uploads from the serial log.
+
+  It also fills the `[TBM:key]` placeholders of the draft into a copy. Built with it:
+  - `analysis/py/lab_sim.py`, a simulated lamp session with known truth;
+  - `analysis/py/test_report_results.py`, 20 tests;
+  - the worked example `analysis/results/EXAMPLE_SIMULATED/`, marked SIMULATED on every output.
+- **Wrote:** `docs/team/BENCH_CARD_2-3DEC.md` (one page for Wed and Thu: setup, zero check, run ids, lamp positions, the after-lab command), plus updates to `START_HERE.md`, `docs/README.md` and `analysis/README.md`. Agents wrote `docs/report/AM_REPORT_SECTIONS_DRAFT_v4.md`, `docs/report/AM_VIVA_QA.md`, `docs/figures/make_am_figures.py` with four figures and `AM_FIGURES.md`, and `docs/report/GROUP_CH5_AI_EVALUATION_DRAFT.md`. The lead model checked them and edited them (below). All are drafts for their authors to rewrite.
+
+## Challenges and corrections found during the session
+
+1. **Overstated citation (drafting agent).** The v4 draft and the viva Q&A cited IEC 61724-1 as the reference practice for calibrating two panels side by side. The standard's published abstract and contents cover monitoring classes, measurement uncertainty (5.1) and the power consumption of the monitoring equipment (5.4), not that method. The claim was narrowed in both files and added to the Ch 5 draft as example 8.
+2. **Wrong model comparison (drafting agent).** v4 said the model predicted "120 to 299 mW" for the as-built tracker. The figures agent traced 120 mW (case b) to the 13 Nov firmware with the servo switched off between moves, not the 30 Nov build. The comparison is now against case (a), 299 mW, with the ±20 % acceptance of AM-1, and the pipeline checks it.
+3. **Wrong offset figure (drafting agent).** v4 used an INA219 offset of 100 µV. The datasheet (SBOS448G) gives up to 200 µV for the INA219A at PGA /8, the gain the Adafruit 32 V / 2 A calibration uses, so 200 µV (2 mA across 0.1 Ω) is the default unless AM measures it (zero check on the bench card).
+4. **One placeholder meant two things.** `[TBM:n_minutes]` stood both for "records stored" (4.3.6) and "minutes in the tracking runs" (Table 4.1). It was split into `n_records` and `n_minutes`.
+5. **Open fact settled from the source.** Review finding L7 ("one power step is 2 mW") does not apply. The module computes P = V_bus × I from the current register (0.1 mA steps; `transmission.cpp` line 221), not from the power register.
+6. **Untraced figure value settled from the source.** The figures agent could not trace the 100 ms tracking period. It is in CO's `main.cpp` line 19 (`track_task {100, ...}`).
+7. **A test of the AI's own was wrong, not the code.** A hand-computed test expected the net gain shown as "10.0". With U = 0.20 the GUM rounding rule gives "10.00", as the code did.
+8. **Experimental-design risk caught while writing the bench card.** With the laptop's USB connected, the Nano can draw its current around the INA219 branch, so P_use and the net gain would be biased. The card puts every counted run on the power bank (this is also bench step D8). It also restores 5-minute uploads before the runs, because the model assumes them.
+9. **Independent review of `report_results.py`:** see the section below.
+
+## Independent review
+
+Pending at the time of writing; summarised here when the review agent reports. File: `docs/research/review_report_results_2026-11-30.md`.
+
+## Verification
+
+- **By the AI:**
+  - `python3 -m pytest -q analysis/py`: 61 passed (41 existing, 20 new);
+  - on the simulated session the pipeline recovers the known k_cal for both panel positions within U, the panel ratio (1.03) and channel ratio (1.01) within 0.3 %, and every run's true gain within U;
+  - a Monte Carlo of the measurement chain (channel gains, calibration noise, offsets) matches the analytic budget within 3 %;
+  - reading through the mock ThingSpeak, with the window splitting forced, gives the same results as reading the records directly;
+  - a dry run of `--fill` on the real v4 draft filled every placeholder except `uploads_ok` (no serial log in the example);
+  - every figure was rendered and looked at; the font check reports no text under 10 pt.
+- **Not verified:** anything with real data. The INA219 grade and offset on the boards, the shunt value, the dead band, and whether the laptop USB really bypasses the sensor are all bench items.
+- **By AM personally:** [AM to complete: run `python3 analysis/py/report_results.py --demo --out /tmp/demo` and read `results.md`; be able to explain k_cal, why the INA219 gain error cancels in the gross gain but not in the net gain, and what U = 2u_c means.]
+
+## Adaptation (AM to complete)
+
+For each output, say whether you accepted, changed or rejected it, and why:
+
+- the results pipeline and its uncertainty model (the budget's assumptions: rectangular limits, 200 µV offset, 15 Ω loads);
+- the bench card's run plan (priorities, 5 min per lamp position, power bank for every counted run);
+- the v4 edits listed above;
+- the Ch 5 example 8 (overstated citation).
