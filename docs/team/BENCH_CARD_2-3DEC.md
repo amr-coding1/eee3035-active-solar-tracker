@@ -20,6 +20,8 @@ Serial monitor at 115200 with **timestamps on** (Arduino IDE "Show timestamp", o
 
 Also: shunt marking (R100 = 0.1 Ω?) ______ ; both 15 Ω loads measured ______ / ______ Ω ; CO's dead band ______ °.
 
+**Shaking test (1 min, CO's call):** temporarily `executeTask(servo_task, 83);` instead of `sun_angle`. Still shakes → servo or its supply (separate feed, 470–1000 µF capacitor). Stops → hunting: a 2–3° deadband fixes it. Result: ______
+
 ## Thu 3 Dec lab: one run id per condition
 
 **Power the board from the power bank with the laptop USB unplugged for every run.** USB can feed the Nano around the INA219, so P_use would read low. Plug USB in only to type a command, then unplug. This is D8 at the same time.
