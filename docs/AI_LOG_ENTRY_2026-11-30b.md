@@ -65,6 +65,17 @@ The lead model fixed all eight. It also fixed the lows except L7, where equal we
 
 Fifteen new tests cover the findings.
 
+## After CO's reply in the group chat (30 Nov, 11:01)
+
+AM forwarded the AI's one-line summary of its review of CO's firmware to the group. CO answered point by point. The lead model checked each point again, by building his untouched code twice and re-reading it, before deciding anything:
+
+1. **"It builds":** true on his laptop. His code builds on espressif32 6.9.0 and fails on 8.0.0, which every new install has received since 19 Oct 2026. The pin in the branch stays.
+2. **The serial wait is for debugging:** a valid reason the review had not weighed. The branch now waits up to 10 s instead of 2 s (patch 0004, builds), so he keeps his start-up output and the board still starts on the power bank.
+3. **"It doesn't [chase targets past its limits]":** the summary overstated the review. The limit applies to the current position, which costs at most one degree. It was downgraded to minor in the review, the Ch 5 draft, the evidence pack and START_HERE.
+4. **"The servo is in the middle of the panel":** accepted. The shaking advice now starts with a one-minute test that tells hunting (no deadband) from supply problems.
+
+Lesson for Ch 5: compressing a review into one-line verdicts lost the size of each effect, and passing it on as "the AI says you're wrong" produced a defensive reply. The detailed review had been accurate on point 3, saying "one degree past your limit".
+
 ## Verification
 
 - **By the AI:**
