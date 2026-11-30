@@ -17,7 +17,7 @@ AM, 30 Nov 2026 (written with AI; see docs/AI_LOG_ENTRY_2026-11-30.md). For the 
 | --- | --- |
 | `include/transmission.h`, `include/transmission_format.h`, `src/transmission.cpp` | New (the data link) |
 | `src/main.cpp` (11 lines added, 1 changed) | `#include "transmission.h"`, one `Transmission` object, `transmission.begin()` in `setup()`, two lines in `loop()` |
-| `src/main.cpp` | The `while (!Serial)` wait now gives up after 2 s. **Without this the tracker never starts on a power bank** (no laptop), which rules out outdoor runs, 24 h runs and the demo |
+| `src/main.cpp` | The `while (!Serial)` wait now gives up after 10 s, so an open monitor still gets all the start-up output (Chimdi's reason for the wait). **Without a limit the tracker never starts on a power bank** (no laptop), which rules out outdoor runs, 24 h runs and the demo |
 | `include/servo_driver.h` (1 line) | A `position()` getter, so the data link can log the panel angle |
 | `platformio.ini` (1 line, second commit) | Pins `espressif32@6.9.0`: a fresh install of 8.0.0 cannot build the Servo library (see the review) |
 | `include/secrets.example.h`, `.gitignore` | Template for the hotspot and key; `secrets.h` is never committed |
@@ -29,7 +29,7 @@ transmission.setAngles(servodriver.position(), sun_angle, solartracker.average_r
 transmission.loop();   // reads the power sensors ~10x a second; serial commands: type "tx help"
 ```
 
-The ready-made branch is `am/transmission`; the patches are in [`patches/`](patches/). Apply them with `git am patches/*.patch` in Chimdi's repo (checked on a fresh clone of 77558f0), or copy the three files and the lines above. Patch 0003 (30 Nov, evening) adds upload counters since boot to `tx status` (`uploads since boot: N ok (M records), F failed`), so the report can quote the uploads even though the board prints nothing while the USB is unplugged; it builds without warnings on espressif32 6.9.0 and 8.0.0.
+The ready-made branch is `am/transmission`; the patches are in [`patches/`](patches/). Apply them with `git am patches/*.patch` in Chimdi's repo (checked on a fresh clone of 77558f0), or copy the three files and the lines above. Patch 0004 (30 Nov, after Chimdi's reply) lengthens the serial wait from 2 s to 10 s. Patch 0003 (30 Nov, evening) adds upload counters since boot to `tx status` (`uploads since boot: N ok (M records), F failed`), so the report can quote the uploads even though the board prints nothing while the USB is unplugged; it builds without warnings on espressif32 6.9.0 and 8.0.0.
 
 **Sensor map.** The default follows the labels in Chimdi's `power_monitor.h`: 0x41 "Tracking System" = tracked panel, 0x40 "Solar Panel" = fixed panel, 0x42 "Motor" + 0x43 "Arduino" = the tracker's two supply branches, so P_use is their sum. The Notion block diagram instead puts one channel before the split. **Confirm it with Chimdi at the bench** (step D3); until `tx ina map` has been run once, `tx status` says the map is not confirmed.
 
@@ -78,4 +78,4 @@ It is smaller on purpose. The group's firmware is Chimdi's, and Lem asked on 19 
 
 ## Also found while compiling (for Chimdi): [REVIEW_77558f0.md](REVIEW_77558f0.md)
 
-The main points: the build breaks on a fresh PlatformIO install; `while (!Serial)` blocks standalone runs; the servo chases targets outside 20–146°; and there is no deadband. There are also concrete steps for the shaking, starting with balancing the panel, which costs nothing.
+The main points: the build breaks on a fresh PlatformIO install, though not on his laptop; `while (!Serial)` blocks standalone runs; and there is no deadband. The limit applying to the current position costs at most one degree, which is minor. The servo is already at the middle of the panel, so the review's shaking section now starts with a one-minute test that separates hunting from supply problems. Chimdi's reply and where we landed are at the end of the review.

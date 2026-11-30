@@ -1,0 +1,37 @@
+From efa21ff0bdefded66c68aad94f63e8db0899ea70 Mon Sep 17 00:00:00 2001
+From: "Abdulrahman Mustafa (AM)" <amr-coding1@users.noreply.github.com>
+Date: Mon, 30 Nov 2026 12:19:39 +0000
+Subject: [PATCH] Serial wait: up to 10 s instead of 2 s, so the monitor still
+ catches start-up output [AM]
+
+CO keeps the wait for debugging; with no laptop the tracker still starts by itself.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01KyEGKUxCezowj4MqzEkAAp
+---
+ .../Sun-Tracking-Solar-Panel/src/main.cpp                 | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/src/main.cpp b/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/src/main.cpp
+index fbe6192..b9cd7e0 100644
+--- a/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/src/main.cpp	
++++ b/Sun Tracking Solar Panel/Sun-Tracking-Solar-Panel/src/main.cpp	
+@@ -39,10 +39,12 @@ void setup() {
+   Serial.begin(115200);
+ 
+ 
+-  // [AM] wait for the serial monitor for at most 2 s: without a laptop
+-  // (power bank, outdoor runs) the old endless wait stopped the whole tracker.
++  // [AM] wait for the serial monitor, as before, but for at most 10 s: open the
++  // monitor within 10 s and you still see all the start-up output (CO's reason for
++  // the wait); without a laptop (power bank, outdoor runs) nothing ever opens the
++  // port, and the old endless wait stopped the whole tracker.
+   unsigned long serial_wait_start = millis();
+-  while (!Serial && millis() - serial_wait_start < 2000) {
++  while (!Serial && millis() - serial_wait_start < 10000) {
+     delay(1);
+   }
+ 
+-- 
+2.43.0
+
