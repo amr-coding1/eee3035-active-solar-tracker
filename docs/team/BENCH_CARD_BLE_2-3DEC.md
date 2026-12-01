@@ -10,13 +10,13 @@ Replaces the Wi-Fi steps of [BENCH_CARD_2-3DEC.md](BENCH_CARD_2-3DEC.md) (1 Dec:
 
 | Step | Do | Check, then note |
 | --- | --- | --- |
-| B1 | Copy `transmission.h` to `include/`, `transmission.cpp` to `src/`; add the five lines to `main.cpp` ([README](../../firmware/ble_transmission/README.md)); build and flash | Serial monitor: `[tx] H fw=ble1 boot=… trk=ok fix=ok ard=ok mot=ok`. A `missing` = wiring or address |
+| B1 | Copy `transmission.h`, `ble_uart.h` to `include/` and `transmission.cpp`, `ble_uart.cpp` to `src/`; make the small changes to `power_monitor`, `servo_driver.h` and `main.cpp` ([README](../../firmware/ble_transmission/README.md); or flash [`tracker_project/`](../../firmware/ble_transmission/tracker_project/) as it is); build and flash | Serial monitor: `[tx] H fw=ble2 boot=… trk=ok fix=ok ard=ok mot=ok`. A `missing` = wiring or address |
 | B2 | Page → *Connect to the tracker* → pick **G8-SolarTracker**. Only one device can be connected: close nRF Connect etc. first | Status "Connected"; tiles change every second |
-| B3 | Cover the tracked panel; then let the servo move | **All four readings positive** (a red "wired backwards" note = swap that INA219's IN+ and IN−). Tracked drops when covered; the motor part of *own use* jumps when the servo moves. If the roles are swapped, fix the addresses at the top of `transmission.cpp` |
+| B3 | Cover the tracked panel; then let the servo move | **All four readings positive** (a red "wired backwards" note = swap that INA219's IN+ and IN−). Tracked drops when covered; the motor part of *own use* jumps when the servo moves. If the roles are swapped, fix the order of the addresses in `power_monitor.h` (`_sensors[]`: Arduino, motor, tracked, fixed) |
 | B4 | Level the panel with the inclinometer; note the servo value (CO's code: 83?). Tilt east: does the value go up or down? Enter both under *Settings* | 0 = level, east negative on the dashboard |
 | B5 | **AM types** the channel-1 write key in the page; tick *Forward each minute*. **Only this laptop forwards**, all session (two devices could file a minute twice) | "Sent N minutes" within a minute; the dashboard shows the real tracker |
 | B6 | Unplug the USB; run from the power bank for 5 min | The page stays connected and the minutes keep coming. If the board never starts: the `while (!Serial)` line needs the 10 s limit (README) |
-| B7 | Close the page for 3 min, then reconnect | The page fetches the missed minutes by itself ("not yet" turns to "yes") |
+| B7 | Close the page for 3 min, then reconnect | The page fetches the missed minutes by itself ("not yet" turns to "yes"), and the minutes summary shows **no "damaged lines ignored"** (if it does, the phone kept 20-byte packets: note which phone/browser) |
 
 Also: shunt marking (R100 = 0.1 Ω?) ______ ; both 15 Ω loads measured ______ / ______ Ω ; CO's dead band ______ °.
 

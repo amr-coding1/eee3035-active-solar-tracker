@@ -1,69 +1,135 @@
-// transmission.h - sends the tracker's readings to a phone or laptop over
-// Bluetooth LE. EEE3035 Group 8, data link (AM), 1 Dec 2026.
+// transmission.h - sends the tracker's data to a phone or laptop over
+// Bluetooth LE. EEE3035 Group 8, data link (AM).
 //
-// Copy this file to include/ and transmission.cpp to src/. Nothing else in
-// the project changes and no library is added: it uses the Adafruit INA219
-// library already in platformio.ini and the BLE library built into the ESP32
-// core. (The Nano ESP32 has Bluetooth LE only, so BluetoothSerial.h will not
-// compile on it; this is the LE version of "Bluetooth serial".)
+// Transmission owns no sensors. It holds references to the objects main.cpp
+// already has and reads their data in update():
+//   PowerMonitor  the four INA219s (PowerMonitor::getReading)
+//   SolarTracker  sun_angle
+//   ServoDriver   the servo position (ServoDriver::getPosition)
 //
-// Add to main.cpp:
-//   #include "transmission.h"
-//   Transmission transmission;
+// In main.cpp, after the other objects:
+//   Transmission transmission(powermonitor, solartracker, servodriver);
 //   Task<Transmission> transmit_task {97, 0, &transmission, &Transmission::update, 0};
-//   in setup():  transmission.begin();
-//   in loop():   executeTask(transmit_task, sun_angle);
-// 97 ms rather than 100 so the power readings drift through the servo's
-// steps: each reading is a 0.5 ms snapshot, and readings locked to the
-// servo's 500 ms would always see it moving, or never.
+//   setup(): transmission.begin();         (after powermonitor.begin())
+//   loop():  executeTask(transmit_task, 0);
+// 97 ms rather than 100 so its readings drift through the servo's 500 ms steps
+// instead of always landing at the same point of one.
 //
-// What it does each time update() runs:
-//   - reads the four INA219s (addresses at the top of transmission.cpp)
-//   - once a second sends a live line, e.g.
-//       L up=189.2 trk=507.3 fix=439.3 ard=300.0 mot=50.0 use=350.0 V=5.000 sun=97 run=0 p=A rec=3*26
-//   - once a minute sends the minute averages, e.g.
-//       M boot=3F2A91C0 seq=4 up=180.1 n=619 trk=464.0 fix=431.8 ard=300.0 mot=150.2 use=450.2 V=5.000 sun=97 run=0 p=A*30
-//     and keeps them (8 days in PSRAM), so a phone that was away gets the
-//     missed minutes when it reconnects. Minute lines also go to Serial.
-//   trk/fix = tracked/fixed panel, ard/mot = Arduino/servo branch, use =
-//   ard + mot (the tracker's own use), all in mW; V = supply volts;
-//   up = seconds since power-on; *26 = checksum.
-//
-// To see it: the web page https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/
-// (Chrome or Edge on Android, Mac, Windows; on iPhone the free Bluefy
-// browser) shows it live and forwards each minute to ThingSpeak. Any BLE
-// terminal app also works, e.g. nRF Connect or "Serial Bluetooth Terminal":
-// look for G8-SolarTracker; it is a Nordic UART service.
-// Commands you can send from the page or the app: run <0-999>, panel A,
-// panel B, since <seq> (resend minutes after seq), status.
-//
-// Running from the power bank: setup() waits at while (!Serial) until a
-// serial monitor opens, so without the laptop it never gets here. Use
-//   while (!Serial && millis() < 10000) { delay(1); }
-// to keep the start-up output when the monitor is open and still start alone.
-//
-// Optional, for the panel angle on the dashboard: add to ServoDriver
-//   int position() { return _current_position; }
-// and in loop(): transmission.setServo(servodriver.position());
+// What the phone gets (each line ends in *XX, a checksum):
+//   L ...  every second: the powers averaged over that second
+//   M ...  every minute: the minute's averages; the last 24 h are kept, so a
+//          phone that was away gets the missed minutes when it reconnects
+//          (a channel that answered in fewer than half of the minute's
+//          readings is left out of that minute)
+//   H ...  status, as the reply to every command
+// Commands: run <0-999>, panel A, panel B, since <seq>, status.
+// See it on https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/
 #pragma once
 
 #include <Arduino.h>
 
+#include "ble_uart.h"
+#include "power_monitor.h"
+#include "servo_driver.h"
+#include "solar_tracker.h"
+
+// Mean power of each PowerMonitor channel over a second or a minute.
+class PowerAverage {
+  public:
+    PowerAverage();
+    void clear();
+    void add(int channel, float power_mw);
+    int count(int channel) const;
+    float mean(int channel) const;  // mW; NAN if the channel gave no readings
+
+  private:
+    double _sum[CH_COUNT];
+    int _count[CH_COUNT];
+};
+
+// One minute of data: what an M line carries.
+struct MinuteRecord {
+    uint32_t seq;            // 1, 2, 3, ... since power-on
+    uint32_t start_ms;       // millis() when the minute started
+    float power[CH_COUNT];   // mean mW of each PowerMonitor channel (NAN = no data)
+    float volts;             // supply voltage (V) at the end of the minute
+    int16_t sun;             // sun_angle at the end of the minute
+    int16_t servo;           // servo position at the end of the minute
+    bool moved;              // the servo moved during the minute
+    uint16_t samples;        // readings in the minute
+    uint16_t run;            // test run number set from the phone (0 = none)
+    char panel;              // panel on the tracker: 'A' or 'B'
+};
+
+// The newest 24 h of minute records.
+class MinuteStore {
+  public:
+    static const uint32_t CAPACITY = 1440;
+
+    void add(MinuteRecord& record);               // gives it the next seq
+    const MinuteRecord* get(uint32_t seq) const;  // nullptr if not kept
+    uint32_t newest() const;                      // 0 = none yet
+    uint32_t oldest() const;                      // oldest seq still kept
+
+  private:
+    MinuteRecord _records[CAPACITY];
+    uint32_t _newest = 0;
+};
+
 class Transmission {
   public:
-    Transmission();
+    Transmission(PowerMonitor& power, SolarTracker& tracker, ServoDriver& servo);
 
-    // Starts the power sensors and Bluetooth. Call once in setup().
-    // Returns false if a power sensor did not answer (it still runs).
-    bool begin(const char* name = "G8-SolarTracker");
+    // Starts Bluetooth. Call once in setup(), after powermonitor.begin().
+    void begin(const char* name = "G8-SolarTracker");
 
-    // One reading of everything; sends what is due. For the Task scheduler
-    // (every 97 ms). sun_angle is your sun_angle. Returns 1 when a phone is
-    // connected, else 0.
-    int update(int sun_angle);
+    // For Task<Transmission>: one reading of everything, then sends what is
+    // due. Returns 1 while a phone is connected, else 0.
+    int update(int unused);
 
-    // Optional: the servo position as your code has it (0-180).
-    void setServo(int position);
+  private:
+    // A reading every 97 ms gives about 618 a minute; a minute with fewer
+    // than this (loop() held up for most of it) is not logged.
+    static const int MIN_READINGS = 20;
+    // A sensor is reported "missing" after this many failed readings in a row (1 s).
+    static const int MISSING_AFTER = 10;
 
-    bool connected();
+    // The objects it reads
+    PowerMonitor& _power;
+    SolarTracker& _tracker;
+    ServoDriver& _servo;
+
+    // Its own objects
+    BleUart _ble;
+    PowerAverage _second;
+    PowerAverage _minute;
+    MinuteStore _store;
+
+    uint32_t _boot_id = 0;        // random per power-on: the phone can tell restarts apart
+    uint32_t _second_start = 0;   // millis() when this second / minute started
+    uint32_t _minute_start = 0;
+    uint32_t _samples = 0;        // readings this minute
+    int _failures[CH_COUNT] = {MISSING_AFTER, MISSING_AFTER, MISSING_AFTER, MISSING_AFTER};  // in a row
+    float _volts = NAN;           // last supply voltage read on the Arduino channel
+    int _servo_position = 0;
+    bool _moved = false;          // the servo moved this minute
+    int _run = 0;
+    char _panel = 'A';
+    uint32_t _resend_next = 0;    // next kept minute to send again (0 = none)
+    uint32_t _resend_ms = 0;
+
+    void readSensors();
+    void handleCommand(String command, uint32_t now);
+    void startMinute(uint32_t at);
+    void closeMinute(uint32_t now);
+    void sendLive(uint32_t now);
+    void sendStatus(bool also_to_serial = false);
+    void resendOne(uint32_t now);
+
+    String recordLine(const MinuteRecord& record) const;
+    void send(String line, bool also_to_serial = false);
+    static void addPowers(String& line, const float power[CH_COUNT], float volts);
+    static void addField(String& line, const char* key, float value, int decimals);
+    static String hex8(uint32_t value);
+    static bool isNumber(const String& text, unsigned int max_digits);
 };

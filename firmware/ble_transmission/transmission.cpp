@@ -1,428 +1,244 @@
-// transmission.cpp - Bluetooth LE data link for the tracker. See transmission.h.
-// EEE3035 Group 8, data link (AM), 1 Dec 2026.
+// transmission.cpp - see transmission.h. EEE3035 Group 8, data link (AM).
 #include "transmission.h"
 
-#include <Adafruit_INA219.h>
-#include <Wire.h>
-#include <math.h>
-#include <stdarg.h>
-
-#include <atomic>
-#if __has_include(<esp_random.h>)
 #include <esp_random.h>
-#endif
 
-// ------------------------------------------------------------------ settings
-// INA219 addresses as labelled in power_monitor.h (0 = not fitted).
-enum { TRK, FIX, ARD, MOT, NCH };
-static const uint8_t kAddress[NCH] = {
-    0x41,  // TRK "Tracking System": the tracked panel
-    0x40,  // FIX "Solar Panel": the fixed reference panel
-    0x43,  // ARD "Arduino": the Nano's supply branch   } the tracker's own
-    0x42,  // MOT "Motor": the servo's supply branch     } use = ARD + MOT
-};
-static const char* const kName[NCH] = {"trk", "fix", "ard", "mot"};
+// ---------------------------------------------------------------- PowerAverage
+PowerAverage::PowerAverage() { clear(); }
 
-static const uint32_t kLiveMs = 1000;     // a live line every second
-static const uint32_t kMinuteMs = 60000;  // a record every minute
-static const uint32_t kMinSamples = 20;   // a minute with fewer readings is not logged
-
-// ------------------------------------------------------------- power sensors
-static Adafruit_INA219 ina[NCH] = {Adafruit_INA219(kAddress[TRK]), Adafruit_INA219(kAddress[FIX]),
-                                   Adafruit_INA219(kAddress[ARD]), Adafruit_INA219(kAddress[MOT])};
-static bool found[NCH];  // answered at begin()
-static float live_volts = NAN, minute_volts = NAN;  // latest supply voltage (V) this second / minute
-
-// Mean power of each sensor (mW) since clear().
-struct Mean {
-  double sum[NCH];
-  uint32_t n[NCH];
-  void clear() {
-    for (int c = 0; c < NCH; c++) { sum[c] = 0; n[c] = 0; }
-  }
-  void add(int c, float mw) { sum[c] += mw; n[c]++; }
-  float get(int c) const { return n[c] ? float(sum[c] / n[c]) : NAN; }
-};
-static Mean live_mean, minute_mean;
-
-// ------------------------------------------------------------ minute records
-struct Record {
-  uint32_t seq;       // 1, 2, 3, ... since power-on
-  uint32_t start_ms;  // millis() when the minute started
-  float mw[NCH];      // minute means (mW); NAN = that sensor gave nothing
-  float volts;        // supply voltage (V) at the end of the minute
-  int16_t sun;        // sun angle at the end of the minute, as Chimdi's code has it
-  int16_t servo;      // servo position at the end of the minute; -1 = not given
-  uint16_t samples;   // readings in the minute (about 618 at 97 ms)
-  uint16_t run;       // test run id from the phone (0 = no test)
-  char panel;         // panel on the tracker, A or B
-  bool moved;         // the servo moved during the minute
-};
-static Record* store = nullptr;  // ring of the newest records
-static uint32_t store_size = 0;
-static uint32_t newest = 0;      // seq of the newest record (0 = none yet)
-
-static uint32_t oldestKept() { return newest > store_size ? newest - store_size + 1 : 1; }
-static const Record* kept(uint32_t seq) {
-  if (store_size == 0 || seq < oldestKept() || seq > newest) return nullptr;
-  return &store[(seq - 1) % store_size];
-}
-
-// --------------------------------------------------------------------- state
-static uint32_t boot_id;  // random per power-on, so the phone can tell restarts apart
-static uint32_t live_start, minute_start, samples;
-static int sun = -1, servo = -1;
-static bool servo_given = false, moved = false;
-static int run = 0;
-static char panel = 'A';
-static uint32_t resend_next = 0, resend_last = 0;  // missed records being sent again
-static uint32_t resend_at = 0;                     // millis() of the last one
-
-// Set by the Bluetooth task, read in update().
-static std::atomic<uint32_t> status_at{0};    // millis() when a status line is due (0 = none)
-static std::atomic<int> want_run{0};
-static std::atomic<char> want_panel{'A'};
-static std::atomic<uint32_t> want_resend{0};  // send kept records from this seq (0 = no)
-
-// -------------------------------------------------- commands from the phone
-static void handleCommand(const char* text, size_t len) {
-  char cmd[40];
-  size_t n = 0;
-  for (size_t i = 0; i < len && n < sizeof cmd - 1; i++) {
-    const char ch = text[i];
-    if (ch == '\r' || ch == '\n') break;
-    if (n == 0 && ch == ' ') continue;
-    cmd[n++] = (char)tolower((unsigned char)ch);
-  }
-  while (n > 0 && cmd[n - 1] == ' ') n--;
-  cmd[n] = '\0';
-  if (strcmp(cmd, "panel a") == 0) want_panel = 'A';
-  else if (strcmp(cmd, "panel b") == 0) want_panel = 'B';
-  else if (strncmp(cmd, "run ", 4) == 0 || strncmp(cmd, "since ", 6) == 0) {
-    const bool is_run = cmd[0] == 'r';
-    const char* digits = cmd + (is_run ? 4 : 6);
-    char* end;
-    const long v = strtol(digits, &end, 10);
-    if (end != digits && *end == '\0' && v >= 0) {
-      if (is_run && v <= 999) want_run = (int)v;
-      if (!is_run) want_resend = (uint32_t)v + 1;
+void PowerAverage::clear() {
+    for (int ch = 0; ch < CH_COUNT; ch++) {
+        _sum[ch] = 0;
+        _count[ch] = 0;
     }
-  }
-  status_at = millis() | 1;  // every command is answered with a status line
 }
 
-// ------------------------------------------------------------ Bluetooth link
-// A Nordic UART service (the one BLE terminal apps know). Three functions
-// hide the BLE library, whose API changed in ESP32 core 4.0:
-//   linkBegin(name)  linkUp()  linkSend(text)
-#if ESP_ARDUINO_VERSION_MAJOR >= 4
-#include <BLE.h>
-
-static BLEStream uart;  // core 4: NUS built in; splits writes to fit the link
-
-static void linkBegin(const char* name) {
-  uart.onConnect([](const BLEConnInfo&) { status_at = (millis() + 1500) | 1; });
-  uart.onPeerData([](const BLEConnInfo&, const uint8_t* data, size_t len) {
-    handleCommand((const char*)data, len);
-  });
-  uart.begin(name);
-}
-static bool linkUp() { return uart.isConnected(); }
-static bool linkFast() { return false; }  // BLEStream hides the packet size: pace for the smallest
-static void linkSend(const char* text) {
-  while (uart.available()) uart.read();  // commands arrive in onPeerData
-  if (uart.isConnected()) uart.write((const uint8_t*)text, strlen(text));
+void PowerAverage::add(int channel, float power_mw) {
+    _sum[channel] += power_mw;
+    _count[channel]++;
 }
 
-#else  // cores 2.x and 3.x
-#include <BLE2902.h>
-#include <BLEDevice.h>
-#include <BLEServer.h>
+int PowerAverage::count(int channel) const { return _count[channel]; }
 
-static const char* kServiceUuid = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
-static const char* kRxUuid = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";  // phone -> board
-static const char* kTxUuid = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";  // board -> phone
-static BLECharacteristic* tx = nullptr;
-static std::atomic<bool> link_up{false};
-static std::atomic<uint16_t> link_mtu{23};
-
-class ServerEvents : public BLEServerCallbacks {
-  using BLEServerCallbacks::onConnect;
-  using BLEServerCallbacks::onDisconnect;
-  void onConnect(BLEServer*) override {
-    link_mtu = 23;
-    link_up = true;
-    status_at = (millis() + 1500) | 1;  // once the phone has subscribed
-  }
-  void onDisconnect(BLEServer*) override {
-    link_up = false;
-    BLEDevice::startAdvertising();  // so the phone can find it again
-  }
-#if defined(CONFIG_BLUEDROID_ENABLED)  // core 2 on the S3
-  void onMtuChanged(BLEServer*, esp_ble_gatts_cb_param_t* param) override { link_mtu = param->mtu.mtu; }
-#elif defined(CONFIG_NIMBLE_ENABLED)  // core 3 on the S3
-  void onMtuChanged(BLEServer*, ble_gap_conn_desc*, uint16_t mtu) override { link_mtu = mtu; }
-#endif
-};
-
-class CommandEvents : public BLECharacteristicCallbacks {
-  using BLECharacteristicCallbacks::onWrite;
-  void onWrite(BLECharacteristic* c) override {
-    auto value = c->getValue();  // std::string on core 2, String on core 3
-    handleCommand(value.c_str(), value.length());
-  }
-};
-
-static void linkBegin(const char* name) {
-  BLEDevice::init(name);
-  BLEDevice::setMTU(185);  // allow bigger packets if the phone agrees
-  BLEServer* server = BLEDevice::createServer();
-  server->setCallbacks(new ServerEvents());
-  BLEService* service = server->createService(kServiceUuid);
-  tx = service->createCharacteristic(kTxUuid, BLECharacteristic::PROPERTY_NOTIFY);
-#if !defined(CONFIG_NIMBLE_ENABLED)
-  tx->addDescriptor(new BLE2902());  // lets the phone switch notifications on (NimBLE adds it itself)
-#endif
-  BLECharacteristic* rx = service->createCharacteristic(
-      kRxUuid, BLECharacteristic::PROPERTY_WRITE | BLECharacteristic::PROPERTY_WRITE_NR);
-  rx->setCallbacks(new CommandEvents());
-  service->start();
-  BLEAdvertising* adv = BLEDevice::getAdvertising();
-  adv->addServiceUUID(kServiceUuid);
-  adv->setScanResponse(true);  // the name goes in the scan response
-  BLEDevice::startAdvertising();
-}
-static bool linkUp() { return link_up; }
-static bool linkFast() { return link_mtu.load() >= 100; }  // a whole line per packet
-// Sends a line in pieces that fit the link (20 bytes unless the phone agreed
-// bigger packets); the page joins them up again at the '\n'.
-static void linkSend(const char* text) {
-  if (!link_up || tx == nullptr) return;
-  const size_t len = strlen(text);
-  size_t piece = link_mtu.load() - 3;
-  if (piece < 20) piece = 20;
-  for (size_t off = 0; off < len; off += piece) {
-    const size_t n = (len - off < piece) ? len - off : piece;
-    tx->setValue((uint8_t*)(text + off), n);
-    tx->notify();
-  }
-}
-#endif
-
-// -------------------------------------------------------------- text lines
-struct Line {
-  char text[224];
-  size_t len = 0;
-  Line() { text[0] = '\0'; }
-  void add(const char* fmt, ...) {
-    va_list ap;
-    va_start(ap, fmt);
-    int n = vsnprintf(text + len, sizeof text - len, fmt, ap);
-    va_end(ap);
-    if (n > 0) len = (len + n < sizeof text) ? len + n : sizeof text - 1;
-  }
-};
-
-// The tracker's own use: every fitted consumption sensor (unknown if one gave nothing).
-static float ownUse(const float mw[NCH]) {
-  if (!kAddress[ARD] && !kAddress[MOT]) return NAN;
-  float sum = 0;
-  for (int c = ARD; c <= MOT; c++) {
-    if (!kAddress[c]) continue;
-    if (isnan(mw[c])) return NAN;
-    sum += mw[c];
-  }
-  return sum;
+float PowerAverage::mean(int channel) const {
+    return _count[channel] > 0 ? (float)(_sum[channel] / _count[channel]) : NAN;
 }
 
-static void addPowers(Line& l, const float mw[NCH], float v) {
-  for (int c = 0; c < NCH; c++)
-    if (!isnan(mw[c])) l.add(" %s=%.1f", kName[c], mw[c]);
-  const float use = ownUse(mw);
-  if (!isnan(use)) l.add(" use=%.1f", use);
-  if (!isnan(v)) l.add(" V=%.3f", v);
+// ----------------------------------------------------------------- MinuteStore
+void MinuteStore::add(MinuteRecord& record) {
+    record.seq = ++_newest;
+    _records[(record.seq - 1) % CAPACITY] = record;
 }
 
-// Ends a line with "*XX\n": XX = XOR of every character before the '*', so
-// the page can drop a line that lost a piece on the way.
-static void finish(Line& l) {
-  uint8_t x = 0;
-  for (size_t i = 0; i < l.len; i++) x ^= (uint8_t)l.text[i];
-  l.add("*%02X\n", x);
+const MinuteRecord* MinuteStore::get(uint32_t seq) const {
+    if (seq < oldest() || seq > _newest) return nullptr;
+    return &_records[(seq - 1) % CAPACITY];
 }
 
-// "M boot=.. seq=.. up=.. n=.. trk=.. ... run=.. p=A*XX"
-static void formatRecord(const Record& r, Line& l) {
-  l.add("M boot=%08lX seq=%lu up=%.1f n=%u", (unsigned long)boot_id, (unsigned long)r.seq, r.start_ms / 1000.0,
-        (unsigned)r.samples);
-  addPowers(l, r.mw, r.volts);
-  l.add(" sun=%d", r.sun);
-  if (r.servo >= 0) l.add(" srv=%d mov=%d", r.servo, r.moved ? 1 : 0);
-  l.add(" run=%u p=%c", (unsigned)r.run, r.panel);
-  finish(l);
-}
+uint32_t MinuteStore::newest() const { return _newest; }
 
-static void formatStatus(Line& l) {
-  l.add("H fw=ble1 boot=%08lX up=%.1f rec=%lu keep=%lu run=%d p=%c", (unsigned long)boot_id,
-        millis() / 1000.0, (unsigned long)newest, (unsigned long)store_size, run, panel);
-  for (int c = 0; c < NCH; c++)
-    if (kAddress[c]) l.add(" %s=%s", kName[c], found[c] ? "ok" : "missing");
-  finish(l);
-}
+uint32_t MinuteStore::oldest() const { return _newest > CAPACITY ? _newest - CAPACITY + 1 : 1; }
 
-// ------------------------------------------------------------------ minutes
-static void startMinute(uint32_t at) {
-  minute_mean.clear();
-  minute_volts = NAN;
-  samples = 0;
-  moved = false;
-  minute_start = at;
-}
+// ---------------------------------------------------------------- Transmission
+Transmission::Transmission(PowerMonitor& power, SolarTracker& tracker, ServoDriver& servo)
+    : _power(power), _tracker(tracker), _servo(servo) {}
 
-static void closeMinute(uint32_t now) {
-  if (samples >= kMinSamples) {
-    Record r;
-    r.seq = newest + 1;
-    r.start_ms = minute_start;
-    for (int c = 0; c < NCH; c++)  // a sensor read fewer than kMinSamples times counts as missing
-      r.mw[c] = minute_mean.n[c] >= kMinSamples ? minute_mean.get(c) : NAN;
-    r.volts = minute_volts;
-    r.sun = (int16_t)sun;
-    r.servo = servo_given ? (int16_t)servo : (int16_t)-1;
-    r.samples = samples > 65535 ? 65535 : (uint16_t)samples;
-    r.run = (uint16_t)run;
-    r.panel = panel;
-    r.moved = moved;
-    if (store_size > 0) store[(r.seq - 1) % store_size] = r;
-    newest = r.seq;
-    Line l;
-    formatRecord(r, l);
-    linkSend(l.text);
-    Serial.print("\n[tx] ");
-    Serial.print(l.text);
-  }
-  // The next minute starts 60 s after this one did (no drift), or now if
-  // update() was not called for a whole minute.
-  const uint32_t next = minute_start + kMinuteMs;
-  startMinute(now - next >= kMinuteMs ? now : next);
-}
+void Transmission::begin(const char* name) {
+    _ble.begin(name);
+    _boot_id = esp_random();  // after the radio is on: then it is truly random
 
-// ------------------------------------------------------------- Transmission
-Transmission::Transmission() {}
-
-bool Transmission::begin(const char* name) {
-  // Power sensors: Adafruit's 32 V / 2 A setting, 0.1 mA steps.
-  bool all_found = true;
-  for (int c = 0; c < NCH; c++) {
-    found[c] = kAddress[c] != 0 && ina[c].begin();
-    if (kAddress[c] != 0 && !found[c]) all_found = false;
-  }
-
-  // Minute store: 8 days in PSRAM (the Nano ESP32 has 8 MB), else 1 day in RAM.
-  store_size = 8 * 1440;
-  store = (Record*)ps_malloc(store_size * sizeof(Record));
-  if (store == nullptr) {
-    store_size = 1440;
-    store = (Record*)malloc(store_size * sizeof(Record));
-    if (store == nullptr) store_size = 0;
-  }
-
-  boot_id = esp_random();
-  linkBegin(name);
-
-  live_start = millis();
-  startMinute(live_start);
-  Line l;
-  formatStatus(l);
-  Serial.print("\n[tx] ");
-  Serial.print(l.text);
-  return all_found;
-}
-
-int Transmission::update(int sun_angle) {
-  const uint32_t now = millis();
-  sun = sun_angle;
-
-  // 1. One reading of each power sensor. P = bus voltage x current: the
-  //    INA219's own power register only has 2 mW steps.
-  for (int c = 0; c < NCH; c++) {
-    if (!found[c]) continue;
-    const float v = ina[c].getBusVoltage_V();
-    if (!ina[c].success()) continue;
-    const float ma = ina[c].getCurrent_mA();
-    if (!ina[c].success()) continue;
-    live_mean.add(c, v * ma);
-    minute_mean.add(c, v * ma);
-    if (c == ARD || (c == MOT && !found[ARD])) live_volts = minute_volts = v;
-  }
-  samples++;
-
-  // 2. Run or panel changed from the phone: drop the part-minute and start
-  //    a new one, so every record belongs to one run.
-  const int r = want_run.load();
-  const char p = want_panel.load();
-  if (r != run || p != panel) {
-    run = r;
-    panel = p;
+    const uint32_t now = millis();
+    _second_start = now;
     startMinute(now);
-  }
+    _servo_position = _servo.getPosition();
+    readSensors();      // so the status line knows which sensors answer
+    sendStatus(true);   // to Serial (no phone yet)
+}
 
-  // 3. Live line once a second.
-  if (now - live_start >= kLiveMs) {
-    float mw[NCH];
-    for (int c = 0; c < NCH; c++) mw[c] = live_mean.get(c);
-    Line l;
-    l.add("L up=%.1f", now / 1000.0);
-    addPowers(l, mw, live_volts);
-    l.add(" sun=%d", sun);
-    if (servo_given) l.add(" srv=%d", servo);
-    l.add(" run=%d p=%c rec=%lu", run, panel, (unsigned long)newest);
-    finish(l);
-    linkSend(l.text);
-    live_mean.clear();
-    live_volts = NAN;
-    live_start += kLiveMs;  // keeps an average of one a second
-    if (now - live_start >= kLiveMs) live_start = now;
-  }
+int Transmission::update(int /* unused */) {
+    const uint32_t now = millis();
 
-  // 4. Record once a minute.
-  if (now - minute_start >= kMinuteMs) closeMinute(now);
+    if (now - _minute_start >= 60000) closeMinute(now);  // before commands: a run change can't drop a full minute
+    String command;
+    while (_ble.readCommand(command)) handleCommand(command, now);
+    if (now - _second_start >= 1000) sendLive(now);
+    readSensors();
+    resendOne(now);
 
-  // 5. Status line, and the missed records, when the phone asks.
-  const uint32_t due = status_at.load();
-  if (due != 0 && (int32_t)(now - due) >= 0) {
-    status_at = 0;
-    Line l;
-    formatStatus(l);
-    linkSend(l.text);
-  }
-  const uint32_t from = want_resend.exchange(0);
-  if (from != 0) {
-    resend_next = from;
-    resend_last = newest;
-  }
-  // One record at a time, paced to the link: about 10 a second with big
-  // packets, 2.5 a second with 20-byte ones (no queue for the stack to overflow).
-  if (resend_next != 0 && now - resend_at >= (linkFast() ? 90u : 300u)) {
-    resend_at = now;
-    if (resend_next < oldestKept()) resend_next = oldestKept();
-    const Record* rec = kept(resend_next);
-    if (linkUp() && rec != nullptr && resend_next <= resend_last) {
-      Line l;
-      formatRecord(*rec, l);
-      linkSend(l.text);
-      resend_next++;
-    } else {
-      resend_next = 0;  // done, nothing kept, or the phone has gone
+    return _ble.connected() ? 1 : 0;
+}
+
+// One reading of each INA219 (through PowerMonitor) and of the servo position.
+void Transmission::readSensors() {
+    for (int ch = 0; ch < CH_COUNT; ch++) {
+        Reading reading;
+        if (!_power.getReading(ch, reading)) {
+            if (_failures[ch] < MISSING_AFTER) _failures[ch]++;
+            continue;
+        }
+        _failures[ch] = 0;
+        _second.add(ch, reading.power);
+        _minute.add(ch, reading.power);
+        if (ch == CH_ARDUINO) _volts = reading.bus_voltage;  // the supply the Nano runs from
     }
-  }
-  return linkUp() ? 1 : 0;
+    _samples++;
+
+    const int position = _servo.getPosition();
+    if (position != _servo_position) _moved = true;
+    _servo_position = position;
 }
 
-void Transmission::setServo(int position) {
-  if (servo_given && position != servo) moved = true;
-  servo = position;
-  servo_given = true;
+// run <0-999>, panel A, panel B, since <seq>, status. Every command is
+// answered with a status line. A new run or panel starts a new minute, so
+// each minute belongs to one run.
+void Transmission::handleCommand(String command, uint32_t now) {
+    command.trim();
+    command.toLowerCase();
+    int run = _run;
+    char panel = _panel;
+
+    if (command == "panel a") {
+        panel = 'A';
+    } else if (command == "panel b") {
+        panel = 'B';
+    } else if (command.startsWith("run ") && isNumber(command.substring(4), 3)) {
+        run = command.substring(4).toInt();
+    } else if (command.startsWith("since ") && isNumber(command.substring(6), 9)) {
+        _resend_next = command.substring(6).toInt() + 1;  // send the kept minutes after this one
+    }
+
+    if (run != _run || panel != _panel) {
+        _run = run;
+        _panel = panel;
+        startMinute(now);
+    }
+    sendStatus();
 }
 
-bool Transmission::connected() { return linkUp(); }
+void Transmission::startMinute(uint32_t at) {
+    _minute.clear();
+    _samples = 0;
+    _moved = false;
+    _minute_start = at;
+}
+
+void Transmission::closeMinute(uint32_t now) {
+    if (_samples >= (uint32_t)MIN_READINGS) {
+        MinuteRecord record;
+        record.start_ms = _minute_start;
+        // A channel that answered in fewer than half of the readings is left
+        // out: its mean would stand for a minute it did not cover.
+        for (int ch = 0; ch < CH_COUNT; ch++)
+            record.power[ch] = 2 * (uint32_t)_minute.count(ch) >= _samples ? _minute.mean(ch) : NAN;
+        record.volts = _minute.count(CH_ARDUINO) > 0 ? _volts : NAN;
+        record.sun = _tracker.sun_angle;
+        record.servo = _servo_position;
+        record.moved = _moved;
+        record.samples = _samples > 65535 ? 65535 : _samples;
+        record.run = _run;
+        record.panel = _panel;
+        _store.add(record);
+        send(recordLine(record), true);
+    }
+    // The next minute starts 60 s after this one did (no drift), or now if
+    // update() was not called for a whole minute.
+    const uint32_t next = _minute_start + 60000;
+    startMinute(now - next >= 60000 ? now : next);
+}
+
+void Transmission::sendLive(uint32_t now) {
+    float power[CH_COUNT];
+    for (int ch = 0; ch < CH_COUNT; ch++) power[ch] = _second.mean(ch);
+    const float volts = _second.count(CH_ARDUINO) > 0 ? _volts : NAN;
+    _second.clear();
+    _second_start += 1000;  // one a second on average
+    if (now - _second_start >= 1000) _second_start = now;
+
+    String line = "L up=" + String(now / 1000.0, 1);
+    addPowers(line, power, volts);
+    line += " sun=" + String(_tracker.sun_angle) + " srv=" + String(_servo_position);
+    line += " run=" + String(_run) + " p=" + String(_panel) + " rec=" + String(_store.newest());
+    send(line);
+}
+
+void Transmission::sendStatus(bool also_to_serial) {
+    String line = "H fw=ble2 boot=" + hex8(_boot_id) + " up=" + String(millis() / 1000.0, 1);
+    line += " rec=" + String(_store.newest()) + " keep=" + String(MinuteStore::CAPACITY);
+    line += " run=" + String(_run) + " p=" + String(_panel);
+    line += String(" trk=") + (_failures[CH_TRACKED] < MISSING_AFTER ? "ok" : "missing");
+    line += String(" fix=") + (_failures[CH_FIXED] < MISSING_AFTER ? "ok" : "missing");
+    line += String(" ard=") + (_failures[CH_ARDUINO] < MISSING_AFTER ? "ok" : "missing");
+    line += String(" mot=") + (_failures[CH_MOTOR] < MISSING_AFTER ? "ok" : "missing");
+    send(line, also_to_serial);
+}
+
+// One kept minute every 250 ms after a "since", so the link keeps up.
+void Transmission::resendOne(uint32_t now) {
+    if (_resend_next == 0 || now - _resend_ms < 250) return;
+    _resend_ms = now;
+    if (_resend_next < _store.oldest()) _resend_next = _store.oldest();
+
+    const MinuteRecord* record = _store.get(_resend_next);
+    if (!_ble.connected() || record == nullptr) {
+        _resend_next = 0;  // done (caught up with the newest), or the phone has gone
+        return;
+    }
+    send(recordLine(*record));
+    _resend_next++;
+}
+
+// "M boot=.. seq=.. up=.. n=.. trk=.. fix=.. ard=.. mot=.. use=.. V=.. sun=.. srv=.. mov=.. run=.. p=.."
+String Transmission::recordLine(const MinuteRecord& record) const {
+    String line = "M boot=" + hex8(_boot_id) + " seq=" + String(record.seq);
+    line += " up=" + String(record.start_ms / 1000.0, 1) + " n=" + String(record.samples);
+    addPowers(line, record.power, record.volts);
+    line += " sun=" + String(record.sun) + " srv=" + String(record.servo) + " mov=" + String(record.moved ? 1 : 0);
+    line += " run=" + String(record.run) + " p=" + String(record.panel);
+    return line;
+}
+
+// Ends the line with "*XX\n", XX = XOR of every character before the '*', so
+// the phone can drop a line that lost a piece on the way.
+void Transmission::send(String line, bool also_to_serial) {
+    uint8_t checksum = 0;
+    for (unsigned int i = 0; i < line.length(); i++) checksum ^= (uint8_t)line[i];
+    char end[6];
+    snprintf(end, sizeof end, "*%02X\n", checksum);
+    line += end;
+
+    _ble.send(line);
+    if (also_to_serial) {
+        Serial.print("[tx] ");
+        Serial.print(line);
+    }
+}
+
+// trk/fix = tracked/fixed panel, ard/mot = Arduino/servo branch,
+// use = ard + mot (the tracker's own use), all mW; V = supply volts.
+void Transmission::addPowers(String& line, const float power[CH_COUNT], float volts) {
+    addField(line, "trk", power[CH_TRACKED], 1);
+    addField(line, "fix", power[CH_FIXED], 1);
+    addField(line, "ard", power[CH_ARDUINO], 1);
+    addField(line, "mot", power[CH_MOTOR], 1);
+    addField(line, "use", power[CH_ARDUINO] + power[CH_MOTOR], 1);  // unknown if either is
+    addField(line, "V", volts, 3);
+}
+
+// " key=value", or nothing if the value is unknown.
+void Transmission::addField(String& line, const char* key, float value, int decimals) {
+    if (isnan(value)) return;
+    line += String(" ") + key + "=" + String(value, decimals);
+}
+
+String Transmission::hex8(uint32_t value) {
+    char text[9];
+    snprintf(text, sizeof text, "%08lX", (unsigned long)value);
+    return String(text);
+}
+
+bool Transmission::isNumber(const String& text, unsigned int max_digits) {
+    if (text.length() == 0 || text.length() > max_digits) return false;
+    for (unsigned int i = 0; i < text.length(); i++)
+        if (!isdigit((unsigned char)text[i])) return false;
+    return true;
+}

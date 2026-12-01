@@ -9,7 +9,7 @@ Start with [START_HERE.md](../START_HERE.md): the status on 30 Nov, next steps a
 | [team/STATUS_2026-11-19.md](team/STATUS_2026-11-19.md) | Team status on 19 Nov: BOM against the block diagram, what we missed (older) |
 | [team/MARKS_PLAYBOOK.md](team/MARKS_PLAYBOOK.md) | How the marks work, what the report is marked on, page budget, brief feedback, lab plan, decisions |
 | [team/BENCH_CARD_BLE_2-3DEC.md](team/BENCH_CARD_BLE_2-3DEC.md) | Bench card for the Bluetooth data link (1 Dec): setup B1–B7, the same run plan driven from the Bluetooth page, the after-lab command |
-| [../firmware/ble_transmission/README.md](../firmware/ble_transmission/README.md) | Bluetooth data link for Chimdi's firmware: two files, five lines in `main.cpp`, line format, checks |
+| [../firmware/ble_transmission/README.md](../firmware/ble_transmission/README.md) | Bluetooth data link for Chimdi's firmware, object-oriented (1 Dec evening): `Transmission` reads his `PowerMonitor`, `SolarTracker` and `ServoDriver` in `update()`; the files, the changes to his, the line format, the checks |
 | [team/BENCH_CARD_2-3DEC.md](team/BENCH_CARD_2-3DEC.md) | One-page bench card for Wed 2 / Thu 3 Dec: setup D1–D6, zero check, run ids and lamp positions, the command that makes the Ch 4 results |
 | [report/AM_REPORT_SECTIONS_DRAFT_v4.md](report/AM_REPORT_SECTIONS_DRAFT_v4.md) | AM's sections v4 (AI-assisted): Ch 3.1, 3.2.6, 3.5, 3.6, 4.3.6, 4.5 with lecture tools; `[TBM:key]` placeholders filled by `report_results.py --fill` |
 | [report/AM_VIVA_QA.md](report/AM_VIVA_QA.md) | 25 likely examiner questions with answers and evidence (AI-assisted) |

@@ -1,2 +1,3 @@
 #pragma once
-class BLE2902 {};
+#include "BLEDevice.h"
+class BLE2902 : public BLEDescriptor {};
