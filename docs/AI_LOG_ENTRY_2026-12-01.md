@@ -57,6 +57,7 @@ A separate agent (Claude Fable 5.2) that had not written the code reviewed the t
 - Builds: Chimdi's project at 77558f0 plus the five lines, espressif32 6.9.0 and 7.1.3, RAM 17.6 %, flash 31.1 %; the two files alone on 8.0.0 and 9.0.0; no warnings in `transmission.*` with `-Wall -Wextra`.
 - PC tests of the real `transmission.cpp` (AddressSanitizer, UBSan), both BLE APIs: about 1,800 checks each, 0 failed. Minute means within 0.09 % of the true means for the panels and 2.4 % for the pulsed servo branch.
 - Page: 13 Node tests (incl. the firmware's own stream through the page, the CSV read by the Python reference with the same energies, and `report_results.py --csv` reading the page's CSV); a headless-Chrome check with a simulated board and a fake ThingSpeak (21 checks).
+- After the push (commit 94ce1db), in AM's Chrome on his Mac: the page loads from GitHub Pages, the demo connects and fetches its 30 minutes, and Web Bluetooth is available (`navigator.bluetooth.getAvailability()` is true). A POST from the page's origin to the real ThingSpeak bulk-update endpoint, with a deliberately invalid key and no entries, came back as a readable HTTP 401: the browser lets the page forward, and nothing was written. This settles the review's point that forwarding had only been tested against a fake server.
 - **Not verified:** anything that needs the board (radio range, the INA219 wiring and addresses, real currents, the advertising packet). These are bench steps B1–B7.
 
 ## By AM personally
