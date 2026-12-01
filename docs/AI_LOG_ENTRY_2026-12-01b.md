@@ -30,7 +30,8 @@ The project's standing instructions were in force, as in earlier entries. The pr
   - `tracker_project/`: his project with all of it applied.
   - `host_test/`: mocks, scenario tests, a whole-program test that runs his `setup()` and `loop()`, and a structure check on the compiled objects.
 - **Kept:** the line format the web page reads (H/L/M lines, checksum, commands), so the page, ThingSpeak forwarding, the CSV and `report_results.py` did not change.
-- **Updated:** the README, the Bluetooth bench card (B1, B3), START_HERE, the docs index, and two strings in the page (where the sensor addresses now live; the demo board's status line).
+- **Updated:** the README, the Bluetooth bench card (B1, B3, B7), START_HERE, the docs index, and two strings in the page (where the sensor addresses now live; the demo board's status line).
+- **Pushed and sent, after AM approved both in the session:** commit b1e1941 to main, then the reply to Chimdi in the group chat at 18:49. AM saw the exact text before approving.
 
 ## Decisions the AI made, and why
 
