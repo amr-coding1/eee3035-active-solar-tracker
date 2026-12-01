@@ -2,9 +2,9 @@
  * Bluetooth link to the tracker: the pure part (no browser APIs), so it is
  * tested with Node (tests/). EEE3035 Group 8, data link (AM), 1 Dec 2026.
  *
- * The board (firmware/ble_transmission/transmission.cpp) sends text lines
- * over a Nordic UART service:
- *   H fw=ble1 boot=3F2A91C0 up=188.6 rec=3 keep=11520 run=0 p=A trk=ok ...*47   status
+ * The board (firmware/ble_transmission: Transmission, through BleUart) sends
+ * text lines over a Nordic UART service:
+ *   H fw=ble2 boot=3F2A91C0 up=188.6 rec=3 keep=1440 run=0 p=A trk=ok ...*47   status
  *   L up=189.2 trk=507.3 fix=439.3 ard=300.0 mot=50.0 use=350.0 V=5.000 sun=97 run=0 p=A rec=3*26
  *   M boot=3F2A91C0 seq=4 up=180.1 n=619 trk=.. fix=.. ard=.. mot=.. use=.. V=.. sun=97 run=0 p=A*30
  * Powers in mW; up = board uptime in s (for M: when the minute started);

@@ -1,0 +1,152 @@
+diff --git a/include/power_monitor.h b/include/power_monitor.h
+index c1a29ea..3142a58 100644
+--- a/include/power_monitor.h
++++ b/include/power_monitor.h
+@@ -10,13 +10,16 @@ struct Reading{
+     float power; // mW 
+ };
+ 
+-
++// The INA219s in _sensors[], in order: 0x43 Arduino, 0x42 Motor (servo),
++// 0x41 Tracking System (the panel on the tracker), 0x40 Solar Panel (the fixed panel).
++enum PowerChannel { CH_ARDUINO, CH_MOTOR, CH_TRACKED, CH_FIXED, CH_COUNT };
+ 
+ class PowerMonitor{
+     public: 
+         PowerMonitor(); 
+         bool begin(TwoWire *theWire = &Wire); 
+         int takeReading(int unused );
++        bool getReading(int channel, Reading &reading); // one reading; false if that INA219 did not answer
+         //void powerSave(bool enable); 
+        
+ 
+@@ -27,6 +30,7 @@ class PowerMonitor{
+             Adafruit_INA219(0x41), 
+             Adafruit_INA219(0x40)
+         }; 
++        bool _found[4] = {false, false, false, false}; // answered at begin()
+ 
+         bool _initialised; 
+         //bool isValidChannel(uint8_t channel); 
+diff --git a/include/servo_driver.h b/include/servo_driver.h
+index 82bcd31..c0db205 100644
+--- a/include/servo_driver.h
++++ b/include/servo_driver.h
+@@ -12,6 +12,7 @@ class ServoDriver{
+         ServoDriver();
+         void begin();  
+         int set(int position); 
++        int getPosition() { return _current_position; }
+ 
+     private: 
+         Servo servo; 
+diff --git a/platformio.ini b/platformio.ini
+index 60b7bef..c9483d3 100644
+--- a/platformio.ini
++++ b/platformio.ini
+@@ -9,7 +9,7 @@
+ ; https://docs.platformio.org/page/projectconf.html
+ 
+ [env:arduino_nano_esp32]
+-platform = espressif32
++platform = espressif32@6.9.0
+ board = arduino_nano_esp32
+ framework = arduino
+ lib_deps = 
+diff --git a/src/main.cpp b/src/main.cpp
+index d69926e..ce7847e 100644
+--- a/src/main.cpp
++++ b/src/main.cpp
+@@ -5,16 +5,19 @@
+ #include "servo_driver.h"
+ #include "task.h"
+ #include "solar_tracker.h"
++#include "transmission.h"
+ 
+ 
+ ServoDriver servodriver; 
+-//PowerMonitor powermonitor; 
++PowerMonitor powermonitor; 
+ SolarTracker solartracker; 
++Transmission transmission(powermonitor, solartracker, servodriver);
+ 
+ 
+ Task<ServoDriver> servo_task = {500,0, &servodriver, &ServoDriver::set,0}; 
+ //Task<PowerMonitor> power_task {5000,0, &powermonitor, &PowerMonitor::takeReading}; 
+ Task<SolarTracker> track_task {100,0, &solartracker, &SolarTracker::findAngle,0}; 
++Task<Transmission> transmit_task {97,0, &transmission, &Transmission::update,0};
+ 
+ 
+ template <typename T> 
+@@ -37,14 +40,15 @@ void setup() {
+   Serial.begin(115200);
+ 
+ 
+-  while (!Serial) { // program does not run until Serial opens 
++  while (!Serial && millis() < 10000) { // waits for Serial, but starts anyway after 10 s (power bank)
+     delay(1);
+   }
+ 
+   Serial.println("setup"); 
+   servodriver.begin();  
+-  //powermonitor.begin(); 
++  powermonitor.begin(); 
+   solartracker.begin(); 
++  transmission.begin();
+   delay(2000);
+ }
+ 
+@@ -54,6 +58,7 @@ void loop() {
+   sun_angle = executeTask(track_task,0);  
+ 
+   executeTask(servo_task,sun_angle);
++  executeTask(transmit_task,0);
+ 
+ 
+ }
+diff --git a/src/power_monitor.cpp b/src/power_monitor.cpp
+index a18e0c7..a503c60 100644
+--- a/src/power_monitor.cpp
++++ b/src/power_monitor.cpp
+@@ -8,18 +8,35 @@ PowerMonitor::PowerMonitor()
+ bool PowerMonitor::begin(TwoWire *the_wire){ 
+     bool all_ok = true; 
+ 
+-    if (! _sensors[0].begin(the_wire)){ 
+-        all_ok = false; 
+-    }else if(! _sensors[1].begin(the_wire) ){ 
+-        all_ok = false;
+-    }else if (! _sensors[2].begin(the_wire)){ 
+-        all_ok = false; 
++    for (int i = 0; i < CH_COUNT; i++){ // all four, each on its own
++        _found[i] = _sensors[i].begin(the_wire);
++        if (! _found[i]){ 
++            all_ok = false; 
++        }
+     }
+ 
+     return all_ok;
+ 
+ }  
+ 
++// One reading of one INA219. Power = bus voltage x current: finer steps
++// than the INA219's own power register (2 mW).
++bool PowerMonitor::getReading(int channel, Reading &reading){
++    if (channel < 0 || channel >= CH_COUNT || ! _found[channel]){
++        return false;
++    }
++    Adafruit_INA219 &sensor = _sensors[channel];
++
++    reading.bus_voltage = sensor.getBusVoltage_V();
++    if (! sensor.success()) return false;
++    reading.shunt_voltage = sensor.getShuntVoltage_mV();
++    if (! sensor.success()) return false;
++    reading.current = sensor.getCurrent_mA();
++    if (! sensor.success()) return false;
++    reading.power = reading.bus_voltage * reading.current;
++    return true;
++}
++
+ int PowerMonitor::takeReading(int unused){ 
+ 
+     Serial.print("Arduino: ");

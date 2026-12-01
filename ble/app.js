@@ -159,7 +159,7 @@ function onLine(line) {
     b.keep = Number(p.f.keep) || b.keep;
     b.newest = Math.max(b.newest, Number(p.f.rec) || 0);
     const missing = ['trk', 'fix', 'ard', 'mot'].filter((k) => p.f[k] === 'missing');
-    setWarn('#live-warn', missing.length ? `Power sensor not answering: ${missing.join(', ')} (check the wiring and the address in transmission.cpp).` : '');
+    setWarn('#live-warn', missing.length ? `Power sensor not answering: ${missing.join(', ')} (check the wiring and the address in power_monitor.h).` : '');
     $('#run-now').textContent = `Now: run ${p.f.run}, panel ${p.f.p}.`;
     markPanel(p.f.p);
     scheduleSave();
@@ -371,7 +371,7 @@ function demoBoard(deliver, closed) {
   for (let s = 0; s < 1800; s += 60) make(s);
   let minuteStart = 1800;
   const out = (t) => setTimeout(() => deliver(`${sum(t)}\n`), 30);
-  const status = () => out(`H fw=ble1 boot=${boot} up=${up.toFixed(1)} rec=${seq} keep=11520 run=${run} p=${panel} trk=ok fix=ok ard=ok mot=ok`);
+  const status = () => out(`H fw=ble2 boot=${boot} up=${up.toFixed(1)} rec=${seq} keep=1440 run=${run} p=${panel} trk=ok fix=ok ard=ok mot=ok`);
   timer = setInterval(() => {
     up += 1;
     const v = pw(up);

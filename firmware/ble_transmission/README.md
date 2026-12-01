@@ -1,63 +1,90 @@
-# Bluetooth data link for the tracker: `transmission.h` / `transmission.cpp`
+# Bluetooth data link: `transmission.h` / `transmission.cpp` (+ `ble_uart.h` / `ble_uart.cpp`)
 
-AM, 1 Dec 2026, written with AI (see [the AI log](../../docs/AI_LOG_ENTRY_2026-12-01.md)). Chimdi asked on 1 Dec: *"can it be done w Bluetooth instead of WiFi?"* and *"just write the .h and cpp files for transmission instead of rewriting the entire thing"*. This is that: two files for his PlatformIO project ([Chimdi-O/Sun-Tracking-Solar-Panel](https://github.com/Chimdi-O/Sun-Tracking-Solar-Panel)), nothing else in it changes, and no library is added.
+AM, rewritten 1 Dec 2026 (evening) after Chimdi's review, written with AI (see [the AI log](../../docs/AI_LOG_ENTRY_2026-12-01b.md)). The morning version is in the git history.
 
-## Add it
+## What Chimdi asked for, and what changed
 
-1. Copy [`transmission.h`](transmission.h) to `include/` and [`transmission.cpp`](transmission.cpp) to `src/`.
-2. Add five lines to `main.cpp`:
+| Chimdi's point | Now |
+| --- | --- |
+| "the transmission class creates a new instance of the ina when there is already one in the main code" | Transmission has **no INA219**. It reads the four sensors through main.cpp's `PowerMonitor`, with one new method, `PowerMonitor::getReading(channel, reading)`, which fills his existing `Reading` struct. |
+| "many variables and functions are just hanging around free" | **None.** Every variable and function is a member of a class. The host test checks this from the compiled code: the 1 Dec file had 51 file-scope variables and functions; these files have 0. |
+| "references to all the other objects so it can easily read their data in ::update()" | `Transmission transmission(powermonitor, solartracker, servodriver);` In `update()` it reads `powermonitor.getReading()`, `solartracker.sun_angle` and `servodriver.getPosition()` (one new one-line getter). |
+| "after begin is called update can be put into a task structure and scheduled like all of the other objects" | `transmission.begin();` in `setup()`, then `Task<Transmission> transmit_task {97,0, &transmission, &Transmission::update,0};` and `executeTask(transmit_task,0);` like the others. `update()` never blocks: it reads, sends what is due, and returns. |
+| "as straightforward as possible" | One job per class. `transmission.cpp` went from 428 to 244 lines, with no `#if` in it. The Bluetooth library code is in its own small class, for the one core your project builds on (Arduino-ESP32 2.x). Dropped: the code paths for the 3.x and 4.x cores (your Servo library doesn't build there anyway) and the PSRAM allocation (24 h are kept in an ordinary array). |
+| "two files, but more if that simplifies it" | Four: `transmission.*` (what to send) and `ble_uart.*` (how: the Bluetooth link). Keeping the Bluetooth library's callbacks out of `transmission.cpp` makes it plain logic. |
 
-```cpp
-#include "transmission.h"
-Transmission transmission;
-Task<Transmission> transmit_task {97, 0, &transmission, &Transmission::update, 0};
-// in setup():
-transmission.begin();
-// in loop(), after the servo task:
-executeTask(transmit_task, sun_angle);
-```
+The classes:
 
-That's all. 97 ms rather than 100 so the power readings drift through the servo's 500 ms steps: each reading is a 0.5 ms snapshot, and readings locked to the servo would always catch it moving, or never. The servo branch's minute mean is then unbiased, with about 2–3 % noise.
+| Class | Concept | File |
+| --- | --- | --- |
+| `Transmission` | Reads the other objects, makes the lines, keeps the timing, answers commands | transmission.* |
+| `PowerAverage` | Mean power of each channel over a second or a minute | transmission.* |
+| `MinuteStore` | The last 24 h of minute records, so a phone that was away can catch up | transmission.* |
+| `BleUart` | "Bluetooth serial": a Nordic UART service; send text, read commands | ble_uart.* |
 
-**On the power bank** `setup()` waits at `while (!Serial)` until a serial monitor opens, so without the laptop it never starts. `while (!Serial && millis() < 10000) { delay(1); }` keeps the start-up output when the monitor is open and still starts alone.
+## Add it to the project
 
-Optional, for the panel angle on the dashboard: `int position() { return _current_position; }` in `ServoDriver`, and `transmission.setServo(servodriver.position());` in `loop()`.
+1. Copy `transmission.h` and `ble_uart.h` to `include/`, and `transmission.cpp` and `ble_uart.cpp` to `src/`.
+2. Make the small changes to the existing files. They are all in [`changes_to_chimdi_files.patch`](changes_to_chimdi_files.patch) (`git apply` it in the project folder, or copy them by hand):
+   - `power_monitor.h`: `enum PowerChannel { CH_ARDUINO, CH_MOTOR, CH_TRACKED, CH_FIXED, CH_COUNT };` (the order of `_sensors[]`), `bool getReading(int channel, Reading &reading);` and `bool _found[4]`.
+   - `power_monitor.cpp`: `getReading()` (P = bus voltage × current), and a `begin()` that starts **all four** sensors. The old `else if` chain never started `_sensors[3]` (0x40, the fixed panel) and skipped 1 and 2 when 0 failed.
+   - `servo_driver.h`: `int getPosition() { return _current_position; }`.
+   - `main.cpp` (8 lines):
+     ```cpp
+     #include "transmission.h"
+     PowerMonitor powermonitor;                                     // uncommented
+     Transmission transmission(powermonitor, solartracker, servodriver);
+     Task<Transmission> transmit_task {97,0, &transmission, &Transmission::update,0};
+     // setup():  powermonitor.begin();  (uncommented)  then  transmission.begin();
+     // loop():   executeTask(transmit_task,0);
+     ```
+     plus `while (!Serial && millis() < 10000)` instead of `while (!Serial)`, or the tracker never starts on the power bank.
+   - `platformio.ini`: `platform = espressif32@6.9.0`. Unpinned, a fresh install takes 9.0.0, where the Servo library and the BLE library both fail.
+
+97 ms rather than 100: the readings then drift through the servo's 500 ms steps instead of always landing at the same point of one. (`executeTask()` prints its argument, so the new task adds a `0` to Serial about 10 times a second; remove that `Serial.print(argument)` if it gets in the way.)
+
+[`tracker_project/`](tracker_project/) is the whole project with all of this done: Chimdi's code as on GitHub on 27 Nov (77558f0) plus these changes. It builds as it is. When Chimdi pushes his newer code, use his and make the same changes.
+
+Sensor addresses: still only in `power_monitor.h`. 0x43 Arduino, 0x42 motor (servo), 0x41 "Tracking System" (the panel on the tracker), 0x40 "Solar Panel" (the fixed panel).
 
 ## See it
 
-- **Web page:** <https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/> in Chrome or Edge (Android, Mac, Windows; on iPhone the free Bluefy browser). Press *Connect* and pick **G8-SolarTracker**. It shows the readings live, keeps every minute on the device, downloads a CSV, and forwards each minute to ThingSpeak channel 1, so the dashboard, the nightly MATLAB job and `analysis/py/report_results.py` work as before. Without the board: [demo](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/?demo=1).
-- **Any BLE terminal app** (nRF Connect, Serial Bluetooth Terminal, Bluefruit Connect): it is a Nordic UART service, so the lines show up as text. Good for debugging without a laptop.
-
-The Nano ESP32 has Bluetooth LE only, so the usual `BluetoothSerial.h` examples (Bluetooth Classic) do not compile on it. This is the LE equivalent.
+- **Web page:** <https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/> in Chrome or Edge (Android, Mac, Windows; on iPhone the free Bluefy browser). Press *Connect* and pick **G8-SolarTracker**. It shows the readings live, keeps every minute, downloads a CSV and forwards each minute to ThingSpeak channel 1, so the dashboard, the nightly MATLAB job and `analysis/py/report_results.py` work as before. Without the board: [demo](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/?demo=1).
+- **Any BLE terminal app** (nRF Connect, Serial Bluetooth Terminal): the lines show up as text, which is handy for debugging without a laptop. Close it before connecting the page, because only one device can be connected at a time.
 
 ## What it sends
 
 ```
-H fw=ble1 boot=3F2A91C0 up=189.1 rec=3 keep=11520 run=0 p=A trk=ok fix=ok ard=ok mot=ok*47                          status
-L up=189.2 trk=507.3 fix=439.3 ard=300.0 mot=50.0 use=350.0 V=5.000 sun=97 run=0 p=A rec=3*26                      every second
-M boot=3F2A91C0 seq=4 up=180.1 n=619 trk=464.0 fix=431.8 ard=300.0 mot=150.2 use=450.2 V=5.000 sun=97 run=0 p=A*30  every minute
+H fw=ble2 boot=3F2A91C0 up=186.8 rec=3 keep=1440 run=0 p=A trk=ok fix=ok ard=ok mot=ok*74                    reply to every command
+L up=187.1 trk=515.2 fix=443.3 ard=300.0 mot=140.9 use=440.9 V=5.000 sun=97 srv=97 run=0 p=A rec=3*..          every second
+M boot=3F2A91C0 seq=4 up=185.0 n=618 trk=.. fix=.. ard=.. mot=.. use=.. V=5.000 sun=97 srv=97 mov=0 run=0 p=A*..   every minute
 ```
 
-trk and fix are the tracked and fixed panels; ard and mot are the Arduino and servo branches; use = ard + mot, the tracker's own use. Powers are in mW (bus voltage × current, read about 10 times a second), averaged over the second (L) or the minute (M). `up` is the board's uptime in seconds (for M, when the minute started). `*30` is a checksum (XOR of the characters before it): a line that lost a piece on the way is dropped, and a dropped minute is fetched again. A sensor read fewer than 20 times in a minute is left out of that minute. The board keeps the minutes (8 days in PSRAM), so a phone that was away gets the missed ones when it reconnects (about 10 a second); nothing is lost while the board stays powered, except the part-minute when a run starts or ends. Minute lines also go to Serial.
+- **Fields:**
+  - trk and fix are the tracked and fixed panels; ard and mot are the Arduino and servo branches; use = ard + mot (the tracker's own use). All are in mW, averaged over the second (L) or the minute (M) from a reading every 97 ms.
+  - V is the supply voltage on the Arduino channel. sun is `solartracker.sun_angle` and srv is `servodriver.getPosition()`. mov=1 if the servo moved during that minute.
+  - `*74` is a checksum (the XOR of the characters before it).
+- **Missing values:** a channel that answered in fewer than half of a minute's readings is left out of that minute (its mean would stand for time it didn't cover), and so is `use` if ard or mot is out. The status line calls a sensor `missing` after 10 failed readings in a row (1 s).
+- **Packets:** the board offers 185-byte packets, which Chrome, Edge and Bluefy accept, so each line goes out in one notification. With a phone that keeps 20-byte packets, lines go in pieces. A line that loses a piece fails the checksum and is dropped, and the page asks for the minute again.
+- **Minute store and Serial:** the board keeps the last 24 h of minutes. A phone that was away gets the missed ones when it reconnects (`since`, about 3 a second). Minute lines also go to Serial as `[tx] M ...`.
+- **Commands:** `run <0-999>`, `panel A`, `panel B`, `since <seq>`, `status`. A run or panel change starts a fresh minute, so every minute belongs to one run.
+- **Same format as the morning version.** Only `fw=ble2` and `keep=1440` changed, and srv/mov are always there now, so the page needs no change.
 
-Commands (from the page or a terminal app): `run <0-999>`, `panel A`, `panel B`, `since <seq>`, `status`. A run or panel change starts a fresh minute, so every minute belongs to one run. Run and panel live in RAM: if the board restarts mid-run, the page sends them again when it reconnects and says so.
-
-Only one phone or laptop can be connected at a time (the board stops advertising while connected), so close a terminal app before connecting the page.
-
-Sensor addresses are at the top of `transmission.cpp`, with the labels from `power_monitor.h`: 0x41 tracked, 0x40 fixed, 0x43 Arduino, 0x42 motor. Set one to 0 if it is not fitted.
-
-## Checked (1 Dec, no board yet)
+## Checked (1 Dec evening, no board yet)
 
 | Check | Result |
 | --- | --- |
-| Builds in Chimdi's project as it is on GitHub (77558f0) plus the five lines, espressif32 6.9.0 and 7.1.3 (Arduino-ESP32 2.0.17, Bluedroid) | OK, RAM 17.6 %, flash 31.1 % |
-| Builds on espressif32 8.0.0 (core 3.3.12, NimBLE) and 9.0.0 (core 4.0.0, new BLE library); his Servo library does not build there, so these compile the two files alone | OK |
-| Compiler warnings in `transmission.*` (`-Wall -Wextra`), every platform | None |
-| PC tests of the real `transmission.cpp` against stand-ins for the core, the INA219 and both BLE APIs, AddressSanitizer + UBSan (`host_test/run_host_tests.sh`): minute means against the true means of a simulated 30 minutes with servo current pulses, live-line rate, checksums on every line, paced resend after a disconnect, run/panel changes, bad commands, a missing, a flaky and a rarely-answering sensor, 1-day ring wrap-round without PSRAM | About 1,800 checks per BLE API, 0 failed. Worst minute-mean error: 0.09 % panels, 2.4 % servo branch (pulse sampling) |
-| Web page: 13 Node tests, incl. end to end (the firmware's own stream → page → ThingSpeak entries and CSV → the Python reference reads the same energies; `report_results.py --csv` reads the page's CSV), and a headless-Chrome run against a simulated board and a fake ThingSpeak (connect, missed minutes, run/panel, forwarding order, auto-reconnect, board restart mid-run, reversed sensor, HTTP 401, CSV, demo, no-Bluetooth browser) | Pass |
-| Independent review by a separate AI agent (Claude Fable 5.2) that had not written the code | No high; 6 medium, 3 low-medium/low groups. Fixed: checksums on every line, a sensor read under 20 times counts as missing, a reversed sensor makes P_use unknown instead of 0, run/panel re-sent after a restart, paced resend, re-check of the channel after a clear or a failed upload, safe pruning, connect timeout, per-minute supply voltage, `strtol` for commands. Not changed: dropping the part-minute at a run change (correct under contract 6.2; the bench card says when to end a run) |
-| Not covered without the board | The radio itself, the INA219 wiring and addresses, and the real current draw. Bench steps: [`docs/team/BENCH_CARD_BLE_2-3DEC.md`](../../docs/team/BENCH_CARD_BLE_2-3DEC.md) |
+| `tracker_project/` builds on espressif32 **6.9.0** and **7.1.3** (Arduino-ESP32 2.0.17, the core Chimdi's project builds on) | OK; RAM 35.1 % (115 KB, including the 57.6 KB 24-hour store), flash 31.3 % |
+| Compiler warnings (`-Wall -Wextra`) in the new files and the changed ones | None. Chimdi's `solar_tracker.cpp` has 3 old unused-variable warnings |
+| `changes_to_chimdi_files.patch` against his untouched 77558f0 | `git apply --check` clean; the result is byte-identical to `tracker_project/` |
+| Structure, from the compiled objects (`host_test/run_host_tests.sh`) | No `Adafruit_INA219` in the transmission files. Every symbol is a member of `Transmission`, `PowerAverage`, `MinuteStore` or `BleUart`. Only PowerMonitor's 4 INA219 objects exist at run time |
+| Whole program on the PC: Chimdi's `main.cpp` `setup()` + `loop()` for 30 simulated minutes. The sun moves, the photodiodes follow it, the servo follows the tracker and the servo branch draws current pulses when it steps (AddressSanitizer + UBSan, C++11; 44 checks) | 30 minute lines, about 1,800 live lines, all checksums OK, whole lines in one notification. srv/sun equal ServoDriver/SolarTracker. Minute means within 0.03 % of the truth for the panels and 3.2 % for the pulsed servo branch. No `delay()` in `loop()`, and the tracking task stays on time |
+| Scenarios (`test_transmission.cpp`, 333 checks) | Status and resend after connecting; 30 minutes; run/panel changes; 14 bad commands ignored; disconnect and catch up; 20- and 185-byte packets; servo moves; missing, flaky, rarely-answering and dying sensors; a run command on the update that closes a minute; 24 h store wrap-round; loop blocked for 3.5 min; millis() wrap at 49.7 days; 20 commands at once. A lossy link drops every 13th 20-byte packet: 317 damaged lines caught by the checksum and 1 more by the seq check. All 10 minutes come back and none is kept damaged |
+| The Bluetooth task and `loop()` at once (ThreadSanitizer) | No data race. A planted one (a plain `bool` for "connected") is caught |
+| The web page's own tests on the new firmware's output (`node --test ble/tests/*.test.mjs`, including firmware stream → page → ThingSpeak entries and CSV → the Python reference) | 13/13 pass |
+| Independent review by a separate AI agent (Claude Fable 5.2) that had not written the code | No high. 3 medium, all fixed: a channel that died early in a minute stood for the whole minute, so it now needs half the readings; lines went out in 20-byte bursts, so 185-byte packets are now agreed and a lossy-link test was added; the README and the patch disagreed on `platformio.ini`. Lows fixed: the boot id is drawn after the radio starts; a minute closes before commands are read; V and sensor status survive a single failed read; resend bookkeeping simplified; the code paths for other cores removed; ThreadSanitizer and target-build steps added to the tests |
+| Not covered without the board | The radio itself, the INA219 wiring and addresses, real currents. Bench steps: [`docs/team/BENCH_CARD_BLE_2-3DEC.md`](../../docs/team/BENCH_CARD_BLE_2-3DEC.md) |
 
 ## Wi-Fi version
 
-The 30 Nov Wi-Fi module ([`../integration_chimdi/`](../integration_chimdi/)) stays in the repository. It is the one to use if the tracker ever has to upload on its own with no phone or laptop nearby (outdoors, days at a time). For the bench and the demo, Bluetooth needs no hotspot, no password and no key on the board, and it should draw less power than keeping Wi-Fi connected; Thursday's runs measure that.
+The 30 Nov Wi-Fi module ([`../integration_chimdi/`](../integration_chimdi/)) stays in the repository as the option for an unattended outdoor run with no phone nearby. It has not been restructured like this one.
