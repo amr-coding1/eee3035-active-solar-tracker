@@ -9,6 +9,16 @@ Covers client requirements (ii) "timed data transmission to a known free secure
 location" and (iii) "timed data display and analysis on a portable device"
 (Week 1 MPS 3 and 4), and requirements F7, F8, F9 (supports F10, F11).
 
+## 0.1 Bluetooth link (1 Dec 2026)
+
+Since 1 Dec the group's firmware sends over Bluetooth LE ([`firmware/ble_transmission`](../firmware/ble_transmission/README.md)) to [the Bluetooth page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/), which writes channel 1 in this contract's format. Channel 2, the MATLAB jobs, the dashboard and the readers are unchanged. Differences, for anyone reading channel 1:
+
+- `field8` seq restarts at 1 when the board powers on (no flash on the board); the status carries `b=<boot id>` so boots stay apart. De-duplication (6.1) still works: same seq and same `created_at`.
+- `created_at` is the whole UTC minute nearest the minute's start (the board has no clock; the page maps its uptime once per power-on), so a minute may be filed up to 30 s from its true start. Use whole minutes for `--trim`.
+- A run or panel change on the board starts a fresh minute and drops the part-minute, so every entry belongs to one run.
+- A power mean below −5 mW (a reversed sensor) is left out with its fault code (1, 2 or 3), not clamped to 0.
+- Angles: the page converts the firmware's 0–180° with the level value and east direction set on the bench.
+
 ## 1. Architecture
 
 ```
