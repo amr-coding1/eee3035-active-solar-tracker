@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solar tracker – Bluetooth link</title>
+<link rel="icon" href="../dashboard/icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #f3f5f7; --surface: #fff; --text: #15191e; --muted: #48515c; --border: #c9d0d8;
+    --control-border: #6b7480; --accent: #0b4f79; --on-accent: #fff; --link: #005a8e; --focus: #0b4f79;
+    --warn-bg: #fff3e6; --warn-edge: #d55e00; --ok-edge: #009e73;
+    --s-trk: #0072b2; --s-fix: #d55e00; --s-use: #000; --grid: #e1e5ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101418; --surface: #1a2027; --text: #e9edf1; --muted: #b7c0ca; --border: #3a444f;
+      --control-border: #8a95a1; --accent: #0b3a59; --link: #7cc4ee; --focus: #f0e442;
+      --warn-bg: #3a2410; --warn-edge: #e69f00; --s-trk: #56b4e9; --s-fix: #e69f00; --s-use: #f0e442; --grid: #2c343d;
+    }
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+  header { background: var(--accent); color: var(--on-accent); padding: .75rem 1rem; }
+  header h1 { margin: 0; font-size: 1.25rem; }
+  header p { margin: .25rem 0 0; font-size: .9rem; }
+  header a { color: var(--on-accent); }
+  main { max-width: 60rem; margin: 0 auto; padding: 1rem; display: grid; gap: 1rem; }
+  main > * { min-width: 0; } /* lets the minutes table scroll inside its box on a phone */
+  section { background: var(--surface); border: 1px solid var(--border); border-radius: .5rem; padding: 1rem; }
+  h2 { margin: 0 0 .5rem; font-size: 1.1rem; }
+  a { color: var(--link); }
+  button, input, select { font: inherit; }
+  button { border: 1px solid var(--control-border); background: var(--surface); color: var(--text);
+    border-radius: .4rem; padding: .45rem .8rem; cursor: pointer; min-height: 2.5rem; }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  input[type=number], input[type=password], input[type=text] { border: 1px solid var(--control-border);
+    border-radius: .4rem; padding: .4rem .5rem; background: var(--surface); color: var(--text); width: 8rem; }
+  input[type=password] { width: 14rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .pill { display: inline-block; padding: .15rem .6rem; border-radius: 1rem; border: 2px solid var(--border); font-weight: 600; }
+  .pill.on { border-color: var(--ok-edge); }
+  .pill.off { border-color: var(--warn-edge); }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); gap: .5rem; }
+  .tile { border: 1px solid var(--border); border-radius: .4rem; padding: .5rem .6rem; }
+  .tile .k { font-size: .85rem; color: var(--muted); }
+  .tile .v { font-size: 1.4rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .tile .u { font-size: .85rem; color: var(--muted); }
+  .note { color: var(--muted); font-size: .9rem; margin: .5rem 0 0; }
+  .warn { background: var(--warn-bg); border-left: 4px solid var(--warn-edge); padding: .5rem .75rem; margin: .5rem 0 0; }
+  .warn:empty { display: none; }
+  table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: .9rem; }
+  th, td { text-align: right; padding: .25rem .4rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .scroll { overflow-x: auto; }
+  canvas { width: 100%; height: 13rem; display: block; }
+  .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .9rem; }
+  .legend span::before { content: ""; display: inline-block; width: 1.5rem; height: .25rem; margin-right: .35rem; vertical-align: middle; background: currentColor; }
+  .l-trk { color: var(--s-trk); } .l-fix { color: var(--s-fix); } .l-use { color: var(--s-use); }
+  .legend b { color: var(--text); font-weight: 500; }
+  pre { max-height: 14rem; overflow: auto; font-size: .8rem; background: var(--bg); padding: .5rem; margin: .5rem 0 0; }
+  fieldset { border: 1px solid var(--border); border-radius: .4rem; margin: .5rem 0 0; }
+  label { margin-right: .5rem; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Active Solar Tracker – Bluetooth link</h1>
+  <p>EEE3035 Group 8. Live readings from the tracker over Bluetooth LE, kept on this device and forwarded to
+    <a href="https://thingspeak.mathworks.com/channels/3578277">ThingSpeak</a>, where the
+    <a href="../dashboard/">dashboard</a> and the nightly analysis read them.</p>
+</header>
+<main>
+  <section aria-labelledby="h-link">
+    <h2 id="h-link">Connection</h2>
+    <div class="row">
+      <button id="connect" class="primary">Connect to the tracker</button>
+      <button id="disconnect" disabled>Disconnect</button>
+      <span id="status" class="pill off" role="status" aria-live="polite">Not connected</span>
+      <label><input type="checkbox" id="auto"> Reconnect by itself</label>
+    </div>
+    <p id="unsupported" class="warn"></p>
+    <p class="note" id="board">The board advertises as <strong>G8-SolarTracker</strong>. Chrome or Edge on Android, Mac or Windows;
+      on an iPhone use the free <a href="https://apps.apple.com/app/id1492822055">Bluefy</a> browser.</p>
+  </section>
+
+  <section aria-labelledby="h-live">
+    <h2 id="h-live">Live (one-second means)</h2>
+    <div class="tiles">
+      <div class="tile"><div class="k">Tracked panel</div><div class="v" id="v-trk">–</div><div class="u">mW</div></div>
+      <div class="tile"><div class="k">Fixed panel</div><div class="v" id="v-fix">–</div><div class="u">mW</div></div>
+      <div class="tile"><div class="k">Tracker's own use</div><div class="v" id="v-use">–</div><div class="u" id="u-use">mW (Arduino + motor)</div></div>
+      <div class="tile"><div class="k">Net gain this minute</div><div class="v" id="v-net">–</div><div class="u">% over the fixed panel</div></div>
+      <div class="tile"><div class="k">Sun angle / servo</div><div class="v" id="v-ang">–</div><div class="u">degrees, as the firmware has them</div></div>
+      <div class="tile"><div class="k">Supply</div><div class="v" id="v-volts">–</div><div class="u" id="u-up">V</div></div>
+    </div>
+    <canvas id="chart" aria-label="Power over the last ten minutes: tracked panel, fixed panel and the tracker's own use" role="img"></canvas>
+    <div class="legend" aria-hidden="true"><span class="l-trk"><b>Tracked</b></span><span class="l-fix"><b>Fixed</b></span><span class="l-use"><b>Own use</b></span></div>
+    <p class="warn" id="live-warn"></p>
+    <p class="warn" id="neg-warn"></p>
+  </section>
+
+  <section aria-labelledby="h-run">
+    <h2 id="h-run">Test run</h2>
+    <div class="row">
+      <label for="run-id">Run id</label><input type="number" id="run-id" min="0" max="999" step="1" value="1">
+      <button id="run-set">Start this run</button>
+      <button id="run-end">End run (run 0)</button>
+      <span>Panel on the tracker:</span>
+      <button id="panel-a" aria-pressed="false">A</button><button id="panel-b" aria-pressed="false">B</button>
+    </div>
+    <p class="note">The board stamps every minute with the run in force: 1–899 tests, 900–999 calibration (both panels fixed side by side), 0 none.
+      Starting or ending a run starts a fresh minute (the part-minute is not logged), so end a run just after its last full minute. <span id="run-now"></span></p>
+    <p class="warn" id="restart-warn"></p>
+  </section>
+
+  <section aria-labelledby="h-min">
+    <h2 id="h-min">Minutes</h2>
+    <p id="counts" aria-live="polite">No minutes yet.</p>
+    <div class="row">
+      <button id="csv">Download CSV</button>
+      <button id="clear">Clear the minutes kept on this device</button>
+    </div>
+    <p class="note">The CSV has the dashboard's raw-export columns, so <code>analysis/py/report_results.py --csv</code> reads it directly.</p>
+    <div class="scroll"><table>
+      <caption class="sr">Newest minutes first</caption>
+      <thead><tr><th scope="col">UTC</th><th scope="col">Run</th><th scope="col">Tracked mW</th><th scope="col">Fixed mW</th><th scope="col">Own use mW</th><th scope="col">Net %</th><th scope="col">Sun</th><th scope="col">Readings</th><th scope="col">On ThingSpeak</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+  </section>
+
+  <section aria-labelledby="h-ts">
+    <h2 id="h-ts">Forward to ThingSpeak</h2>
+    <div class="row">
+      <label for="channel">Channel</label><input type="number" id="channel" min="1" step="1">
+      <label for="key">Write API key</label><input type="password" id="key" autocomplete="off" spellcheck="false">
+      <label><input type="checkbox" id="remember"> Remember on this device</label>
+    </div>
+    <div class="row" style="margin-top:.5rem">
+      <label><input type="checkbox" id="forward"> Forward each minute</label>
+      <span id="fwd-status" role="status" aria-live="polite"></span>
+    </div>
+    <p class="note">Only one device should forward. The key stays in this browser and is sent only to api.thingspeak.com.
+      Minutes are sent in order, oldest first, at most one request every 20 s, and none older than the channel's newest entry.</p>
+  </section>
+
+  <details>
+    <summary>Settings and help</summary>
+    <section>
+      <fieldset><legend>Angles for the dashboard (0 = level, east negative)</legend>
+        <div class="row">
+          <label for="level">Servo value when the panel is level</label><input type="number" id="level" step="1">
+          <label for="sign">East is</label>
+          <select id="sign"><option value="-1">a larger servo value</option><option value="1">a smaller servo value</option></select>
+        </div>
+        <p class="note">Contract angle = (value − level) × (1 if east is smaller, −1 if east is larger). Check with the inclinometer at the bench.</p>
+      </fieldset>
+      <fieldset><legend>Dark</legend>
+        <div class="row"><label for="dark">A minute is dark (IDL, no sun angle) when both panels give less than</label>
+          <input type="number" id="dark" min="0" step="0.5"> mW</div>
+      </fieldset>
+      <p class="note">Commands the board understands (also from any BLE terminal app, e.g. nRF Connect or Serial Bluetooth Terminal):
+        <code>run &lt;0-999&gt;</code>, <code>panel A</code>, <code>panel B</code>, <code>since &lt;seq&gt;</code>, <code>status</code>.
+        Firmware: <a href="https://github.com/amr-coding1/eee3035-active-solar-tracker/tree/main/firmware/ble_transmission">firmware/ble_transmission</a>.
+        Try it without the board: <a href="?demo=1">demo with simulated data</a>.</p>
+      <h3 style="font-size:1rem">Last lines from the board</h3>
+      <pre id="log" aria-label="Last lines received"></pre>
+    </section>
+  </details>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

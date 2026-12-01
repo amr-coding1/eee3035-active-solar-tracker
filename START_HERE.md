@@ -1,8 +1,12 @@
 # Start here: EEE3035 Group 8, Active Solar Tracker
 
-Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 30 Nov 2026, evening (AM).
+Everything for the project is in this repository: the tracker firmware, the data link and dashboard, the bench plan, the energy model, the team status, the marks playbook, the report drafts and the AI logs. This page says where we are and where each thing lives. Updated 1 Dec 2026 (AM).
 
 **Live:** [phone dashboard](https://amr-coding1.github.io/eee3035-active-solar-tracker/dashboard/) · [project hub](https://amr-coding1.github.io/eee3035-active-solar-tracker/) · ThingSpeak [raw samples 3578277](https://thingspeak.mathworks.com/channels/3578277) and [daily results 3578278](https://thingspeak.mathworks.com/channels/3578278)
+
+## 1 Dec: the data link is now Bluetooth
+
+Chimdi asked for Bluetooth instead of Wi-Fi and for just the `.h` and `.cpp`, not a rewrite. Done: [`firmware/ble_transmission/`](firmware/ble_transmission/README.md) is two files for his project (five lines in `main.cpp`, nothing else changes, no new library). The board sends its readings over Bluetooth LE to [the Bluetooth page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/) (Chrome/Edge; Bluefy on iPhone), which shows them live and forwards each minute to ThingSpeak, so the dashboard, the nightly job and `report_results.py` are unchanged. Builds on espressif32 6.9.0 to 9.0.0; PC and browser tests pass; not yet run on the board. Bench steps: [Bluetooth bench card](docs/team/BENCH_CARD_BLE_2-3DEC.md). The Wi-Fi module stays as the fallback for unattended outdoor runs.
 
 ## Where we are (30 Nov)
 
@@ -36,6 +40,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 
 | Date | What | Where |
 | --- | --- | --- |
+| 1 Dec | Bluetooth data link for Chimdi's firmware (two files), the Bluetooth page (live view, CSV, forwarding to ThingSpeak), Bluetooth bench card | [Firmware](firmware/ble_transmission/README.md), [page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/), [bench card](docs/team/BENCH_CARD_BLE_2-3DEC.md) |
 | 30 Nov, evening | Results pipeline for Ch 4 with uncertainty budget and figures; bench card for 2–3 Dec; AM's sections v4, viva Q&A, four report figures; Ch 5 AI-evaluation draft | [Pipeline](analysis/py/report_results.py), [bench card](docs/team/BENCH_CARD_2-3DEC.md), [drafts](docs/report/) |
 | 30 Nov | Data link for Chimdi's firmware (drop-in transmission, tests, bench steps), review of his code, official report criteria with a page budget and plan, report drafts and evidence pack | [Integration](firmware/integration_chimdi/INTEGRATION.md), [plan](docs/team/REPORT_CRITERIA_AND_PLAN.md), [status](docs/team/STATUS_2026-11-30.md) |
 | 23–29 Nov | Report criteria released; prototype built (25 Nov); Chimdi's firmware tracks but shakes (27 Nov); printed sunflower tower (29 Nov) | Group chat, SurreyLearn |
