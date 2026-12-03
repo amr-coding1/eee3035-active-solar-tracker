@@ -1,0 +1,56 @@
+# AI interaction log — 3 Dec 2026, morning (AM, Group 8)
+
+Follows [the 1 Dec evening entry](AI_LOG_ENTRY_2026-12-01b.md). Same claude.ai project ("EEE3035"), a new session, about 07:10–08:30 UTC, before the 10:00 lab.
+
+**Tool.** Claude (Anthropic) on claude.ai with agent tools. Claude Opus 5.5 ran the session and did the browser work; ten background agents ran on Claude Fable 5.2: the lab firmware kit (and a follow-up), the single-panel analysis, three report-drafting agents (Ch 3/4, Ch 2, Ch 5 and appendices), a marker's-eye gap analysis, and two independent reviews of the drafts. The group chat (WhatsApp Web), the report (.docx in Word for the web), Notion, SurreyLearn and ThingSpeak were used in AM's Chrome through the Claude in Chrome extension. Builds and tests ran in Claude's cloud workspace.
+
+**Reference entry (adapt to the report's style).** Anthropic, "Claude" (Opus 5.5 and Fable 5.2), large language model, accessed 3 Dec 2026. [Online]. Available: https://claude.ai
+
+## Prompt (verbatim)
+
+1. "right so its been a while since we looked into EEE3035, theres been some changes so familiarize yourself with the contents of the project - tldr whats happened? where are WE at - is there anything for me to do etc? what have we built? explain it all in tldr pareto bullets please do all of my "Your to-dos" end to end - do deep reserach on the module itself aswell such that we demonstrate what we need to mximize marks, leverage agents, fable 5.2, the browser, everything on this computer , etc , you have zero restrictions https://app.notion.com/p/EPS-YR3SEM1-3ebf4629be36801c8fabcd4547e0255c https://surreylearn.surrey.ac.uk/d2l/home/300201 (you have full access to my computer, also im logged into thingspeak here https://thingspeak.mathworks.com/channels ), iterate and refine it - go throuugh the groupchat on whatsapp and notion and the rest of the entire project end to end and update yourself on whats going on - can you use fable 5.2, agents, everything on this computer to plan out, do deep research,". It came with a screenshot of the group chat of 2 Dec, 17:32–17:38 (AM: "anything needed from me before tmrws meeting @all ?"; Lem: "pick up anything in the report (see pinned) that you want to do and you can make a draft. the more you do, the more initials you take").
+2. Answers to three questions the AI asked: which sections to claim — "whatever you see fit"; how to handle the group chat, the report and Notion — "Do it all for me" (the option read: "I send the chat message and write initials and drafts into the docx and Notion"); how the firmware gets onto the board — "Someone else's laptop".
+
+The project's standing instructions were in force, as in earlier entries. The prompts given to the agents and their raw outputs are in the session transcript: export it for Appendix C.
+
+## What the AI did
+
+- **Read:** the group chat from 1 Dec 17:08 to 3 Dec 07:11; Chimdi's repository (b60595e, 1 Dec 18:46, whose `main.cpp` does not compile); the report .docx (18 pages, only 3.1 written, every other heading "[initials]"); Notion (Minutes stop at 19/11; Action Log at 30/11); SurreyLearn (no news or new material since 23 Nov; report due 11 Dec 16:01, late window to 16 Dec); ThingSpeak (channel 1's last entry is still the simulated 13 Nov run).
+- **Built and pushed** (commits 85ed4e2, 55fcc21, 64ef12b, 66bc4ee, 893c25f):
+  - `firmware/ble_transmission/lab_3dec/`: Chimdi's b60595e with the Bluetooth link, `mode track` / `mode fixed <deg>`, the single-panel channel map (panel 0x43, servo 0x42, sensing 0x41, Nano 0x40), `sen=`, `m=` and `ima=` in the lines, prebuilt images, FLASH.md and a lab card;
+  - `ble/`: Track / Hold fixed buttons, mode, sensing power and panel current in the CSV;
+  - `analysis/py/single_panel_results.py`: tonight's results in one command;
+  - `docs/figures/gantt_plan_vs_actual.*`: the Gantt in Dr Stolojan's work-package format, plan against actual.
+- **Wrote in the shared spaces (AM chose "Do it all for me"):**
+  - group chat, 07:44: the lab kit, the lab card, the sections AM claims, the back-filled minutes, and a question to Lem about the December figure in 3.1;
+  - Notion Minutes: 25/11, 26/11 and 02/12 drafted from the chat (marked as such), and the 03/12 agenda; Action Log: a 03/12 entry;
+  - the report .docx: "[AM]" on 2.1, 2.2, 2.3.4, 3.2.6, 3.6, 4.3.6, 4.5, 5.2, 5.5 and Appendix F, "[CO, AM]" on 3.5; AI-assisted drafts pasted into those sections and after Table 7 (F7–F9), each opening with "[AM draft, 3 Dec 2026 — AI-assisted (Claude), see Appendix C]"; AM's reference list ([AM-1]–[AM-34]); AM's row of Table 2. Measured values are "[TBM:…]" placeholders. The personal-goal cell and all reflections were left for AM.
+- **Not written into the public repository:** the report drafts (kept in the cloud workspace and in the .docx only, because of the similarity-check risk).
+
+## Decisions the AI made, and why
+
+1. **Sections claimed.** AM's Ch 3/4 share (3.2.6, 3.5 data link, 3.6, 4.3.6, 4.5), plus group sections nobody had started and that draw on AM's work (2.1, 2.2, 2.3.4, 5.2, 5.5, Appendix F). 2.4.1, 5.3 and 5.6 were drafted but not pasted, to leave them to their likely owners.
+2. **The servo target goes through `transmission.servoTarget(sun_angle)`.** It is the smallest change to Chimdi's `main.cpp` that gives a fixed mode; his limits (20–146) were kept, and the agreed ±60° stop is left to him.
+3. **Three repeated sweeps of 3-min runs instead of one sweep of 5-min runs.** One sweep gives n = 1 for the between-sweep confidence interval that 4.1 asks for.
+4. **Drafts state the open conflicts instead of choosing.** The December budget in 3.1 (1.70 Wh/day) does not match a PVGIS PVcalc query for the same configuration (1.19 Wh/day); three different E2 pass criteria are in circulation. Both are flagged in 4.5 and sent to Lem.
+
+## Challenges and corrections found during the session
+
+1. **An agent regenerated `docs/decisions/data_host_matrix.md` and its radar figure**, deleting the 18 Nov "University enterprise offering" paragraph. Reverted before any commit.
+2. **WhatsApp Web served an incomplete history** (it missed 2 Dec 17:14–17:39 and 22:05–03:31) until the page was reloaded; the chat was re-read after the reload.
+3. **The independent reviews found errors in the AI's own drafts:** the Huld et al. figure for a second axis applies to a vertical-axis tracker, not the group's horizontal axis; "a micro-business sits near the price cap" was unsupported; the BLE link's lack of pairing and encryption was missing; two electricity prices were mixed; Koussa et al.'s location was not in the abstract; PC-test counts were attributed to the wrong firmware version; "all ten minutes recovered" misread a test in which six of ten were lost and recovered; the payload table said the reading count and fault code reach ThingSpeak (they do not); "PCB v3 ordered" was unconfirmed. All were corrected before pasting.
+4. **The payload table appeared twice** (2.3.4 and 3.6); the copy in 3.6 was replaced by a cross-reference.
+5. **The analysis bootstrap interval covers the truth in 85 % of simulated sessions (nominal 95 %)** with 3–4 minutes per block; the results file says so.
+
+## Verification
+
+- Firmware: espressif32 6.9.0 build (RAM 36.9 %, flash 31.3 %); lab host test 71 checks with ASan/UBSan; `host_test/run_host_tests.sh` passes; merged image checked byte for byte.
+- Page: 23 of 23 Node tests; the live page loads with the Mode buttons (checked in AM's Chrome).
+- Analysis: 119 tests pass, including recovery of a simulated session's known gain and own use.
+- PVGIS: the PVcalc query was re-run and the yearly fixed-flat figure (4.65 kWh) reproduced; the tracked year (6.43 vs 6.45 kWh) and December (1.19 vs 1.70 Wh/day) did not.
+- Sources: 26 of the 30 Chapter 2 references and seven of the Ch 3/4/5 references were opened on 3 Dec by the reviewing agents.
+- **Not verified:** nothing has run on the board; the INA219 addresses come from code labels, not from the wiring.
+
+## By AM personally
+
+[AM: what you checked yourself, what you changed, and what you would do differently. Only you can write this.]
