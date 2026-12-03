@@ -23,7 +23,8 @@ The project's standing instructions were in force, as in earlier entries. The pr
   - `docs/figures/gantt_plan_vs_actual.*`: the Gantt in Dr Stolojan's work-package format, plan against actual.
 - **Wrote in the shared spaces (AM chose "Do it all for me"):**
   - group chat, 07:44: the lab kit, the lab card, the sections AM claims, the back-filled minutes, and a question to Lem about the December figure in 3.1;
-  - Notion Minutes: 25/11, 26/11 and 02/12 drafted from the chat (marked as such), and the 03/12 agenda; Action Log: a 03/12 entry;
+  - group chat, 08:05: the lab card now asks for three repeated sweeps of 3-min runs, and AM's drafts are in the report marked as AI-assisted, to be rewritten by AM before 8 Dec;
+  - Notion Minutes: 25/11, 26/11 and 02/12 drafted from the chat (marked as such), and the 03/12 agenda; Action Log: a 03/12 entry; AI usage: a 3 Dec row that points to this entry;
   - the report .docx: "[AM]" on 2.1, 2.2, 2.3.4, 3.2.6, 3.6, 4.3.6, 4.5, 5.2, 5.5 and Appendix F, "[CO, AM]" on 3.5; AI-assisted drafts pasted into those sections and after Table 7 (F7–F9), each opening with "[AM draft, 3 Dec 2026 — AI-assisted (Claude), see Appendix C]"; AM's reference list ([AM-1]–[AM-34]); AM's row of Table 2. Measured values are "[TBM:…]" placeholders. The personal-goal cell and all reflections were left for AM.
 - **Not written into the public repository:** the report drafts (kept in the cloud workspace and in the .docx only, because of the similarity-check risk).
 
