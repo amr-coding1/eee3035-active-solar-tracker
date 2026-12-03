@@ -110,6 +110,10 @@ void Transmission::readSensors() {
         _second.add(ch, reading.power);
         _minute.add(ch, reading.power);
         if (ch == CH_ARDUINO) _volts = reading.bus_voltage;  // the supply the Nano runs from
+        if (ch == CH_PANEL) {  // AM lab 3 Dec: the panel's current too (ima=)
+            _panel_ma_second += reading.current;
+            _panel_ma_minute += reading.current;
+        }
     }
     _samples++;
 
@@ -160,6 +164,7 @@ void Transmission::handleCommand(String command, uint32_t now, bool from_serial)
 
 void Transmission::startMinute(uint32_t at) {
     _minute.clear();
+    _panel_ma_minute = 0;
     _samples = 0;
     _moved = false;
     _minute_start = at;
@@ -173,6 +178,7 @@ void Transmission::closeMinute(uint32_t now) {
         // out: its mean would stand for a minute it did not cover.
         for (int ch = 0; ch < CH_COUNT; ch++)
             record.power[ch] = 2 * (uint32_t)_minute.count(ch) >= _samples ? _minute.mean(ch) : NAN;
+        record.panel_ma = isnan(record.power[CH_PANEL]) ? NAN : (float)(_panel_ma_minute / _minute.count(CH_PANEL));
         record.volts = _minute.count(CH_ARDUINO) > 0 ? _volts : NAN;
         record.sun = _tracker.sun_angle;
         record.servo = _servo_position;
@@ -194,12 +200,14 @@ void Transmission::sendLive(uint32_t now) {
     float power[CH_COUNT];
     for (int ch = 0; ch < CH_COUNT; ch++) power[ch] = _second.mean(ch);
     const float volts = _second.count(CH_ARDUINO) > 0 ? _volts : NAN;
+    const float panel_ma = _second.count(CH_PANEL) > 0 ? (float)(_panel_ma_second / _second.count(CH_PANEL)) : NAN;
     _second.clear();
+    _panel_ma_second = 0;
     _second_start += 1000;  // one a second on average
     if (now - _second_start >= 1000) _second_start = now;
 
     String line = "L up=" + String(now / 1000.0, 1);
-    addPowers(line, power, volts, _fixed);
+    addPowers(line, power, panel_ma, volts, _fixed);
     line += " sun=" + String(_tracker.sun_angle) + " srv=" + String(_servo_position);
     line += String(" m=") + (_fixed ? "F" : "T");
     line += " run=" + String(_run) + " p=" + String(_panel) + " rec=" + String(_store.newest());
@@ -235,11 +243,11 @@ void Transmission::resendOne(uint32_t now) {
     _resend_next++;
 }
 
-// "M boot=.. seq=.. up=.. n=.. trk=..|fix=.. ard=.. mot=.. sen=.. use=.. V=.. sun=.. srv=.. mov=.. m=T|F run=.. p=.."
+// "M boot=.. seq=.. up=.. n=.. trk=..|fix=.. ima=.. ard=.. mot=.. sen=.. use=.. V=.. sun=.. srv=.. mov=.. m=T|F run=.. p=.."
 String Transmission::recordLine(const MinuteRecord& record) const {
     String line = "M boot=" + hex8(_boot_id) + " seq=" + String(record.seq);
     line += " up=" + String(record.start_ms / 1000.0, 1) + " n=" + String(record.samples);
-    addPowers(line, record.power, record.volts, record.fixed);
+    addPowers(line, record.power, record.panel_ma, record.volts, record.fixed);
     line += " sun=" + String(record.sun) + " srv=" + String(record.servo) + " mov=" + String(record.moved ? 1 : 0);
     line += String(" m=") + (record.fixed ? "F" : "T");
     line += " run=" + String(record.run) + " p=" + String(record.panel);
@@ -265,9 +273,11 @@ void Transmission::send(String line, bool also_to_serial) {
 // AM lab 3 Dec (single panel): the panel's power goes under trk in mode
 // track and under fix in mode fixed; the other key is left out (unknown, not
 // 0). ard/mot/sen = Nano, servo and sensing-circuit branches;
-// use = ard + mot + sen (the tracker's own use), all mW; V = supply volts.
-void Transmission::addPowers(String& line, const float power[CH_COUNT], float volts, bool fixed) {
+// use = ard + mot + sen (the tracker's own use), all mW; V = supply volts;
+// ima = the panel's current, mA (left out with the panel's power).
+void Transmission::addPowers(String& line, const float power[CH_COUNT], float panel_ma, float volts, bool fixed) {
     addField(line, fixed ? "fix" : "trk", power[CH_PANEL], 1);
+    addField(line, "ima", panel_ma, 1);
     addField(line, "ard", power[CH_ARDUINO], 1);
     addField(line, "mot", power[CH_MOTOR], 1);
     addField(line, "sen", power[CH_SENSING], 2);  // under 1 mW: two decimals

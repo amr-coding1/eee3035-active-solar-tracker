@@ -18,6 +18,8 @@ Firmware `lab_3dec` (fw=ble3). Page: <https://amr-coding1.github.io/eee3035-acti
 
 A reading on the wrong tile = swap the addresses in `power_monitor.h` (one table), re-flash.
 
+**Zero check (1 min, run 0):** lamp off and the panel covered (better: panel unplugged from its sensor). Read after 1 min: panel ______ mA (*Supply* tile, "panel … mA") and ______ mW; motor ______ mW; sensing ______ mW; Arduino ______ mW. The panel mA is the INA219's zero offset: give it to the analysis as `--ina-offset-ma`. Motor, sensing and Arduino cannot be unpowered, so theirs are just the dark readings.
+
 ## 2. Flat angle
 
 Phone inclinometer on the panel. Try *Hold fixed at* 83, then ±1 until it reads 0.0°. **Flat = servo value ______.** Enter it in the *Hold fixed at* box and under *Settings → servo value when level*. Does a larger value tilt east or west? ______
@@ -67,4 +69,4 @@ Time: about 10 min a position; 7 positions + references + states ≈ 1 h 40.
 ## 6. If there is time (worth marks in 4.5 and 4.7)
 
 - **Servo hold test (2 min, film it):** *Hold fixed at* the ±45° value, then unplug only the servo's power. Does the panel stay put or fall back? This is the test 3.1.2 says is still to be done (CO said on 2 Dec it does not hold).
-- **Short-circuit sweep:** with the 15 Ω load replaced by a short across the panel sensor (current stays under 400 mA?), repeat positions 01–07 for 2 min each: run **5PP** fixed, **6PP** tracking. Short-circuit current grows in proportion to the light, so this gain is a cleaner check of the 15 Ω result.
+- **Short-circuit sweep:** with the 15 Ω load replaced by a short across the panel sensor (current stays under 400 mA?), repeat positions 01–07 for 2 min each: run **5PP** fixed, **6PP** tracking. Short-circuit current grows in proportion to the light, so this gain is a cleaner check of the 15 Ω result. The firmware now logs the panel current itself (`ima`, mA; CSV column `i_panel_ma`, live on the *Supply* tile): watch that it stays under 400 mA, where the sensor clips.

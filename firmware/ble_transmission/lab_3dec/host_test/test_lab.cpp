@@ -85,6 +85,7 @@ static int scenarioMain() {
   CHECK(h["fw"] == "ble3" && h["m"] == "T" && h["trk"] == "ok" && !has(h, "fix") && h["sen"] == "ok", "status in track");
   CHECK(has(l, "trk") && !has(l, "fix") && l["m"] == "T", "live line: trk, no fix, m=T");
   CHECK(fabs(num(l, "trk") - 4.0 * 130) < 1, "trk is the panel (0x43): %s", l["trk"].c_str());
+  CHECK(fabs(num(l, "ima") - 130) < 0.06, "ima is the panel's current, mA: %s", l["ima"].c_str());
   CHECK(fabs(num(l, "ard") - 300) < 0.2 && fabs(num(l, "sen") - 0.75) < 0.06 && fabs(num(l, "mot") - 50) < 0.2,
         "ard (0x40) %s, sen (0x41) %s, mot (0x42) %s", l["ard"].c_str(), l["sen"].c_str(), l["mot"].c_str());
   CHECK(fabs(num(l, "use") - (num(l, "ard") + num(l, "mot") + num(l, "sen"))) < 0.11, "use = ard + mot + sen: %s", l["use"].c_str());
@@ -97,6 +98,7 @@ static int scenarioMain() {
     auto f = fields(m.back());
     CHECK(f["m"] == "T" && has(f, "trk") && !has(f, "fix") && has(f, "sen") && has(f, "use") && f["mov"] == "0",
           "minute line in track: %s", m.back().c_str());
+    CHECK(fabs(num(f, "ima") - 130) < 0.06 && fabs(num(f, "trk") - 4.0 * num(f, "ima")) < 0.3, "minute: ima %s mA, trk = 4 V x ima", f["ima"].c_str());
   }
 
   // --- mode fixed 90 from the phone: the servo goes to 90 and stays there
@@ -121,6 +123,7 @@ static int scenarioMain() {
   for (auto& line : m) {
     auto f = fields(line);
     CHECK(f["m"] == "F" && has(f, "fix") && !has(f, "trk") && f["run"] == "104", "minute line in fixed: %s", line.c_str());
+    CHECK(has(f, "ima") && fabs(num(f, "fix") - 4.0 * num(f, "ima")) < 0.3, "ima in mode fixed too: %s", f["ima"].c_str());
   }
   CHECK(!m.empty() && fields(m.back())["mov"] == "0", "mov=0 once it holds");
 
@@ -251,6 +254,7 @@ static int scenarioMissing(uint8_t address) {
   CHECK(m.size() == 1, "the minute is still logged: %zu", m.size());
   auto f = m.empty() ? std::map<std::string, std::string>() : fields(m[0]);
   if (address == 0x43) {
+    CHECK(!has(l, "ima") && !has(f, "ima"), "no panel sensor: no ima");
     CHECK(!has(l, "trk") && !has(l, "fix") && has(l, "ard") && has(l, "mot") && has(l, "sen") && has(l, "use"), "no panel value; the rest is there");
     CHECK(!has(f, "trk") && !has(f, "fix") && has(f, "use"), "minute: no panel value");
   } else {

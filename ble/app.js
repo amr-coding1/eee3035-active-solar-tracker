@@ -207,7 +207,7 @@ function onLive(f, now) {
   $('#u-use').textContent = `mW (Arduino ${fmt(n('ard'))} + motor ${fmt(n('mot'))}${'sen' in f ? ` + sensing ${fmt(n('sen'), 2)}` : ''})`;
   $('#v-ang').textContent = `${f.sun ?? '–'}${'srv' in f ? ` / ${f.srv}` : ''}`;
   $('#v-volts').textContent = fmt(n('V'), 3);
-  $('#u-up').textContent = `V · board up ${fmtUp(n('up'))}`;
+  $('#u-up').textContent = `V · board up ${fmtUp(n('up'))}${'ima' in f ? ` · panel ${fmt(n('ima'))} mA` : ''}`;
   const inRun = connBoot ? Object.values(store.records).filter((r) => r.boot === connBoot && r.run === Number(f.run)).length : 0;
   $('#run-now').textContent = `Now: run ${f.run}, panel ${f.p}${Number(f.run) ? `; ${inRun} minute${inRun === 1 ? '' : 's'} logged in this run` : ''}.`;
   markPanel(f.p);
