@@ -1,16 +1,16 @@
 H fw=ble3 boot=3F2A91C0 up=459.3 rec=6 keep=1440 run=900 p=A m=T deg=83 trk=ok ard=ok mot=ok sen=ok*2E
-M boot=3F2A91C0 seq=6 up=399.2 n=619 trk=620.0 ard=300.0 mot=213.2 sen=0.75 use=513.9 V=5.000 sun=165 srv=146 mov=1 m=T run=900 p=A*13
-M boot=3F2A91C0 seq=1 up=3.0 n=599 trk=520.1 ard=300.0 mot=53.3 sen=0.75 use=354.1 V=5.000 sun=65 srv=65 mov=1 m=T run=0 p=A*2D
-M boot=3F2A91C0 seq=2 up=63.0 n=619 trk=520.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=65 srv=65 mov=0 m=T run=0 p=A*1E
-M boot=3F2A91C0 seq=3 up=130.0 n=619 fix=647.8 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*13
-M boot=3F2A91C0 seq=4 up=190.0 n=619 fix=660.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=124 srv=90 mov=0 m=F run=104 p=A*11
-M boot=3F2A91C0 seq=5 up=265.3 n=619 trk=660.0 ard=300.0 mot=79.1 sen=0.75 use=379.8 V=5.000 sun=124 srv=124 mov=1 m=T run=204 p=A*2F
-M boot=3F2A91C0 seq=6 up=399.2 n=619 trk=620.0 ard=300.0 mot=213.2 sen=0.75 use=513.9 V=5.000 sun=165 srv=146 mov=1 m=T run=900 p=A*13
-L up=460.0 trk=620.0 ard=300.0 mot=150.0 sen=0.75 use=450.8 V=5.000 sun=116 srv=145 m=T run=900 p=A rec=6*67
-L up=461.1 trk=620.0 ard=300.0 mot=868.2 sen=0.75 use=1168.9 V=5.000 sun=108 srv=135 m=T run=900 p=A rec=6*51
-L up=462.1 trk=620.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=125 m=T run=900 p=A rec=6*5B
-L up=463.0 trk=620.0 ard=300.0 mot=550.0 sen=0.75 use=850.8 V=5.000 sun=108 srv=115 m=T run=900 p=A rec=6*66
-L up=464.0 trk=620.0 ard=300.0 mot=750.0 sen=0.75 use=1050.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*56
-L up=465.1 trk=620.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*53
-L up=466.0 trk=620.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*51
-L up=467.0 trk=620.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*50
+M boot=3F2A91C0 seq=6 up=399.2 n=619 trk=620.0 ima=155.0 ard=300.0 mot=213.2 sen=0.75 use=513.9 V=5.000 sun=165 srv=146 mov=1 m=T run=900 p=A*44
+M boot=3F2A91C0 seq=1 up=3.0 n=599 trk=520.1 ima=130.0 ard=300.0 mot=53.3 sen=0.75 use=354.1 V=5.000 sun=65 srv=65 mov=1 m=T run=0 p=A*79
+M boot=3F2A91C0 seq=2 up=63.0 n=619 trk=520.0 ima=130.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=65 srv=65 mov=0 m=T run=0 p=A*4A
+M boot=3F2A91C0 seq=3 up=130.0 n=619 fix=647.8 ima=161.9 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*4A
+M boot=3F2A91C0 seq=4 up=190.0 n=619 fix=660.0 ima=165.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=124 srv=90 mov=0 m=F run=104 p=A*45
+M boot=3F2A91C0 seq=5 up=265.3 n=619 trk=660.0 ima=165.0 ard=300.0 mot=79.1 sen=0.75 use=379.8 V=5.000 sun=124 srv=124 mov=1 m=T run=204 p=A*7B
+M boot=3F2A91C0 seq=6 up=399.2 n=619 trk=620.0 ima=155.0 ard=300.0 mot=213.2 sen=0.75 use=513.9 V=5.000 sun=165 srv=146 mov=1 m=T run=900 p=A*44
+L up=460.0 trk=620.0 ima=155.0 ard=300.0 mot=150.0 sen=0.75 use=450.8 V=5.000 sun=116 srv=145 m=T run=900 p=A rec=6*30
+L up=461.1 trk=620.0 ima=155.0 ard=300.0 mot=868.2 sen=0.75 use=1168.9 V=5.000 sun=108 srv=135 m=T run=900 p=A rec=6*06
+L up=462.1 trk=620.0 ima=155.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=125 m=T run=900 p=A rec=6*0C
+L up=463.0 trk=620.0 ima=155.0 ard=300.0 mot=550.0 sen=0.75 use=850.8 V=5.000 sun=108 srv=115 m=T run=900 p=A rec=6*31
+L up=464.0 trk=620.0 ima=155.0 ard=300.0 mot=750.0 sen=0.75 use=1050.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*01
+L up=465.1 trk=620.0 ima=155.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*04
+L up=466.0 trk=620.0 ima=155.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*06
+L up=467.0 trk=620.0 ima=155.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=108 srv=108 m=T run=900 p=A rec=6*07

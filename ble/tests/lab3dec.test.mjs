@@ -55,7 +55,7 @@ test('ThingSpeak entry: same fields as before, the other panel field left out, m
 });
 
 test('CSV: the old columns keep their places; p_sen_mw, mode and moved are added at the end', () => {
-  assert.deepEqual(P.CSV_HEADER.slice(-4), ['forwarded', 'p_sen_mw', 'mode', 'moved']);
+  assert.deepEqual(P.CSV_HEADER.slice(-5), ['forwarded', 'p_sen_mw', 'mode', 'moved', 'i_panel_ma']);
   assert.equal(P.CSV_HEADER.indexOf('forwarded'), 24);
   const t = rec(TRACK); t.minute = 1796292000;
   const f = rec(FIXED); f.minute = 1796291940;
@@ -92,7 +92,7 @@ test('two-panel lines (fw=ble2) are read exactly as before', () => {
   assert.equal(P.stateAndFault(rec(OLD.replace(' fix=439.3', ''))).fault, 2);
   const row = P.csvRow(r).split(',');
   assert.equal(row.length, P.CSV_HEADER.length);
-  assert.deepEqual(row.slice(-3), ['', '', '0']);
+  assert.deepEqual(row.slice(-4), ['', '', '0', '']);
 });
 
 test('lines made by the lab firmware on the PC: all parse, every minute has one panel key matching its mode', () => {
@@ -112,6 +112,7 @@ test('lines made by the lab firmware on the PC: all parse, every minute has one 
     if (!P.addRecord(store, r)) continue; // (the file has one minute twice: sent live and again after "since")
     assert.equal(r.trk !== null, r.mode === 'T');
     assert.equal(r.fix !== null, r.mode === 'F');
+    assert.ok(r.ima > 0 && Math.abs((r.trk ?? r.fix) - 4.0 * r.ima) < 0.3); // the PC test's panel sits at 4 V
     assert.ok(r.sen !== null && Math.abs(r.use - (r.ard + r.mot + r.sen)) < 0.11);
     assert.equal(P.stateAndFault(r).fault, 0);
     if (r.mode === 'T') track++; else fixed++;
@@ -120,4 +121,27 @@ test('lines made by the lab firmware on the PC: all parse, every minute has one 
   const { batch } = P.planForward(store);
   assert.equal(batch.length, track + fixed);
   for (const p of parsed.filter((x) => x.type === 'L')) assert.ok(('trk' in p.f) !== ('fix' in p.f) && 'sen' in p.f && 'm' in p.f);
+});
+
+test('ima: the panel current goes into the record and the last CSV column, and not to ThingSpeak', () => {
+  const WITH = TRACK.replace(' ard=', ' ima=165.0 ard=');
+  const r = rec(WITH); r.minute = 1796292000;
+  assert.equal(r.ima, 165);
+  assert.equal(r.trk, 660);
+  const row = P.csvRow(r).split(',');
+  assert.equal(row.length, P.CSV_HEADER.length);
+  assert.equal(row.at(-1), '165');
+  assert.equal(row[P.CSV_HEADER.indexOf('i_panel_ma')], '165');
+  const without = rec(TRACK); without.minute = r.minute;
+  assert.deepEqual(P.toEntry(r), P.toEntry(without)); // the entry sent to ThingSpeak is the same with or without ima
+});
+
+test('lines without ima (ble2, and ble3 before ima was added) are read as before: ima null, empty cell', () => {
+  for (const body of [OLD, TRACK, FIXED]) {
+    const r = rec(body); r.minute = 1796292000;
+    assert.equal(r.ima, null);
+    assert.equal(P.csvRow(r).split(',').at(-1), '');
+    assert.equal(P.stateAndFault(r).fault, 0);
+  }
+  assert.equal(rec(TRACK.replace(' ard=', ' ima=x ard=')).ima, null); // not a number: unknown
 });

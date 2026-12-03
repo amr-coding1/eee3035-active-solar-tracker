@@ -49,11 +49,12 @@ Commands, from the page (Bluetooth) or typed in the Serial monitor (end with Ent
 
 ```
 H fw=ble3 boot=3F2A91C0 up=459.3 rec=6 keep=1440 run=900 p=A m=T deg=83 trk=ok ard=ok mot=ok sen=ok*2E
-L up=187.1 trk=515.2 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=97 srv=97 m=T run=204 p=A rec=3*..
-M boot=3F2A91C0 seq=4 up=190.0 n=619 fix=660.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=124 srv=90 mov=0 m=F run=104 p=A*2B
+L up=187.1 trk=515.2 ima=128.8 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=97 srv=97 m=T run=204 p=A rec=3*..
+M boot=3F2A91C0 seq=4 up=190.0 n=619 fix=660.0 ima=165.0 ard=300.0 mot=50.0 sen=0.75 use=350.8 V=5.000 sun=124 srv=90 mov=0 m=F run=104 p=A*..
 ```
 
 - The panel's power is `trk=` in mode track and `fix=` in mode fixed. The other key is absent, so the page records "unknown", not 0.
+- `ima=` is the panel's mean current in mA (one decimal), averaged over the same readings as its power, in both modes; it is left out when the panel's power is. Added later on 3 Dec, still `fw=ble3`: a reader that does not know the key ignores it. It is for the short-circuit sweep and for seeing the 400 mA limit.
 - `sen=` is new (two decimals: the circuit is under 1 mW). `use` = ard + mot + sen, and is left out if any of the three is unknown.
 - `m=T` or `m=F` on L and M lines; `m=` and `deg=` (the fixed angle) on the H line.
 - The checksum, the minute store, `since`, and the 185-byte packets are unchanged.
@@ -67,11 +68,11 @@ Nothing in the files. `include/output_handler.h` and the empty `src/output_handl
 
 | Check | Result |
 | --- | --- |
-| `tracker_lab/` built with PlatformIO 6.2.0, espressif32@6.9.0 (Arduino-ESP32 2.0.17), board `arduino_nano_esp32` | OK. RAM 35.2 % (115,244 of 327,680 bytes), flash 31.3 % (985,565 of 3,145,728 bytes) |
+| `tracker_lab/` built with PlatformIO 6.2.0, espressif32@6.9.0 (Arduino-ESP32 2.0.17), board `arduino_nano_esp32` | OK. RAM 36.9 % (121,028 of 327,680 bytes), flash 31.3 % (985,793 of 3,145,728 bytes) |
 | Warnings with `-Wall -Wextra` | None in the new or changed lines. Three in Chimdi's own lines: `main.cpp:18` (`power_task` has no last initialiser), `solar_tracker.cpp:53-54` (two unused variables) |
-| Whole program on the PC (`host_test/run_lab_tests.sh`: his `main.cpp`, `setup()` + `loop()`, simulated clock, AddressSanitizer + UBSan): 66 checks | Pass. Track follows the sun; `mode fixed 90` holds 90 while the sun moves; fresh minute at a mode change; limits; 9 malformed commands ignored; Serial commands, also with no phone; resend keeps the mode; panel sensor absent at power-on: 5 s wait, then runs; sensing sensor absent: no `sen`, no `use` |
+| Whole program on the PC (`host_test/run_lab_tests.sh`: his `main.cpp`, `setup()` + `loop()`, simulated clock, AddressSanitizer + UBSan): 71 checks | Pass. Track follows the sun; `mode fixed 90` holds 90 while the sun moves; fresh minute at a mode change; limits; 9 malformed commands ignored; Serial commands, also with no phone; resend keeps the mode; panel sensor absent at power-on: 5 s wait, then runs; sensing sensor absent: no `sen`, no `use`; `ima` equals the panel's current in both modes and is absent with the panel sensor |
 | Merged image | Made with esptool 4.5.1 `merge_bin`; each part compared byte for byte at 0x0, 0x8000, 0xe000, 0x10000; `image_info` valid |
-| The page (`ble/`) reads these lines | `node --test ble/tests/*.test.mjs`: 21 of 21 pass (8 new) |
+| The page (`ble/`) reads these lines | `node --test ble/tests/*.test.mjs`: 23 of 23 pass (10 new) |
 | **Not checked: anything on the real board** | No upload was made by any route. The radio, the INA219 wiring and addresses, the servo, real currents, and running from the power bank are for the bench |
 
 Things only the bench can answer:
@@ -84,10 +85,10 @@ Things only the bench can answer:
 ## Changes to the page (`ble/`), same day
 
 - `protocol.js`: a record keeps `sen` and `mode`; in a single-panel minute the absent panel key of the other mode is not a fault (fault 1 or 2 only if the key of its own mode is missing). Lines without `m` (fw=ble2) are read exactly as before.
-- **ThingSpeak: no field changed.** field1 is still P_trk and field2 P_fix; a tracking minute sends no field2 and a fixed minute no field1 (left out, never 0). The status text gains `;m=T` or `;m=F` (the contract lets readers ignore unknown keys). `sen` is not sent on its own: it is inside field3 (own use).
-- CSV: three columns added **at the end**, `p_sen_mw, mode, moved`; the earlier columns keep their places and names.
+- **ThingSpeak: no field changed.** field1 is still P_trk and field2 P_fix; a tracking minute sends no field2 and a fixed minute no field1 (left out, never 0). The status text gains `;m=T` or `;m=F` (the contract lets readers ignore unknown keys). `sen` is not sent on its own: it is inside field3 (own use). `ima` is not sent to ThingSpeak at all: it is in the page's CSV, and the *Supply* tile shows it live.
+- CSV: four columns added **at the end**, `p_sen_mw, mode, moved, i_panel_ma`; the earlier columns keep their places and names.
 - `index.html` / `app.js`: *Track the lamp* and *Hold fixed at ‹servo value›* buttons, the mode shown, sensing shown in the own-use tile, and the mode sent again after a board restart. The demo board (`?demo=1`) still plays the two-panel lines.
-- Tests: `ble/tests/lab3dec.test.mjs` (8 new); one line of `protocol.test.mjs` now finds the `forwarded` column by name instead of "last". The browser check (`browser_check.mjs`, Playwright) was **not** run: Playwright is not installed here, so the new buttons have not been clicked in a real browser.
+- Tests: `ble/tests/lab3dec.test.mjs` (10 new); one line of `protocol.test.mjs` now finds the `forwarded` column by name instead of "last". The browser check (`browser_check.mjs`, Playwright) was **not** run: Playwright is not installed here, so the new buttons have not been clicked in a real browser.
 - The live page on GitHub Pages only gets this when the repository is pushed. Until then: `python3 -m http.server 8000` in the repository folder and open <http://localhost:8000/ble/> in Chrome (Web Bluetooth works on localhost; the minutes kept there are separate from the ones kept on the GitHub page).
 
 The two-panel version of 1 Dec (`../tracker_project/`, `../transmission.*`, `../host_test/`) is unchanged.

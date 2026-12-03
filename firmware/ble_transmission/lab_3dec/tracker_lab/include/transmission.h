@@ -33,7 +33,7 @@
 // Commands come from the phone (Bluetooth) or from the Serial monitor.
 // The panel's power is sent as trk= in mode track and as fix= in mode fixed
 // (the other key is left out). New keys: sen= the sensing circuit, m=T or
-// m=F the mode; use = ard + mot + sen.
+// m=F the mode; use = ard + mot + sen; ima= the panel's current in mA.
 // See it on https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/
 #pragma once
 
@@ -63,6 +63,7 @@ struct MinuteRecord {
     uint32_t seq;            // 1, 2, 3, ... since power-on
     uint32_t start_ms;       // millis() when the minute started
     float power[CH_COUNT];   // mean mW of each PowerMonitor channel (NAN = no data)
+    float panel_ma;          // AM lab 3 Dec: mean panel current, mA (NAN = no data)
     float volts;             // supply voltage (V) at the end of the minute
     int16_t sun;             // sun_angle at the end of the minute
     int16_t servo;           // servo position at the end of the minute
@@ -126,6 +127,8 @@ class Transmission {
     uint32_t _minute_start = 0;
     uint32_t _samples = 0;        // readings this minute
     int _failures[CH_COUNT] = {MISSING_AFTER, MISSING_AFTER, MISSING_AFTER, MISSING_AFTER};  // in a row
+    double _panel_ma_second = 0;  // AM lab 3 Dec: sums of the panel's current (mA) this second / minute;
+    double _panel_ma_minute = 0;  // the number of readings is the panel's count in _second / _minute
     float _volts = NAN;           // last supply voltage read on the Arduino channel
     int _servo_position = 0;
     bool _moved = false;          // the servo moved this minute
@@ -149,7 +152,7 @@ class Transmission {
 
     String recordLine(const MinuteRecord& record) const;
     void send(String line, bool also_to_serial = false);
-    static void addPowers(String& line, const float power[CH_COUNT], float volts, bool fixed);
+    static void addPowers(String& line, const float power[CH_COUNT], float panel_ma, float volts, bool fixed);
     static void addField(String& line, const char* key, float value, int decimals);
     static String hex8(uint32_t value);
     static bool isNumber(const String& text, unsigned int max_digits);

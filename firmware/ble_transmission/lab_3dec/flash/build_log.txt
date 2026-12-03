@@ -81,11 +81,11 @@ Compiling .pio/build/arduino_nano_esp32/lib767/Wire/Wire.cpp.o
 Archiving .pio/build/arduino_nano_esp32/lib8d4/libESP32Servo.a
 Indexing .pio/build/arduino_nano_esp32/lib8d4/libESP32Servo.a
 Compiling .pio/build/arduino_nano_esp32/liba96/SPI/SPI.cpp.o
-Archiving .pio/build/arduino_nano_esp32/liba96/libSPI.a
-Indexing .pio/build/arduino_nano_esp32/liba96/libSPI.a
-Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_BusIO_Register.cpp.o
 Archiving .pio/build/arduino_nano_esp32/lib767/libWire.a
 Indexing .pio/build/arduino_nano_esp32/lib767/libWire.a
+Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_BusIO_Register.cpp.o
+Archiving .pio/build/arduino_nano_esp32/liba96/libSPI.a
+Indexing .pio/build/arduino_nano_esp32/liba96/libSPI.a
 Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_GenericDevice.cpp.o
 Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_I2CDevice.cpp.o
 Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_SPIDevice.cpp.o
@@ -93,9 +93,9 @@ Compiling .pio/build/arduino_nano_esp32/lib3b2/Adafruit INA219/Adafruit_INA219.c
 Archiving .pio/build/arduino_nano_esp32/liba6a/libAdafruit BusIO.a
 Indexing .pio/build/arduino_nano_esp32/liba6a/libAdafruit BusIO.a
 Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLE2902.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLE2904.cpp.o
 Archiving .pio/build/arduino_nano_esp32/lib3b2/libAdafruit INA219.a
 Indexing .pio/build/arduino_nano_esp32/lib3b2/libAdafruit INA219.a
-Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLE2904.cpp.o
 Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAddress.cpp.o
 Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAdvertisedDevice.cpp.o
 Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAdvertising.cpp.o
@@ -177,8 +177,8 @@ Linking .pio/build/arduino_nano_esp32/firmware.elf
 Retrieving maximum program size .pio/build/arduino_nano_esp32/firmware.elf
 Checking size .pio/build/arduino_nano_esp32/firmware.elf
 Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
-RAM:   [====      ]  35.2% (used 115244 bytes from 327680 bytes)
-Flash: [===       ]  31.3% (used 985565 bytes from 3145728 bytes)
+RAM:   [====      ]  36.9% (used 121028 bytes from 327680 bytes)
+Flash: [===       ]  31.3% (used 985793 bytes from 3145728 bytes)
 Building .pio/build/arduino_nano_esp32/firmware.bin with action:
   "$PYTHONEXE" "$OBJCOPY" --chip esp32s3 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_image(__env__)} --flash_size 16MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
 Building .pio/build/arduino_nano_esp32/firmware.bin
@@ -186,4 +186,4 @@ esptool.py v4.5.1
 Creating esp32s3 image...
 Merged 2 ELF sections
 Successfully created esp32s3 image.
-========================= [SUCCESS] Took 29.26 seconds =========================
+========================= [SUCCESS] Took 30.62 seconds =========================

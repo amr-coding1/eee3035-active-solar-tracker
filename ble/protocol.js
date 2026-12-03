@@ -16,8 +16,9 @@
  * 3 Dec 2026, single panel (fw=ble3, firmware/ble_transmission/lab_3dec): one
  * panel and two modes. Lines carry m=T (tracking) or m=F (fixed); the panel's
  * power is under trk in mode T and under fix in mode F, and the other key is
- * absent (null here, never 0). sen = the sensing circuit; use = ard + mot + sen.
- *   M boot=.. seq=3 up=130.0 n=619 fix=647.8 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*..
+ * absent (null here, never 0). sen = the sensing circuit; use = ard + mot + sen;
+ * ima = the panel's current in mA (CSV only: not sent to ThingSpeak).
+ *   M boot=.. seq=3 up=130.0 n=619 fix=647.8 ima=161.9 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*..
  * Lines without m (fw=ble2, two panels) are read as before.
  */
 
@@ -89,6 +90,7 @@ export function recordFromFields(f) {
     sun: numOrNull(f, 'sun'), servo: numOrNull(f, 'srv'), moved: f.mov === '1',
     run: numOrNull(f, 'run') ?? 0, panel: f.p === 'B' ? 'B' : 'A',
     sen: numOrNull(f, 'sen'), mode: f.m === 'T' || f.m === 'F' ? f.m : null, // single panel (ble3); null for ble2 lines
+    ima: numOrNull(f, 'ima'), // the panel's mean current, mA (null when the line has none)
   };
 }
 
@@ -179,7 +181,7 @@ export const CSV_HEADER = [
   'created_at_utc', 'time_uk', 'entry_id', 'seq', 'p_trk_mw', 'p_fix_mw', 'p_use_mw', 'ang_panel_deg',
   'ang_sun_deg', 'temp_c', 'v_supply_v', 'state', 'run', 'panel', 'fault', 'sim', 'status',
   'boot', 'uptime_s', 'n_readings', 'p_ard_mw', 'p_mot_mw', 'sun_raw', 'servo_raw', 'forwarded',
-  'p_sen_mw', 'mode', 'moved', // 3 Dec, single panel: added at the end so the earlier columns keep their places
+  'p_sen_mw', 'mode', 'moved', 'i_panel_ma', // 3 Dec, single panel: added at the end so the earlier columns keep their places
 ];
 const cell = (x) => (x === null || x === undefined ? '' : String(x));
 export function csvRow(rec, cfg = DEFAULT_CFG) {
@@ -189,7 +191,7 @@ export function csvRow(rec, cfg = DEFAULT_CFG) {
     isoUtc(rec.minute), ukTime(rec.minute), '', rec.seq, cell(e.field1), cell(e.field2), cell(e.field3), cell(e.field4),
     cell(e.field5), '', cell(e.field7), state, rec.run, rec.panel, fault, rec.sim ? 1 : 0, e.status,
     rec.boot, rec.up, cell(rec.n), cell(rec.ard), cell(rec.mot), cell(rec.sun), cell(rec.servo), rec.fwd ? 1 : 0,
-    cell(rec.sen), cell(rec.mode), rec.moved ? 1 : 0,
+    cell(rec.sen), cell(rec.mode), rec.moved ? 1 : 0, cell(rec.ima),
   ].join(',');
 }
 export function toCsv(records, cfg = DEFAULT_CFG) {
