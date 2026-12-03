@@ -26,13 +26,15 @@ Phone inclinometer on the panel. Try *Hold fixed at* 83, then ±1 until it reads
 
 ## 3. Runs
 
-Lamp on the 1.2 m arc, 15° steps (= 1 h of sun). For every run: set the mode → wait for the servo to stop → *Start this run* → wait for **5 minutes logged** → *End run (run 0)* → only then touch anything.
+Lamp on the 1.2 m arc, 15° steps (= 1 h of sun). For every run: set the mode → wait for the servo to stop → *Start this run* → wait for **3 minutes logged** → *End run (run 0)* → only then touch anything.
+
+**Do the sweep 3 times (2 if short of time).** Each complete sweep is one repeat: three sweeps give n = 3 for the between-sweep confidence interval that 4.1 asks for; one long sweep gives n = 1. Use the same run ids every time; the analysis tells the sweeps apart by time.
 
 Run id = **1PP** fixed, **2PP** tracking, PP = position number. Alternate the order so lamp drift cancels.
 
 | PP | Lamp at | First | Then | Start | End | Notes |
 | --- | --- | --- | --- | --- | --- | --- |
-| – | 0° | **900** fixed (lamp reference) | | | | |
+| – | 0° | **900** fixed (lamp reference), before sweep 1 | | | | |
 | 01 | −45° | 101 fixed | 201 track | | | |
 | 02 | −30° | 202 track | 102 fixed | | | |
 | 03 | −15° | 103 fixed | 203 track | | | |
@@ -40,11 +42,11 @@ Run id = **1PP** fixed, **2PP** tracking, PP = position number. Alternate the or
 | 05 | +15° | 105 fixed | 205 track | | | |
 | 06 | +30° | 206 track | 106 fixed | | | |
 | 07 | +45° | 107 fixed | 207 track | | | |
-| – | 0° | **900** fixed again (same id) | | | | |
+| – | 0° | **900** fixed again (same id), after the last sweep | | | | |
 | 08 | −60° (if time) | 208 track | 108 fixed | | | |
 | 09 | +60° (if time) | 109 fixed | 209 track | | | |
 
-Own use by state, 5 min each, lamp at 0°:
+Own use by state, 5 min each, lamp at 0° (after the sweeps):
 
 | Run | State | Start | End |
 | --- | --- | --- | --- |
@@ -52,7 +54,7 @@ Own use by state, 5 min each, lamp at 0°:
 | 911 | Same, but press *Disconnect* for the 5 min, then reconnect (minutes come back) | | |
 | 912 | Tracking while one person sweeps the lamp slowly end to end (servo moving) | | |
 
-Time: about 10 min a position; 7 positions + references + states ≈ 1 h 40.
+Time: about 6–7 min a position, 45 min a sweep; 3 sweeps + references + states ≈ 2 h 40, so start the first sweep by 10:45. Positions 08/09 only if all three sweeps are done.
 
 ## 4. Note and photograph
 
