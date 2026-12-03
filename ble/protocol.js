@@ -12,6 +12,13 @@
  * the way fails it and is dropped). Here they become channel-1
  * entries of the data contract v1.5 (docs/CONTRACT.md), so the dashboard,
  * the nightly MATLAB job and analysis/py/report_results.py work unchanged.
+ *
+ * 3 Dec 2026, single panel (fw=ble3, firmware/ble_transmission/lab_3dec): one
+ * panel and two modes. Lines carry m=T (tracking) or m=F (fixed); the panel's
+ * power is under trk in mode T and under fix in mode F, and the other key is
+ * absent (null here, never 0). sen = the sensing circuit; use = ard + mot + sen.
+ *   M boot=.. seq=3 up=130.0 n=619 fix=647.8 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*..
+ * Lines without m (fw=ble2, two panels) are read as before.
  */
 
 export const NUS = {
@@ -81,6 +88,7 @@ export function recordFromFields(f) {
     use: numOrNull(f, 'use'), volts: numOrNull(f, 'V'),
     sun: numOrNull(f, 'sun'), servo: numOrNull(f, 'srv'), moved: f.mov === '1',
     run: numOrNull(f, 'run') ?? 0, panel: f.p === 'B' ? 'B' : 'A',
+    sen: numOrNull(f, 'sen'), mode: f.m === 'T' || f.m === 'F' ? f.m : null, // single panel (ble3); null for ble2 lines
   };
 }
 
@@ -128,7 +136,7 @@ export function powers(rec) {
   return {
     trk: ok(rec.trk) ? Math.max(0, rec.trk) : null,
     fix: ok(rec.fix) ? Math.max(0, rec.fix) : null,
-    use: ok(rec.use) && (rec.ard == null || ok(rec.ard)) && (rec.mot == null || ok(rec.mot)) ? Math.max(0, rec.use) : null,
+    use: ok(rec.use) && (rec.ard == null || ok(rec.ard)) && (rec.mot == null || ok(rec.mot)) && (rec.sen == null || ok(rec.sen)) ? Math.max(0, rec.use) : null,
   };
 }
 
@@ -137,7 +145,10 @@ export function stateAndFault(rec, cfg = DEFAULT_CFG) {
   const p = powers(rec);
   const light = Math.max(p.trk ?? 0, p.fix ?? 0);
   const state = light < cfg.darkMw ? 'IDL' : rec.moved ? 'MOV' : 'TRK';
-  const fault = p.trk === null ? 1 : p.fix === null ? 2 : p.use === null ? 3 : rec.gapBefore ? 6 : 0;
+  // Single panel (rec.mode set): only the key of the mode it was in is expected.
+  const noPanel = rec.mode === 'T' ? (p.trk === null ? 1 : 0) : rec.mode === 'F' ? (p.fix === null ? 2 : 0)
+    : p.trk === null ? 1 : p.fix === null ? 2 : 0;
+  const fault = noPanel || (p.use === null ? 3 : rec.gapBefore ? 6 : 0);
   return { state, fault };
 }
 
@@ -159,7 +170,7 @@ export function toEntry(rec, cfg = DEFAULT_CFG) {
   if (state !== 'IDL' && rec.sun !== null) e.field5 = r1((rec.sun - cfg.level) * cfg.sign);
   if (rec.volts !== null) e.field7 = r3(rec.volts);
   e.field8 = rec.seq;
-  e.status = `${state};r=${rec.run};p=${rec.panel};e=${fault};b=${rec.boot}${rec.sim ? ';s=1' : ''}`;
+  e.status = `${state};r=${rec.run};p=${rec.panel};e=${fault};b=${rec.boot}${rec.mode ? `;m=${rec.mode}` : ''}${rec.sim ? ';s=1' : ''}`;
   return e;
 }
 
@@ -168,6 +179,7 @@ export const CSV_HEADER = [
   'created_at_utc', 'time_uk', 'entry_id', 'seq', 'p_trk_mw', 'p_fix_mw', 'p_use_mw', 'ang_panel_deg',
   'ang_sun_deg', 'temp_c', 'v_supply_v', 'state', 'run', 'panel', 'fault', 'sim', 'status',
   'boot', 'uptime_s', 'n_readings', 'p_ard_mw', 'p_mot_mw', 'sun_raw', 'servo_raw', 'forwarded',
+  'p_sen_mw', 'mode', 'moved', // 3 Dec, single panel: added at the end so the earlier columns keep their places
 ];
 const cell = (x) => (x === null || x === undefined ? '' : String(x));
 export function csvRow(rec, cfg = DEFAULT_CFG) {
@@ -177,6 +189,7 @@ export function csvRow(rec, cfg = DEFAULT_CFG) {
     isoUtc(rec.minute), ukTime(rec.minute), '', rec.seq, cell(e.field1), cell(e.field2), cell(e.field3), cell(e.field4),
     cell(e.field5), '', cell(e.field7), state, rec.run, rec.panel, fault, rec.sim ? 1 : 0, e.status,
     rec.boot, rec.up, cell(rec.n), cell(rec.ard), cell(rec.mot), cell(rec.sun), cell(rec.servo), rec.fwd ? 1 : 0,
+    cell(rec.sen), cell(rec.mode), rec.moved ? 1 : 0,
   ].join(',');
 }
 export function toCsv(records, cfg = DEFAULT_CFG) {

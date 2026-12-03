@@ -1,0 +1,77 @@
+{
+ "_about": "PVGIS 5.3 PVcalc, Guildford 51.243 N, -0.589 E, 1 kWp crystalline silicon, 14 % system loss, PVGIS-SARAH3 2005-2023, horizon on. Fetched 3 Dec 2026 (AM, with Claude) to cross-check docs/energy/pvgis_Ed_per_kWp_guildford.json: the E_d values are identical; E_m and E_y carry more digits. Months are Jan..Dec.",
+ "queries": {
+  "fixed_flat": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.243&lon=-0.589&peakpower=1&loss=14&angle=0&aspect=0&outputformat=json",
+  "track_horiz_NS": "https://re.jrc.ec.europa.eu/api/v5_3/PVcalc?lat=51.243&lon=-0.589&peakpower=1&loss=14&fixed=0&inclined_axis=1&inclinedaxisangle=0&outputformat=json"
+ },
+ "meteo": {
+  "radiation_db": "PVGIS-SARAH3",
+  "meteo_db": "ERA5",
+  "year_min": 2005,
+  "year_max": 2023,
+  "use_horizon": true,
+  "horizon_db": "DEM-calculated"
+ },
+ "fixed_flat": {
+  "E_d_kWh_per_kWp_day": [
+   0.59,
+   1.13,
+   2.12,
+   3.4,
+   3.92,
+   4.31,
+   4.14,
+   3.39,
+   2.58,
+   1.45,
+   0.76,
+   0.46
+  ],
+  "E_m_kWh_per_kWp_month": [
+   18.3,
+   31.75,
+   65.58,
+   102.08,
+   121.51,
+   129.26,
+   128.46,
+   105.07,
+   77.25,
+   44.94,
+   22.92,
+   14.11
+  ],
+  "E_y_kWh_per_kWp_year": 861.23
+ },
+ "track_horiz_NS": {
+  "E_d_kWh_per_kWp_day": [
+   0.93,
+   1.72,
+   3.06,
+   4.76,
+   5.2,
+   5.58,
+   5.46,
+   4.6,
+   3.7,
+   2.16,
+   1.22,
+   0.68
+  ],
+  "E_m_kWh_per_kWp_month": [
+   28.72,
+   48.18,
+   94.76,
+   142.78,
+   161.33,
+   167.47,
+   169.32,
+   142.7,
+   110.97,
+   67.0,
+   36.56,
+   21.18
+  ],
+  "E_y_kWh_per_kWp_year": 1190.98
+ }
+}

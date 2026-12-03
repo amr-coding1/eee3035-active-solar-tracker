@@ -113,6 +113,15 @@
       <span>Panel on the tracker:</span>
       <button id="panel-a" aria-pressed="false">A</button><button id="panel-b" aria-pressed="false">B</button>
     </div>
+    <div class="row">
+      <span>Mode (single panel, firmware ble3):</span>
+      <button id="mode-track" aria-pressed="false">Track the lamp</button>
+      <button id="mode-fixed" aria-pressed="false">Hold fixed at</button>
+      <label for="mode-deg">servo value</label><input type="number" id="mode-deg" min="0" max="180" step="1" value="83">
+      <span id="mode-now" role="status" aria-live="polite"></span>
+    </div>
+    <p class="note">Set the mode first, wait until the servo has stopped, then start the run. A mode change also starts a fresh minute.
+      Lab 3 Dec run ids: 1PP fixed and 2PP tracking at lamp position PP, 900 lamp reference, 0 handling (not analysed).</p>
     <p class="note">The board stamps every minute with the run in force: 1–899 tests, 900–999 calibration (both panels fixed side by side), 0 none.
       Starting or ending a run starts a fresh minute (the part-minute is not logged), so end a run just after its last full minute. <span id="run-now"></span></p>
     <p class="warn" id="restart-warn"></p>

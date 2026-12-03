@@ -148,20 +148,24 @@ function onLine(line) {
     const restarted = seenBoots.size > 0 && !seenBoots.has(connBoot);
     seenBoots.add(connBoot);
     if (!wanted) wanted = { run: Number(p.f.run), panel: p.f.p };
+    const boardMode = modeCommand(p.f); // null for a two-panel (ble2) board
+    if (boardMode && !wanted.mode) wanted.mode = boardMode;
     if (restarted) {
       const at = new Date().toLocaleTimeString('en-GB');
       setWarn('#restart-warn', `The board restarted (new power-on) before ${at}: the minutes around the restart are lost.`
         + (Number(p.f.run) !== wanted.run || p.f.p !== wanted.panel ? ` Run ${wanted.run} and panel ${wanted.panel} were sent to it again.` : ''));
       if (Number(p.f.run) !== wanted.run) send(`run ${wanted.run}`);
       if (p.f.p !== wanted.panel) send(`panel ${wanted.panel}`);
+      if (boardMode && wanted.mode && boardMode !== wanted.mode) send(wanted.mode); // a restart puts the board back in mode track
     }
     const b = P.noteBoot(store, connBoot, Number(p.f.up), now);
     b.keep = Number(p.f.keep) || b.keep;
     b.newest = Math.max(b.newest, Number(p.f.rec) || 0);
-    const missing = ['trk', 'fix', 'ard', 'mot'].filter((k) => p.f[k] === 'missing');
+    const missing = ['trk', 'fix', 'ard', 'mot', 'sen'].filter((k) => p.f[k] === 'missing');
     setWarn('#live-warn', missing.length ? `Power sensor not answering: ${missing.join(', ')} (check the wiring and the address in power_monitor.h).` : '');
     $('#run-now').textContent = `Now: run ${p.f.run}, panel ${p.f.p}.`;
     markPanel(p.f.p);
+    markMode(p.f);
     scheduleSave();
   } else if (p.type === 'L') {
     onLive(p.f, now);
@@ -195,18 +199,19 @@ const fmt = (x, dp = 1) => (x === null || x === undefined || !Number.isFinite(x)
 function onLive(f, now) {
   const n = (k) => (k in f ? Number(f[k]) : null);
   const trk = n('trk'), fix = n('fix'), use = n('use');
-  const backwards = ['trk', 'fix', 'ard', 'mot'].filter((k) => n(k) !== null && n(k) < P.NEGATIVE_MW);
+  const backwards = ['trk', 'fix', 'ard', 'mot', 'sen'].filter((k) => n(k) !== null && n(k) < P.NEGATIVE_MW);
   setWarn('#neg-warn', backwards.length ? `Negative power on ${backwards.join(', ')}: that INA219 is probably wired backwards (swap IN+ and IN−). Until it is fixed its minutes count as unknown, not as zero.` : '');
   $('#v-trk').textContent = fmt(trk);
   $('#v-fix').textContent = fmt(fix);
   $('#v-use').textContent = fmt(use);
-  $('#u-use').textContent = `mW (Arduino ${fmt(n('ard'))} + motor ${fmt(n('mot'))})`;
+  $('#u-use').textContent = `mW (Arduino ${fmt(n('ard'))} + motor ${fmt(n('mot'))}${'sen' in f ? ` + sensing ${fmt(n('sen'), 2)}` : ''})`;
   $('#v-ang').textContent = `${f.sun ?? '–'}${'srv' in f ? ` / ${f.srv}` : ''}`;
   $('#v-volts').textContent = fmt(n('V'), 3);
   $('#u-up').textContent = `V · board up ${fmtUp(n('up'))}`;
   const inRun = connBoot ? Object.values(store.records).filter((r) => r.boot === connBoot && r.run === Number(f.run)).length : 0;
   $('#run-now').textContent = `Now: run ${f.run}, panel ${f.p}${Number(f.run) ? `; ${inRun} minute${inRun === 1 ? '' : 's'} logged in this run` : ''}.`;
   markPanel(f.p);
+  if ('m' in f) markMode(f);
   live.push({ t: now, trk, fix, use });
   while (live.length && live[0].t < now - 600) live.shift();
   const minute = live.filter((x) => x.t >= now - 60);
@@ -222,6 +227,22 @@ function markPanel(p) {
   $('#panel-b').setAttribute('aria-pressed', String(p === 'B'));
   $('#panel-a').classList.toggle('primary', p === 'A');
   $('#panel-b').classList.toggle('primary', p === 'B');
+}
+
+// Single panel (fw=ble3): the mode the board is in, as the command that sets it.
+function modeCommand(f) {
+  if (f.m === 'T') return 'mode track';
+  if (f.m === 'F') return 'deg' in f ? `mode fixed ${f.deg}` : 'mode fixed';
+  return null;
+}
+function markMode(f) {
+  const known = f.m === 'T' || f.m === 'F';
+  $('#mode-track').setAttribute('aria-pressed', String(f.m === 'T'));
+  $('#mode-fixed').setAttribute('aria-pressed', String(f.m === 'F'));
+  $('#mode-track').classList.toggle('primary', f.m === 'T');
+  $('#mode-fixed').classList.toggle('primary', f.m === 'F');
+  if (known) $('#mode-now').textContent = f.m === 'T' ? 'Mode: tracking (the panel power is in "Tracked panel").'
+    : `Mode: fixed${'deg' in f ? ` at servo value ${f.deg}` : ''} (the panel power is in "Fixed panel").`;
 }
 
 function drawChart() {
@@ -272,7 +293,7 @@ function renderMinutes() {
   $('#rows').replaceChildren(...newest.map((r) => {
     const tr = document.createElement('tr');
     const net = r.fix > 0 && r.trk !== null && r.use !== null ? (100 * (r.trk - r.fix - r.use)) / r.fix : null;
-    const cells = [P.createdAt(r.minute).slice(0, 16), r.run, fmt(r.trk), fmt(r.fix), fmt(r.use), fmt(net), r.sun ?? '–', r.n ?? '–', r.fwd ? 'yes' : 'not yet'];
+    const cells = [P.createdAt(r.minute).slice(0, 16), `${r.run}${r.mode ? ` ${r.mode}` : ''}`, fmt(r.trk), fmt(r.fix), fmt(r.use), fmt(net), r.sun ?? '–', r.n ?? '–', r.fwd ? 'yes' : 'not yet'];
     for (const v of cells) { const td = document.createElement('td'); td.textContent = String(v); tr.append(td); }
     return tr;
   }));
@@ -431,6 +452,12 @@ $('#run-set').addEventListener('click', () => {
 $('#run-end').addEventListener('click', () => setRun(0));
 $('#panel-a').addEventListener('click', () => setPanel('A'));
 $('#panel-b').addEventListener('click', () => setPanel('B'));
+const setMode = (command) => { wanted = { ...(wanted || { run: 0, panel: 'A' }), mode: command }; send(command); };
+$('#mode-track').addEventListener('click', () => setMode('mode track'));
+$('#mode-fixed').addEventListener('click', () => {
+  const v = Math.round(Number($('#mode-deg').value));
+  if ($('#mode-deg').value !== '' && v >= 0 && v <= 180) setMode(`mode fixed ${v}`);
+});
 $('#csv').addEventListener('click', downloadCsv);
 $('#clear').addEventListener('click', clearMinutes);
 window.addEventListener('resize', drawChart);

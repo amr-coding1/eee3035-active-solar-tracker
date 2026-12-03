@@ -123,7 +123,7 @@ test('CSV: dashboard raw-export columns first, rows sorted by time', () => {
     'ang_panel_deg', 'ang_sun_deg', 'temp_c', 'v_supply_v', 'state', 'run', 'panel', 'fault', 'sim', 'status']);
   assert.equal(csv.length, 3);
   assert.equal(csv[1].split(',')[3], '9');
-  assert.equal(csv[1].split(',').at(-1), '1');
+  assert.equal(csv[1].split(',')[CSV_HEADER.indexOf('forwarded')], '1'); // (3 Dec: p_sen_mw, mode, moved now follow it)
 });
 
 test('energies (contract 6.2)', () => {
