@@ -4,7 +4,21 @@ Made by `python3 docs/figures/make_am_figures.py` (matplotlib only). Each figure
 
 Replace "X" with the report's figure number. The captions are suggestions: rewrite them in your own words.
 
-## fig_am_datapath
+## fig_am_datapath_ble (3 Dec: use this one for the single-panel build)
+
+Made by `python3 docs/figures/make_am_datapath_ble.py` (same helpers and checks as below).
+
+**Figure X [AM].** Data path as built for the lab of 3 Dec 2026. Four INA219 sensors (panel 0x43, servo 0x42, sensing circuit 0x41, Nano 0x40, from the labels in CO's code, to be confirmed against the wiring) and the angles from CO's tracking code feed my Transmission task inside CO's firmware. It reads them every 97 ms, keeps one-minute means tagged with the mode (track or fixed) and holds the last 24 h in RAM. The records reach a gateway page in Chrome over Bluetooth LE; the page keeps about 10 days, exports the CSV used for the results in Chapter 4, and forwards each minute to ThingSpeak channel 1. A nightly MATLAB job writes daily results to channel 2, and the phone dashboard recomputes from channel 1 and checks itself against channel 2. The numbered notes say what each failure loses. Built and tested on a PC; not yet run on the board.
+
+| Value in the figure | Source |
+| --- | --- |
+| four INA219 roles and addresses | `firmware/ble_transmission/lab_3dec/README.md`, "The channel table" (labels in CO's b60595e) |
+| task every 97 ms, one-minute means, fresh minute at a mode change, 1440 minutes in RAM | `lab_3dec/tracker_lab/include/transmission.h` (`MinuteStore::CAPACITY`, `MinuteRecord _records[]`), `src/transmission.cpp` |
+| live line about once a second, checksummed minute records, commands | `lab_3dec/README.md`, "Lines (fw=ble3)" and "Modes" |
+| reconnect every 5 s, `since` for missing minutes, ~10 days kept, upload every 20 s, retry after 40 s doubling to 10 min, forwarding off on HTTP 401/403/404 | `ble/app.js`: `onClosed`, `syncMissing`, `MAX_RECORDS = 15000`, `forwardTick` |
+| channels, nightly job at 00:20 UTC | `docs/CONTRACT.md` |
+
+## fig_am_datapath (30 Nov, Wi-Fi and two panels: superseded)
 
 **Figure X [AM].** Data path as built on 30 Nov 2026. Four INA219 sensors and the two angles from CO's tracking code feed my transmission module inside CO's firmware; it samples about ten times a second, averages each minute and queues up to 8 days of records in PSRAM. Records go to ThingSpeak channel 1 by HTTPS every 5 minutes; a nightly MATLAB job writes daily results to channel 2; the phone dashboard recalculates from channel 1 and checks itself against channel 2. The sensor addresses are the default map and are confirmed at bench step D3. The module had passed its PC tests but had not yet run on the board.
 
