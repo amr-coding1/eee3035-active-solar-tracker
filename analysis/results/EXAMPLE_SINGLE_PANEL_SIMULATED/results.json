@@ -1,0 +1,1540 @@
+{
+ "simulated": true,
+ "sources": [
+  "simulated_board_lines_SIMULATED.txt (board lines, 186 minutes)"
+ ],
+ "hygiene": {
+  "records_read": 186,
+  "duplicates_removed": 0,
+  "records": 186,
+  "counts": {
+   "ok": 128,
+   "run0": 10,
+   "trimmed": 47,
+   "low_n": 1,
+   "mode_mismatch": 0
+  },
+  "n_median": 600.0,
+  "n_threshold": 300.0,
+  "trim_min": 1,
+  "mode_inferred_from_run": 0,
+  "records_with_both_trk_and_fix": 0,
+  "use_not_sum_of_parts": 0,
+  "negative_panel_minutes": 0,
+  "boots": [
+   {
+    "boot": "51A0D3C7",
+    "first_seq": 1,
+    "last_seq": 187,
+    "received": 186,
+    "missing": 1,
+    "missing_seq": [
+     40
+    ]
+   }
+  ],
+  "completeness_pct": 99.46524064171123,
+  "blocks": [
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 2,
+    "used": 0
+   },
+   {
+    "run": 900,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 101,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 102,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 103,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 104,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 105,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 106,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 107,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 201,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 202,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 203,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 2
+   },
+   {
+    "run": 204,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 205,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 206,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 207,
+    "occurrence": 1,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 910,
+    "occurrence": 1,
+    "minutes": 5,
+    "used": 4
+   },
+   {
+    "run": 911,
+    "occurrence": 1,
+    "minutes": 5,
+    "used": 4
+   },
+   {
+    "run": 912,
+    "occurrence": 1,
+    "minutes": 5,
+    "used": 4
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 201,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 202,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 203,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 204,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 205,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 206,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 207,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 101,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 102,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 103,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 104,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 105,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 106,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 107,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 900,
+    "occurrence": 2,
+    "minutes": 4,
+    "used": 3
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   },
+   {
+    "run": 501,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 601,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 502,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 602,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 503,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 603,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 504,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 604,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 505,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 605,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 506,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 606,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 507,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 607,
+    "occurrence": 1,
+    "minutes": 3,
+    "used": 2
+   },
+   {
+    "run": 0,
+    "occurrence": null,
+    "minutes": 1,
+    "used": 0
+   }
+  ],
+  "bad_lines": 1
+ },
+ "lamp": {
+  "n_reference_runs": 2,
+  "blocks": [
+   {
+    "tmin": 4.0,
+    "mean_mw": 449.8999999999999,
+    "n": 3,
+    "sd_mw": 3.0
+   },
+   {
+    "tmin": 141.0,
+    "mean_mw": 454.0333333333333,
+    "n": 3,
+    "sd_mw": 2.6350205565295406
+   }
+  ],
+  "drift_pct": 0.9187226791138814,
+  "drift_u95_pct": 1.4224349163459284,
+  "minutes_apart": 137.0
+ },
+ "notes": [
+  "Short-circuit series (5PP/6PP): the records carry no panel current, so sqrt(power) was used as the current. Check in section 3b that the powers are well above the sensor's step.",
+  "1 damaged or incomplete line(s) were dropped.",
+  "1 minute(s) left out: fewer than 300 readings in the minute.",
+  "Minutes are missing inside the record (see completeness): fetch them from the board again if it is still powered."
+ ],
+ "config": {
+  "positions_deg": {
+   "1": -45.0,
+   "2": -30.0,
+   "3": -15.0,
+   "4": 0.0,
+   "5": 15.0,
+   "6": 30.0,
+   "7": 45.0,
+   "8": -60.0,
+   "9": 60.0
+  },
+  "state_runs": {
+   "910": "fixed, servo powered and idle, page connected (Bluetooth streaming)",
+   "911": "fixed, servo powered and idle, page disconnected",
+   "912": "tracking while the lamp is swept (servo moving)"
+  },
+  "ref_runs": [
+   900
+  ],
+  "trim_min": 1,
+  "load_ohm": 15.0,
+  "panel_wp": 5.4,
+  "hours_per_position": 1.0
+ },
+ "gain": {
+  "headline": "drift-corrected",
+  "gross_gain": 0.3001383783247564,
+  "gross_gain_uncorrected": 0.3001321972135842,
+  "gross_gain_drift_corrected": 0.3001383783247564,
+  "drift_effect_pp": 0.0006181111172232079,
+  "e_fixed_wh": 2.4332251433301693,
+  "e_track_wh": 3.16352939194831,
+  "n_positions": 7,
+  "current_gain": 0.1494487856210711,
+  "paired_t": {
+   "n_pairs": 7,
+   "mean_diff_mw": 104.32917837402003,
+   "sd_diff_mw": 92.65464913312812,
+   "se_mw": 35.02016563145762,
+   "t": 2.9791172169758124,
+   "df": 6,
+   "p_two_sided": 0.02466478167377445,
+   "ci95_diff_mw": [
+    18.634833073843225,
+    190.02352367419684
+   ],
+   "ci95_gain": [
+    0.053609437611833184,
+    0.5466673190376797
+   ]
+  },
+  "bootstrap": {
+   "lo": 0.29741723076182564,
+   "hi": 0.3028585124234085,
+   "n_boot": 5000,
+   "seed": 1
+  },
+  "sweeps": {
+   "1": {
+    "gain": 0.30185435542500216,
+    "positions": 7,
+    "complete": true
+   },
+   "2": {
+    "gain": 0.2984259723496385,
+    "positions": 7,
+    "complete": true
+   }
+  },
+  "positions": [
+   {
+    "position": 1,
+    "angle_deg": -45.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 228.70089599505565,
+     "sd_mw": 1.0087946603083655,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 454.34689720958636,
+     "sd_mw": 2.1961329650091708,
+     "n_minutes": 5,
+     "n_blocks": 2
+    },
+    "ratio": 1.986642401345944
+   },
+   {
+    "position": 2,
+    "angle_deg": -30.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 340.09564455004056,
+     "sd_mw": 2.429334613976981,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 453.1070852592072,
+     "sd_mw": 2.38802568383731,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "ratio": 1.3322931137759353
+   },
+   {
+    "position": 3,
+    "angle_deg": -15.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 423.00734612345,
+     "sd_mw": 3.5911001099941577,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 451.7475218723071,
+     "sd_mw": 3.6097091295560126,
+     "n_minutes": 5,
+     "n_blocks": 2
+    },
+    "ratio": 1.0679424979547982
+   },
+   {
+    "position": 4,
+    "angle_deg": 0.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 451.4196365903048,
+     "sd_mw": 2.807430616536528,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 450.69935784827373,
+     "sd_mw": 3.1648064711763992,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "ratio": 0.9984044142442019
+   },
+   {
+    "position": 5,
+    "angle_deg": 15.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 421.52195740288556,
+     "sd_mw": 2.7746471247109326,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 450.9307811364117,
+     "sd_mw": 1.834938691073892,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "ratio": 1.0697681893363804
+   },
+   {
+    "position": 6,
+    "angle_deg": 30.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 340.19970899343446,
+     "sd_mw": 2.934904882047583,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 450.4256140661912,
+     "sd_mw": 1.8575970140659455,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "ratio": 1.3240035254553495
+   },
+   {
+    "position": 7,
+    "angle_deg": 45.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 228.2799536749984,
+     "sd_mw": 2.383834446153231,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "track": {
+     "mean_mw": 452.27213455633233,
+     "sd_mw": 2.6778100505201485,
+     "n_minutes": 6,
+     "n_blocks": 2
+    },
+    "ratio": 1.981217041949426
+   }
+  ],
+  "geometry": {
+   "cos_gain": 0.15167265219423354,
+   "cos2_gain": 0.304503701205586,
+   "exponent": 1.9670852483181909,
+   "max_load_volts": 2.6105944645125936
+  },
+  "sweep_repeat": {
+   "n": 2,
+   "mean": 0.30014016388732034,
+   "sd": 0.0024242329210948195,
+   "ci95": 0.021780517677785195
+  },
+  "drift_bound_pp": 1.1944666141532974
+ },
+ "short_circuit": {
+  "quantity": "sqrt of the panel power (proportional to the current)",
+  "from_current_key": false,
+  "minutes": 28,
+  "gain": 0.14473356814687333,
+  "power_mw_min": 3.7,
+  "power_mw_max": 7.4,
+  "n_positions": 7,
+  "bootstrap": {
+   "lo": 0.1409739975226405,
+   "hi": 0.14854769006450513,
+   "n_boot": 5000,
+   "seed": 1
+  },
+  "paired_t": {
+   "n_pairs": 7,
+   "mean_diff_mw": 0.3411012239335079,
+   "sd_diff_mw": 0.32218848812876405,
+   "se_mw": 0.12177580212522796,
+   "t": 2.801059142954665,
+   "df": 6,
+   "p_two_sided": 0.0311204862719813,
+   "ci95_diff_mw": [
+    0.04311583613307507,
+    0.6390866117339407
+   ],
+   "ci95_gain": [
+    0.018294595179735532,
+    0.2711725411140111
+   ]
+  },
+  "positions": [
+   {
+    "position": 1,
+    "angle_deg": -45.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 1.9235384061671346,
+     "sd_mw": 0.0,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.701851217221259,
+     "sd_mw": 0.0,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.404625563263382
+   },
+   {
+    "position": 2,
+    "angle_deg": -30.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 2.3558198965757806,
+     "sd_mw": 0.015007657890451071,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.701787837373418,
+     "sd_mw": 0.026171810066106742,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.1468567021190827
+   },
+   {
+    "position": 3,
+    "angle_deg": -15.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 2.6172330346968993,
+     "sd_mw": 0.013508670642093592,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.6925663951105037,
+     "sd_mw": 0.013130721353252389,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.0287835891626398
+   },
+   {
+    "position": 4,
+    "angle_deg": 0.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 2.701787837373418,
+     "sd_mw": 0.026171810066106742,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.6925663951105037,
+     "sd_mw": 0.013130721353252389,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 0.9965869110315193
+   },
+   {
+    "position": 5,
+    "angle_deg": 15.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 2.6172330346968993,
+     "sd_mw": 0.013508670642093592,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.701787837373418,
+     "sd_mw": 0.026171810066106742,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.0323069446073652
+   },
+   {
+    "position": 6,
+    "angle_deg": 30.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 2.345207879911715,
+     "sd_mw": 0.0,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.701851217221259,
+     "sd_mw": 0.0,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.1520732299957008
+   },
+   {
+    "position": 7,
+    "angle_deg": 45.0,
+    "hours": 1.0,
+    "fixed": {
+     "mean_mw": 1.9364486375644636,
+     "sd_mw": 0.0182578243354777,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "track": {
+     "mean_mw": 2.6925663951105037,
+     "sd_mw": 0.013130721353252389,
+     "n_minutes": 2,
+     "n_blocks": 1
+    },
+    "ratio": 1.39046620854196
+   }
+  ],
+  "cos_gain": 0.15167265219423354
+ },
+ "p_use_states": [
+  {
+   "label": "run 910: fixed, servo powered and idle, page connected (Bluetooth streaming)",
+   "key": "state_910",
+   "n": 4,
+   "use": {
+    "mean": 119.075,
+    "sd": 2.1077238908357967,
+    "n": 4,
+    "ci95": 3.3533887103197526
+   },
+   "ard": {
+    "mean": 99.925,
+    "sd": 1.3149778198382922,
+    "n": 4,
+    "ci95": 2.092129711362723
+   },
+   "mot": {
+    "mean": 18.525,
+    "sd": 1.062622541953006,
+    "n": 4,
+    "ci95": 1.6906324642472326
+   },
+   "sen": {
+    "mean": 0.5825,
+    "sd": 0.022173557826083434,
+    "n": 4,
+    "ci95": 0.03527813050129874
+   },
+   "V": 4.97625
+  },
+  {
+   "label": "run 911: fixed, servo powered and idle, page disconnected",
+   "key": "state_911",
+   "n": 4,
+   "use": {
+    "mean": 105.325,
+    "sd": 0.6898067362191658,
+    "n": 4,
+    "ci95": 1.0974825173246927
+   },
+   "ard": {
+    "mean": 85.625,
+    "sd": 0.9178779875342937,
+    "n": 4,
+    "ci95": 1.4603438781670612
+   },
+   "mot": {
+    "mean": 19.1,
+    "sd": 0.4966554808583772,
+    "n": 4,
+    "ci95": 0.7901788700456781
+   },
+   "sen": {
+    "mean": 0.595,
+    "sd": 0.06557438524302,
+    "n": 4,
+    "ci95": 0.10432884692164483
+   },
+   "V": 4.979
+  },
+  {
+   "label": "run 912: tracking while the lamp is swept (servo moving)",
+   "key": "state_912",
+   "n": 4,
+   "use": {
+    "mean": 180.975,
+    "sd": 1.5107944929738082,
+    "n": 4,
+    "ci95": 2.403674038321329
+   },
+   "ard": {
+    "mean": 100.55,
+    "sd": 1.1704699910719638,
+    "n": 4,
+    "ci95": 1.8622177557954944
+   },
+   "mot": {
+    "mean": 79.8,
+    "sd": 0.5354126134736387,
+    "n": 4,
+    "ci95": 0.8518414680365591
+   },
+   "sen": {
+    "mean": 0.5925,
+    "sd": 0.06396613687465164,
+    "n": 4,
+    "ci95": 0.10177012376757075
+   },
+   "V": 4.964
+  },
+  {
+   "label": "tracking runs (2PP), all minutes",
+   "key": "tracking",
+   "n": 40,
+   "use": {
+    "mean": 120.2825,
+    "sd": 2.0527514368618673,
+    "n": 40,
+    "ci95": 0.6564772425402825
+   },
+   "ard": {
+    "mean": 100.08500000000001,
+    "sd": 1.8802004803089067,
+    "n": 40,
+    "ci95": 0.6012948302318808
+   },
+   "mot": {
+    "mean": 19.5775,
+    "sd": 1.0711813512097228,
+    "n": 40,
+    "ci95": 0.3425676226916959
+   },
+   "sen": {
+    "mean": 0.61475,
+    "sd": 0.052574123497576834,
+    "n": 40,
+    "ci95": 0.016813392504756528
+   },
+   "V": 4.975975
+  },
+  {
+   "label": "tracking runs, minutes with a servo move",
+   "key": "tracking_moving",
+   "n": 0,
+   "use": {
+    "mean": null,
+    "sd": null,
+    "n": 0,
+    "ci95": null
+   },
+   "ard": {
+    "mean": null,
+    "sd": null,
+    "n": 0,
+    "ci95": null
+   },
+   "mot": {
+    "mean": null,
+    "sd": null,
+    "n": 0,
+    "ci95": null
+   },
+   "sen": {
+    "mean": null,
+    "sd": null,
+    "n": 0,
+    "ci95": null
+   },
+   "V": null
+  },
+  {
+   "label": "tracking runs, minutes without a move",
+   "key": "tracking_still",
+   "n": 40,
+   "use": {
+    "mean": 120.2825,
+    "sd": 2.0527514368618673,
+    "n": 40,
+    "ci95": 0.6564772425402825
+   },
+   "ard": {
+    "mean": 100.08500000000001,
+    "sd": 1.8802004803089067,
+    "n": 40,
+    "ci95": 0.6012948302318808
+   },
+   "mot": {
+    "mean": 19.5775,
+    "sd": 1.0711813512097228,
+    "n": 40,
+    "ci95": 0.3425676226916959
+   },
+   "sen": {
+    "mean": 0.61475,
+    "sd": 0.052574123497576834,
+    "n": 40,
+    "ci95": 0.016813392504756528
+   },
+   "V": 4.975975
+  },
+  {
+   "label": "fixed runs (1PP), all minutes",
+   "key": "fixed",
+   "n": 42,
+   "use": {
+    "mean": 119.51666666666667,
+    "sd": 1.8545812316303232,
+    "n": 42,
+    "ci95": 0.5779060019581835
+   },
+   "ard": {
+    "mean": 99.45952380952382,
+    "sd": 1.388991478983069,
+    "n": 42,
+    "ci95": 0.43282359310163376
+   },
+   "mot": {
+    "mean": 19.454761904761906,
+    "sd": 0.9136371647198129,
+    "n": 42,
+    "ci95": 0.28469844949281997
+   },
+   "sen": {
+    "mean": 0.6019047619047619,
+    "sd": 0.052276847239088556,
+    "n": 42,
+    "ci95": 0.01628998680007261
+   },
+   "V": 4.976
+  }
+ ],
+ "pvgis": {
+  "fixed_wh_day": [
+   3.187741935483871,
+   6.123214285714286,
+   11.423612903225807,
+   18.374399999999998,
+   21.166258064516132,
+   23.2668,
+   22.376903225806455,
+   18.30251612903226,
+   13.905000000000001,
+   7.828258064516129,
+   4.1256,
+   2.4578709677419357
+  ],
+  "track_wh_day": [
+   5.002838709677419,
+   9.291857142857143,
+   16.506580645161293,
+   25.700400000000002,
+   28.102645161290326,
+   30.144600000000004,
+   29.494451612903227,
+   24.85741935483871,
+   19.974600000000002,
+   11.670967741935485,
+   6.580800000000001,
+   3.6894193548387095
+  ],
+  "budget_wh_day": [
+   1.8150967741935475,
+   3.1686428571428573,
+   5.0829677419354855,
+   7.326000000000004,
+   6.936387096774194,
+   6.877800000000004,
+   7.117548387096772,
+   6.554903225806452,
+   6.069600000000001,
+   3.8427096774193554,
+   2.4552000000000005,
+   1.2315483870967738
+  ],
+  "budget_mw": [
+   75.62903225806448,
+   132.02678571428572,
+   211.79032258064524,
+   305.25000000000017,
+   289.0161290322581,
+   286.5750000000002,
+   296.5645161290322,
+   273.1209677419355,
+   252.90000000000006,
+   160.1129032258065,
+   102.30000000000001,
+   51.31451612903224
+  ],
+  "check": {
+   "series": "docs/energy/pvgis_PVcalc_horizNS_vs_flat_guildford.json, E_m (keys fixed_flat, track_horiz_NS)",
+   "panel_wp": 5.4,
+   "fixed_kwh_yr": 4.650642,
+   "tracked_kwh_yr": 6.4312380000000005,
+   "gain_pct": 38.28710100669972,
+   "fixed_kwh_yr_from_E_y": 4.650642,
+   "tracked_kwh_yr_from_E_y": 6.431292,
+   "fixed_kwh_yr_from_E_d": 4.6510739999999995,
+   "tracked_kwh_yr_from_E_d": 6.4300500000000005,
+   "gain_pct_from_E_d": 38.2487141679535,
+   "dec_budget_wh_day": 1.2315483870967738,
+   "dec_budget_mw": 51.31451612903224,
+   "dec_budget_wh_day_from_E_d": 1.1880000000000002,
+   "dec_gain_pct": 50.10630758327426,
+   "jun_gain_pct": 29.560575584094085,
+   "smallest_budget_month": "Dec",
+   "report_values": {
+    "fixed_kwh_yr": 4.65,
+    "tracked_kwh_yr": 6.45,
+    "gain_pct": 38.7,
+    "dec_budget_wh_day": 1.7,
+    "dec_budget_mw": 71.0
+   },
+   "reproduces": {
+    "fixed_kwh_yr": true,
+    "tracked_kwh_yr": false,
+    "gain_pct": false,
+    "dec_budget_wh_day": false
+   },
+   "all_reproduced": false,
+   "dec_tracked_kwh_per_kwp_day_implied_by_report": 0.7699761051373955,
+   "dec_tracked_kwh_per_kwp_day_pvgis": 0.6832258064516128
+  }
+ },
+ "model": {
+  "scope": "all used minutes of the tracking runs (2PP)",
+  "p_use_mw": 120.2825,
+  "n_minutes": 40,
+  "ci95_typeA_mw": 0.6564772425402825,
+  "u_typeA_mw": 0.3245685005333412,
+  "u_typeB_mw": 9.988228210889682,
+  "u_c_mw": 9.993500262888421,
+  "U_k2_mw": 19.987000525776843,
+  "e_use_wh_day": 2.88678,
+  "offset_ma_assumed": 2.0,
+  "scenarios": [
+   {
+    "id": "a",
+    "label": "always awake, Wi-Fi on, servo powered",
+    "model_mw": 289.0,
+    "measured_over_model": 0.4162024221453287
+   },
+   {
+    "id": "b",
+    "label": "as built: awake, radio off, servo gated",
+    "model_mw": 110.0,
+    "measured_over_model": 1.0934772727272728
+   },
+   {
+    "id": "c",
+    "label": "light sleep, 15-min uploads",
+    "model_mw": 12.0,
+    "measured_over_model": 10.023541666666667
+   },
+   {
+    "id": "d",
+    "label": "light sleep, hourly uploads",
+    "model_mw": 7.5,
+    "measured_over_model": 16.037666666666667
+   }
+  ],
+  "closest_scenario": "b",
+  "dec_budget_report": {
+   "mw": 71.0,
+   "ratio": 1.694119718309859,
+   "verdict": "above"
+  },
+  "dec_budget_pvgis": {
+   "mw": 51.31451612903224,
+   "ratio": 2.3440248310545346,
+   "verdict": "above"
+  },
+  "servo_standby": {
+   "mw": 18.525,
+   "U_k2_mw": 11.543521135035013,
+   "from": "state_910",
+   "model_mw": 100.0,
+   "wh_day": 0.44459999999999994
+  },
+  "connection_extra_mw": 13.75,
+  "moving_extra_mw": 61.89999999999999,
+  "moves_upper_bound_mw": 1.332569444444444,
+  "cases": [
+   {
+    "key": "measured",
+    "label": "as measured: all used minutes of the tracking runs (2PP)",
+    "p_use_mw": 120.2825,
+    "U_k2_mw": 19.987000525776843,
+    "net_pct": [
+     -33.618882817243495,
+     4.603184601924764,
+     19.22498390430688,
+     24.15980929989553,
+     19.13237136403954,
+     17.153282789210394,
+     18.906853841230287,
+     20.04163361991477,
+     22.88975188781015,
+     12.211269346783373,
+     -10.461023851076193,
+     -67.34412158437672
+    ],
+    "net_pct_low_use": [
+     -18.57098928235384,
+     12.437109567408593,
+     23.424075878818634,
+     26.770441552478708,
+     21.398657691818983,
+     19.21496730370591,
+     21.050528539101066,
+     22.66251923606096,
+     26.339503866369256,
+     18.338916246838572,
+     1.1660852389626815,
+     -47.827718204611976
+    ],
+    "net_pct_high_use": [
+     -48.66677635213316,
+     -3.230740363559073,
+     15.025891929795128,
+     21.54917704731235,
+     16.86608503626009,
+     15.091598274714872,
+     16.763179143359505,
+     17.42074800376857,
+     19.43999990925104,
+     6.083622446728167,
+     -22.088132941115074,
+     -86.8605249641415
+    ],
+    "year_net_pct": 15.630558103590845,
+    "year_net_pct_band": [
+     11.86578488290852,
+     19.395331324273172
+    ],
+    "gain_months": [
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct"
+    ],
+    "loss_months": [
+     "Jan",
+     "Nov",
+     "Dec"
+    ],
+    "n_gain_months": 9,
+    "n_gain_months_band": [
+     8,
+     10
+    ],
+    "dec_net_pct": -67.34412158437672,
+    "dec_net_pct_band": [
+     -86.8605249641415,
+     -47.827718204611976
+    ]
+   },
+   {
+    "key": "servo_only",
+    "label": "servo cannot hold unpowered: measured servo standby, always on, nothing else",
+    "p_use_mw": 18.525,
+    "U_k2_mw": 11.543521135035013,
+    "net_pct": [
+     42.99271402550089,
+     44.48713910761155,
+     40.603334349903434,
+     37.451018808777455,
+     30.670452363317143,
+     27.64969828253135,
+     29.820696455446555,
+     33.385044890707775,
+     40.453074433656965,
+     43.40824803441627,
+     48.734729493891805,
+     32.01748169147176
+    ],
+    "net_pct_low_use": [
+     51.683646756189056,
+     49.01163383070489,
+     43.02852600851267,
+     38.958793251702616,
+     31.979349318066493,
+     28.840427163343666,
+     31.05877888555393,
+     34.89874117862625,
+     42.44548369105244,
+     46.947279386699165,
+     55.44998320828099,
+     43.28920876245641
+    ],
+    "net_pct_high_use": [
+     34.301781294812706,
+     39.96264438451821,
+     38.178142691294205,
+     35.9432443658523,
+     29.361555408567796,
+     26.458969401719035,
+     28.582614025339186,
+     31.871348602789315,
+     38.46066517626149,
+     39.86921668213336,
+     42.01947577950262,
+     20.745754620487098
+    ],
+    "year_net_pct": 34.79771179979021,
+    "year_net_pct_band": [
+     32.623361567222176,
+     36.97206203235824
+    ],
+    "gain_months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "loss_months": [],
+    "n_gain_months": 12,
+    "n_gain_months_band": [
+     12,
+     12
+    ],
+    "dec_net_pct": 32.01748169147176,
+    "dec_net_pct_band": [
+     20.745754620487098,
+     43.28920876245641
+    ]
+   },
+   {
+    "key": "servo_plus_c",
+    "label": "servo always on (measured) + electronics of model (c), 12 mW",
+    "p_use_mw": 30.525,
+    "U_k2_mw": 11.543521135035013,
+    "net_pct": [
+     33.95810564663021,
+     39.783727034120744,
+     38.0822405204839,
+     35.8836206896552,
+     29.309796175897734,
+     26.41188302645832,
+     28.53365509367376,
+     31.811490752196953,
+     38.38187702265373,
+     39.72926865450231,
+     41.75392670157069,
+     20.300023623907382
+    ],
+    "net_pct_low_use": [
+     42.64903837731838,
+     44.30822175721407,
+     40.50743217909313,
+     37.39139513258036,
+     30.618693130647078,
+     27.60261190727063,
+     29.771737523781134,
+     33.325187040115416,
+     40.37428628004919,
+     43.2683000067852,
+     48.469180415959876,
+     31.571750694892035
+    ],
+    "net_pct_high_use": [
+     25.26717291594204,
+     35.259232311027404,
+     35.65704886187467,
+     34.375846246730035,
+     28.000899221148376,
+     25.221154145646,
+     27.295572663566386,
+     30.29779446427848,
+     36.38946776525826,
+     36.19023730221941,
+     35.038672987181506,
+     9.028296552922725
+    ],
+    "year_net_pct": 32.53737871029418,
+    "year_net_pct_band": [
+     30.36302847772614,
+     34.711728942862216
+    ],
+    "gain_months": [
+     "Jan",
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov",
+     "Dec"
+    ],
+    "loss_months": [],
+    "n_gain_months": 12,
+    "n_gain_months_band": [
+     12,
+     12
+    ],
+    "dec_net_pct": 20.300023623907382,
+    "dec_net_pct_band": [
+     9.028296552922725,
+     31.571750694892035
+    ]
+   },
+   {
+    "key": "servo_gated",
+    "label": "hypothetical self-locking actuator: measured Nano + sensing, servo off",
+    "p_use_mw": 100.69975000000001,
+    "U_k2_mw": 16.313744044108308,
+    "net_pct": [
+     -18.875343047966034,
+     12.278663167104108,
+     23.339146419979002,
+     26.717639759665644,
+     21.3528205268885,
+     19.173268348032405,
+     21.00717127683497,
+     22.609510062075017,
+     26.269730312837115,
+     18.21498046778421,
+     0.9309191390343261,
+     -48.22245058666039
+    ],
+    "net_pct_low_use": [
+     -6.592985661994995,
+     18.6728515588456,
+     26.766519707006598,
+     28.848484070547084,
+     23.202603591354553,
+     20.856051786488056,
+     22.756876556013466,
+     24.748723350009442,
+     29.085479015164328,
+     23.216474463406595,
+     10.421171637061265,
+     -32.292816273175625
+    ],
+    "net_pct_high_use": [
+     -31.15770043393706,
+     5.8844747753626265,
+     19.911773132951403,
+     24.586795448784205,
+     19.50303746242245,
+     17.490484909576754,
+     19.25746599765647,
+     20.470296774140596,
+     23.4539816105099,
+     13.21348647216183,
+     -8.559333358992602,
+     -64.15208490014514
+    ],
+    "year_net_pct": 19.31918625428488,
+    "year_net_pct_band": [
+     16.24631163124598,
+     22.39206087732378
+    ],
+    "gain_months": [
+     "Feb",
+     "Mar",
+     "Apr",
+     "May",
+     "Jun",
+     "Jul",
+     "Aug",
+     "Sep",
+     "Oct",
+     "Nov"
+    ],
+    "loss_months": [
+     "Jan",
+     "Dec"
+    ],
+    "n_gain_months": 10,
+    "n_gain_months_band": [
+     9,
+     10
+    ],
+    "dec_net_pct": -48.22245058666039,
+    "dec_net_pct_band": [
+     -64.15208490014514,
+     -32.292816273175625
+    ]
+   }
+  ]
+ },
+ "numbers": {
+  "simulated": true,
+  "minutes_read": 186,
+  "minutes_used": 128,
+  "minutes_handling_run0": 10,
+  "minutes_trimmed": 47,
+  "minutes_low_n": 1,
+  "minutes_mode_mismatch": 0,
+  "lines_damaged": 1,
+  "completeness_pct": 99.46524064171123,
+  "lamp_drift_pct": 0.9187226791138814,
+  "lamp_drift_u95_pct": 1.4224349163459284,
+  "gross_gain_pct": 30.013837832475645,
+  "gross_gain_basis": "drift-corrected",
+  "gross_gain_uncorrected_pct": 30.013219721358418,
+  "gross_gain_boot_lo_pct": 29.741723076182563,
+  "gross_gain_boot_hi_pct": 30.28585124234085,
+  "paired_t": 2.9791172169758124,
+  "paired_df": 6,
+  "paired_p": 0.02466478167377445,
+  "paired_mean_diff_mw": 104.32917837402003,
+  "paired_gain_ci_lo_pct": 5.360943761183319,
+  "paired_gain_ci_hi_pct": 54.666731903767975,
+  "E_fixed_Wh": 2.4332251433301693,
+  "E_track_Wh": 3.16352939194831,
+  "n_positions": 7,
+  "n_sweeps": 2,
+  "current_gain_pct": 14.94487856210711,
+  "isc_gain_pct": 14.473356814687332,
+  "isc_gain_boot_lo_pct": 14.09739975226405,
+  "isc_gain_boot_hi_pct": 14.854769006450514,
+  "geometric_cos_gain_pct": 15.167265219423353,
+  "geometric_cos2_gain_pct": 30.450370120558603,
+  "fixed_sweep_exponent": 1.9670852483181909,
+  "P_use_state_910_mW": 119.075,
+  "P_use_state_910_ci95_mW": 3.3533887103197526,
+  "P_use_state_911_mW": 105.325,
+  "P_use_state_911_ci95_mW": 1.0974825173246927,
+  "P_use_state_912_mW": 180.975,
+  "P_use_state_912_ci95_mW": 2.403674038321329,
+  "P_use_tracking_mW": 120.2825,
+  "P_use_tracking_ci95_mW": 0.6564772425402825,
+  "P_use_tracking_moving_mW": null,
+  "P_use_tracking_moving_ci95_mW": null,
+  "P_use_tracking_still_mW": 120.2825,
+  "P_use_tracking_still_ci95_mW": 0.6564772425402825,
+  "P_use_fixed_mW": 119.51666666666667,
+  "P_use_fixed_ci95_mW": 0.5779060019581835,
+  "P_use_mW": 120.2825,
+  "P_use_U_k2_mW": 19.987000525776843,
+  "E_use_Wh_day": 2.88678,
+  "P_use_over_dec_budget_report": 1.694119718309859,
+  "P_use_vs_dec_budget_report": "above",
+  "P_use_over_dec_budget_pvgis": 2.3440248310545346,
+  "P_use_vs_dec_budget_pvgis": "above",
+  "closest_model_scenario": "b",
+  "net_year_pct_measured": 15.630558103590845,
+  "net_dec_pct_measured": -67.34412158437672,
+  "gain_months_measured": 9,
+  "net_year_pct_servo_only": 34.79771179979021,
+  "net_dec_pct_servo_only": 32.01748169147176,
+  "gain_months_servo_only": 12,
+  "net_year_pct_servo_plus_c": 32.53737871029418,
+  "net_dec_pct_servo_plus_c": 20.300023623907382,
+  "gain_months_servo_plus_c": 12,
+  "net_year_pct_servo_gated": 19.31918625428488,
+  "net_dec_pct_servo_gated": -48.22245058666039,
+  "gain_months_servo_gated": 10,
+  "moving_extra_mW": 61.89999999999999,
+  "connection_extra_mW": 13.75,
+  "servo_standby_mW": 18.525,
+  "servo_standby_Wh_day": 0.44459999999999994,
+  "pvgis_fixed_kWh_yr": 4.650642,
+  "pvgis_tracked_kWh_yr": 6.4312380000000005,
+  "pvgis_gain_pct": 38.28710100669972,
+  "pvgis_dec_budget_Wh_day": 1.2315483870967738,
+  "pvgis_dec_budget_mW": 51.31451612903224,
+  "pvgis_reproduces_report": false
+ },
+ "figures": [
+  "fig_f1_power_vs_position",
+  "fig_f2_puse_by_state",
+  "fig_f3_monthly_net_gain"
+ ],
+ "figure_problems": []
+}
