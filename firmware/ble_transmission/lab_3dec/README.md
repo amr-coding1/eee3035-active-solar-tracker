@@ -16,7 +16,7 @@ AM, written with AI on 3 Dec 2026 (Claude). **Built and tested on a PC only. Nob
 | [`tracker_lab/`](tracker_lab/) | The PlatformIO project to flash: Chimdi's b60595e + the changes above |
 | [`flash/`](flash/) | Ready-built images: `firmware.bin` (the app), and `g8_lab3dec_merged_0x0.bin` (bootloader + partitions + boot_app0 + app, for address 0x0), the parts, `SHA256SUMS.txt`, the build log |
 | [`FLASH.md`](FLASH.md) | How to get it on the board (three routes) |
-| [`LAB_CARD_3DEC.md`](LAB_CARD_3DEC.md) | Today's checks and run plan, one page |
+| [`LAB_CARD_3DEC.md`](LAB_CARD_3DEC.md) | Flashing checks and how to tag the runs in the page. **The test method is Lem's** (group chat, 3 Dec 08:18) |
 | [`host_test/`](host_test/) | PC test of the whole program (`./run_lab_tests.sh`) |
 
 ## The channel table (change it in one place: `tracker_lab/include/power_monitor.h`)
@@ -58,7 +58,7 @@ M boot=3F2A91C0 seq=4 up=190.0 n=619 fix=660.0 ima=165.0 ard=300.0 mot=50.0 sen=
 - `sen=` is new (two decimals: the circuit is under 1 mW). `use` = ard + mot + sen, and is left out if any of the three is unknown.
 - `m=T` or `m=F` on L and M lines; `m=` and `deg=` (the fixed angle) on the H line.
 - The checksum, the minute store, `since`, and the 185-byte packets are unchanged.
-- Run ids for today: **1PP** fixed at lamp position PP, **2PP** tracking at PP, **900** lamp reference, **0** handling (not analysed). See the lab card.
+- Run ids the analysis reads: **1PP** fixed at lamp position PP, **2PP** tracking at PP, **900** lamp reference, **0** handling (not analysed). Tag Lem's runs this way; see the card.
 
 ## What was done to `output_handler`
 

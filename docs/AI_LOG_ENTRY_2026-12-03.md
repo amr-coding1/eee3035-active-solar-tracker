@@ -53,6 +53,32 @@ The project's standing instructions were in force, as in earlier entries. The pr
 - Sources: 26 of the 30 Chapter 2 references and seven of the Ch 3/4/5 references were opened on 3 Dec by the reviewing agents.
 - **Not verified:** nothing has run on the board; the INA219 addresses come from code labels, not from the wiring.
 
+## Later on 3 Dec: Lem's feedback and what changed (about 08:30–09:20 UTC)
+
+**What Lem said in the group chat.**
+- 08:14, replying to the 07:44 message: initials should be taken as each section is written, so whoever puts in the effort first gets the credit. Everyone should write the sections they put most effort into first, then spread to others. AA agreed at 08:29: each person writes the part they focused on, then the rest of the report is split.
+- 08:18: use Lem's test method, not this lab card. He modelled the energy, so he leads "model → prove model"; challenges can be raised in the lab.
+- 08:20: the December figure in 3.1 is correct. AM's alternative was modelled at optimum tilt, which the tests do not use. AM keeps the modelling credit in 3.1.
+
+**AM's prompt (verbatim).** "ALSO SOME FEEDBACK - right so continuing from ur other chats into EEE3035, i got this message in the whatsapp - FOLLOW WHAT HES SAYING, break everything down internally then execute it end to end". Two screenshots of Lem's messages came with it.
+
+**What the AI changed.**
+- **Report: AM's initials now sit only on his data-link work:** 3.2.6, the data-link sub-section of 3.5, 3.6, 4.3.6 and Appendix F. AM's row of Table 2 now lists those sections and "modelling for 3.1 (with LA)", with E6 as his experiment.
+- **Released sections:** 2.1, 2.2, 2.3.4, 4.5, 5.2 and 5.5 are back to "[initials]" and "[Write here]". AM's drafts were removed from them, along with the F7–F9 table that had been added under Table 7. The heading of 3.5 is back to "[initials]", leaving room for CO's tracking sub-section.
+- **Template tables:** AM's drafts had replaced the empty Table 3 (2.1, benchmark) and Table 8 (2.3.4, payload). Both were re-created as empty templates. Table 8 used the rows recorded at 07:30; Table 3's columns are a best guess. The report was edited as a guest, so version history was not available to restore the originals.
+- **Payload table:** moved from 2.3.4 into 3.6 as Table 3.b; the 3.6 guide asks for "payload → host → website".
+- **Agreement with 3.1:** the cross-references to removed content were fixed. Gone from 3.5: the clause saying the BLE build supersedes the NTP assumption of 3.1.2, and every note asking to reconcile the December budget. 3.5 now cites 3.1.2 for the point that an awake processor alone exceeds the December gain.
+- **References:** AM's list is down to the 7 references still cited, renumbered [AM-1]–[AM-7].
+- **Lab card:** `LAB_CARD_3DEC.md` is now a firmware card: checks, flat angle, and how to tag Lem's runs with ids the analysis reads. Its own run plan was withdrawn. The README and START_HERE point to Lem's method.
+- **Released drafts:** kept outside the repository (AM's private zip of 3 Dec) in case AM is given any of these sections when the rest of the report is split.
+
+**Superseded:** decisions 3 (three repeated sweeps) and 4 (stating the December-budget conflict in the drafts) above.
+
+**Checked:** after the edits, the whole report was copied out and searched.
+- Five draft banners remain, all in AM's kept sections.
+- Every [AM-n] cited has an entry, and no [AM-8] or higher remains.
+- No text from the removed sections, and no reference to Table 2.4, Table 2.5, Table 4.b or Section 4.5, is left in AM's sections.
+
 ## By AM personally
 
 [AM: what you checked yourself, what you changed, and what you would do differently. Only you can write this.]
