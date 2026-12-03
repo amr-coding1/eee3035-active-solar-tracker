@@ -1,0 +1,189 @@
+Processing arduino_nano_esp32 (platform: espressif32@6.9.0; board: arduino_nano_esp32; framework: arduino)
+--------------------------------------------------------------------------------
+Library Manager: Installing arduino-libraries/Servo @ ^1.3.0
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Servo@1.3.0 has been installed!
+Library Manager: Installing madhephaestus/ESP32Servo @ ^3.2.1
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: ESP32Servo@3.2.1 has been installed!
+Library Manager: Installing adafruit/Adafruit INA219 @ ^1.2.3
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit INA219@1.2.3 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing Adafruit NeoPixel
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit NeoPixel@1.15.6 has been installed!
+Library Manager: Installing Adafruit GFX Library
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit GFX Library@2.0.0 has been installed!
+Library Manager: Resolving dependencies...
+Library Manager: Installing Adafruit BusIO
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit BusIO@1.17.4 has been installed!
+Library Manager: Installing Adafruit SSD1306
+Unpacking 0% 10% 20% 30% 40% 50% 60% 70% 80% 90% 100%
+Library Manager: Adafruit SSD1306@2.5.18 has been installed!
+Library Manager: Resolving dependencies...
+Verbose mode can be enabled via `-v, --verbose` option
+CONFIGURATION: https://docs.platformio.org/page/boards/espressif32/arduino_nano_esp32.html
+PLATFORM: Espressif 32 (6.9.0) > Arduino Nano ESP32
+HARDWARE: ESP32S3 240MHz, 320KB RAM, 16MB Flash
+DEBUG: Current (cmsis-dap) External (cmsis-dap, dfu, esp-bridge, esp-builtin, esp-prog, iot-bus-jtag, jlink, minimodule, olimex-arm-usb-ocd, olimex-arm-usb-ocd-h, olimex-arm-usb-tiny-h, olimex-jtag-tiny, tumpa)
+PACKAGES: 
+ - framework-arduinoespressif32 @ 3.20017.241212+sha.dcc1105b 
+ - tool-dfuutil-arduino @ 1.11.0 
+ - tool-esptoolpy @ 1.40501.0 (4.5.1) 
+ - toolchain-riscv32-esp @ 8.4.0+2021r2-patch5 
+ - toolchain-xtensa-esp32s3 @ 8.4.0+2021r2-patch5
+LDF: Library Dependency Finder -> https://bit.ly/configure-pio-ldf
+LDF Modes: Finder ~ chain, Compatibility ~ soft
+Found 40 compatible libraries
+Scanning dependencies...
+Dependency Graph
+|-- Servo @ 1.3.0
+|-- ESP32Servo @ 3.2.1
+|-- Adafruit INA219 @ 1.2.3
+|-- ESP32 BLE Arduino @ 2.0.0
+|-- Wire @ 2.0.0
+Building in release mode
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduinoVariant/dfu_callbacks.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduinoVariant/double_tap.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduinoVariant/io_pin_remap.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduinoVariant/variant.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/ble_uart.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/main.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/power_monitor.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/servo_driver.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/solar_tracker.cpp.o
+Compiling .pio/build/arduino_nano_esp32/src/transmission.cpp.o
+Building .pio/build/arduino_nano_esp32/bootloader.bin
+esptool.py v4.5.1
+Creating esp32s3 image...
+Merged 1 ELF section
+Successfully created esp32s3 image.
+Generating partitions .pio/build/arduino_nano_esp32/partitions.bin
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/avr/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/esp32/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/mbed/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/megaavr/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/nrf52/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/renesas/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/sam/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/samd/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/stm32f4/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/xmc/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8bc/Servo/zephyr/Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib8d4/ESP32Servo/ESP32PWM.cpp.o
+Archiving .pio/build/arduino_nano_esp32/lib8bc/libServo.a
+Indexing .pio/build/arduino_nano_esp32/lib8bc/libServo.a
+Compiling .pio/build/arduino_nano_esp32/lib8d4/ESP32Servo/ESP32Servo.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib767/Wire/Wire.cpp.o
+Archiving .pio/build/arduino_nano_esp32/lib8d4/libESP32Servo.a
+Indexing .pio/build/arduino_nano_esp32/lib8d4/libESP32Servo.a
+Compiling .pio/build/arduino_nano_esp32/liba96/SPI/SPI.cpp.o
+Archiving .pio/build/arduino_nano_esp32/liba96/libSPI.a
+Indexing .pio/build/arduino_nano_esp32/liba96/libSPI.a
+Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_BusIO_Register.cpp.o
+Archiving .pio/build/arduino_nano_esp32/lib767/libWire.a
+Indexing .pio/build/arduino_nano_esp32/lib767/libWire.a
+Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_GenericDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_I2CDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/liba6a/Adafruit BusIO/Adafruit_SPIDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib3b2/Adafruit INA219/Adafruit_INA219.cpp.o
+Archiving .pio/build/arduino_nano_esp32/liba6a/libAdafruit BusIO.a
+Indexing .pio/build/arduino_nano_esp32/liba6a/libAdafruit BusIO.a
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLE2902.cpp.o
+Archiving .pio/build/arduino_nano_esp32/lib3b2/libAdafruit INA219.a
+Indexing .pio/build/arduino_nano_esp32/lib3b2/libAdafruit INA219.a
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLE2904.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAddress.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAdvertisedDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEAdvertising.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEBeacon.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLECharacteristic.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLECharacteristicMap.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEClient.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEDescriptor.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEDescriptorMap.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEEddystoneTLM.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEEddystoneURL.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEExceptions.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEHIDDevice.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLERemoteCharacteristic.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLERemoteDescriptor.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLERemoteService.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEScan.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLESecurity.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEServer.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEService.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEServiceMap.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEUUID.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEUtils.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/BLEValue.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/FreeRTOS.cpp.o
+Compiling .pio/build/arduino_nano_esp32/lib079/BLE/GeneralUtils.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/Esp.cpp.o
+Archiving .pio/build/arduino_nano_esp32/lib079/libBLE.a
+Indexing .pio/build/arduino_nano_esp32/lib079/libBLE.a
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/FirmwareMSC.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/FunctionalInterrupt.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/HWCDC.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/HardwareSerial.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/IPAddress.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/IPv6Address.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/MD5Builder.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/Print.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/Stream.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/StreamString.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/Tone.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/USB.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/USBCDC.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/USBMSC.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/WMath.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/WString.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/base64.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/cbuf.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-adc.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-bt.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-cpu.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-dac.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-gpio.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-i2c-slave.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-i2c.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-ledc.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-matrix.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-misc.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-psram.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-rgb-led.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-rmt.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-sigmadelta.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-spi.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-time.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-timer.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-tinyusb.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-touch.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/esp32-hal-uart.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/firmware_msc_fat.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/libb64/cdecode.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/libb64/cencode.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/main.cpp.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/stdlib_noniso.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/wiring_pulse.c.o
+Compiling .pio/build/arduino_nano_esp32/FrameworkArduino/wiring_shift.c.o
+Archiving .pio/build/arduino_nano_esp32/libFrameworkArduino.a
+Indexing .pio/build/arduino_nano_esp32/libFrameworkArduino.a
+Linking .pio/build/arduino_nano_esp32/firmware.elf
+Retrieving maximum program size .pio/build/arduino_nano_esp32/firmware.elf
+Checking size .pio/build/arduino_nano_esp32/firmware.elf
+Advanced Memory Usage is available via "PlatformIO Home > Project Inspect"
+RAM:   [====      ]  35.2% (used 115244 bytes from 327680 bytes)
+Flash: [===       ]  31.3% (used 985565 bytes from 3145728 bytes)
+Building .pio/build/arduino_nano_esp32/firmware.bin with action:
+  "$PYTHONEXE" "$OBJCOPY" --chip esp32s3 elf2image --flash_mode ${__get_board_flash_mode(__env__)} --flash_freq ${__get_board_f_image(__env__)} --flash_size 16MB --elf-sha256-offset 0xb0 -o $TARGET $SOURCES
+Building .pio/build/arduino_nano_esp32/firmware.bin
+esptool.py v4.5.1
+Creating esp32s3 image...
+Merged 2 ELF sections
+Successfully created esp32s3 image.
+========================= [SUCCESS] Took 29.26 seconds =========================
