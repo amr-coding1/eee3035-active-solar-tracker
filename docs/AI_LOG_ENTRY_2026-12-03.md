@@ -70,6 +70,7 @@ The project's standing instructions were in force, as in earlier entries. The pr
 - **Agreement with 3.1:** the cross-references to removed content were fixed. Gone from 3.5: the clause saying the BLE build supersedes the NTP assumption of 3.1.2, and every note asking to reconcile the December budget. 3.5 now cites 3.1.2 for the point that an awake processor alone exceeds the December gain.
 - **References:** AM's list is down to the 7 references still cited, renumbered [AM-1]–[AM-7].
 - **Lab card:** `LAB_CARD_3DEC.md` is now a firmware card: checks, flat angle, and how to tag Lem's runs with ids the analysis reads. Its own run plan was withdrawn. The README and START_HERE point to Lem's method.
+- Group chat, 08:59, approved by AM before sending: a reply to Lem's 08:14 message. It says AM's initials are now only on his data-link sections, the rest are free, the group uses Lem's method, and AM's sections point to the 3.1 numbers.
 - **Released drafts:** kept outside the repository (AM's private zip of 3 Dec) in case AM is given any of these sections when the rest of the report is split.
 
 **Superseded:** decisions 3 (three repeated sweeps) and 4 (stating the December-budget conflict in the drafts) above.
