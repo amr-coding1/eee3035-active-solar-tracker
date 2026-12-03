@@ -1,4 +1,6 @@
-# Lab card, Thu 3 Dec 2026: one panel, fixed against tracking
+# Firmware card, Thu 3 Dec 2026: flash, check, tag the runs
+
+> **Today's test method is Lem's.** He modelled the energy and leads "model → prove the model" (LA, group chat, 3 Dec 08:18). Follow his positions, order, run lengths and repeats. This card only covers getting the `lab_3dec` firmware and the page working, and tagging Lem's runs so the CSV can be analysed tonight. (Until 08:20 this card also had a run plan of its own; it was withdrawn in favour of Lem's.)
 
 Firmware `lab_3dec` (fw=ble3). Page: <https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/> on one laptop, all session (it needs the 3 Dec version with the **Mode** buttons). Write times and oddities by hand.
 
@@ -18,57 +20,50 @@ Firmware `lab_3dec` (fw=ble3). Page: <https://amr-coding1.github.io/eee3035-acti
 
 A reading on the wrong tile = swap the addresses in `power_monitor.h` (one table), re-flash.
 
-**Zero check (1 min, run 0):** lamp off and the panel covered (better: panel unplugged from its sensor). Read after 1 min: panel ______ mA (*Supply* tile, "panel … mA") and ______ mW; motor ______ mW; sensing ______ mW; Arduino ______ mW. The panel mA is the INA219's zero offset: give it to the analysis as `--ina-offset-ma`. Motor, sensing and Arduino cannot be unpowered, so theirs are just the dark readings.
+**Zero check (1 min, run 0):** lamp off and the panel covered (better: panel unplugged from its sensor). Read after 1 min: panel ______ mA (*Supply* tile, "panel … mA") and ______ mW; motor ______ mW; sensing ______ mW; Arduino ______ mW. The panel mA is the INA219's zero offset: give it to the analysis as `--ina-offset-ma`.
 
-## 2. Flat angle
+## 2. Flat angle (if Lem's method uses a flat fixed panel)
 
 Phone inclinometer on the panel. Try *Hold fixed at* 83, then ±1 until it reads 0.0°. **Flat = servo value ______.** Enter it in the *Hold fixed at* box and under *Settings → servo value when level*. Does a larger value tilt east or west? ______
 
-## 3. Runs
+## 3. Tagging Lem's runs in the page
 
-Lamp on the 1.2 m arc, 15° steps (= 1 h of sun). For every run: set the mode → wait for the servo to stop → *Start this run* → wait for **3 minutes logged** → *End run (run 0)* → only then touch anything.
+For every run Lem calls: set the mode (*Track the lamp* or *Hold fixed at*) → wait for the servo to stop → type the run id → *Start this run* → at the end *End run (run 0)* → only then touch anything.
 
-**Do the sweep 3 times (2 if short of time).** Each complete sweep is one repeat: three sweeps give n = 3 for the between-sweep confidence interval that 4.1 asks for; one long sweep gives n = 1. Use the same run ids every time; the analysis tells the sweeps apart by time.
+Run ids that tonight's script reads (anything else is still saved in the CSV, just not analysed automatically):
 
-Run id = **1PP** fixed, **2PP** tracking, PP = position number. Alternate the order so lamp drift cancels.
+| Run id | Meaning |
+| --- | --- |
+| **1PP** | fixed, lamp at Lem's position PP (01, 02, …) |
+| **2PP** | tracking, lamp at the same position PP |
+| **900** | lamp reference, if Lem repeats one position to check lamp drift (same id each time) |
+| **910–912** | own use by state, if measured: 910 fixed and idle, 911 the same with the page disconnected, 912 tracking while the lamp moves |
+| **0** | handling, set-up, anything not to analyse |
 
-| PP | Lamp at | First | Then | Start | End | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| – | 0° | **900** fixed (lamp reference), before sweep 1 | | | | |
-| 01 | −45° | 101 fixed | 201 track | | | |
-| 02 | −30° | 202 track | 102 fixed | | | |
-| 03 | −15° | 103 fixed | 203 track | | | |
-| 04 | 0° | 204 track | 104 fixed | | | |
-| 05 | +15° | 105 fixed | 205 track | | | |
-| 06 | +30° | 206 track | 106 fixed | | | |
-| 07 | +45° | 107 fixed | 207 track | | | |
-| – | 0° | **900** fixed again (same id), after the last sweep | | | | |
-| 08 | −60° (if time) | 208 track | 108 fixed | | | |
-| 09 | +60° (if time) | 109 fixed | 209 track | | | |
+Write down which angle each PP was: the script takes it as `--positions "1=-45,2=-30,…"`.
 
-Own use by state, 5 min each, lamp at 0° (after the sweeps):
+| PP | Lamp angle | Runs (ids) | Start | End | Notes |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
+| | | | | | |
 
-| Run | State | Start | End |
-| --- | --- | --- | --- |
-| 910 | Fixed, servo powered and idle, page connected (Bluetooth streaming) | | |
-| 911 | Same, but press *Disconnect* for the 5 min, then reconnect (minutes come back) | | |
-| 912 | Tracking while one person sweeps the lamp slowly end to end (servo moving) | | |
+## 4. Before leaving
 
-Time: about 6–7 min a position, 45 min a sweep; 3 sweeps + references + states ≈ 2 h 40, so start the first sweep by 10:45. Positions 08/09 only if all three sweeps are done.
+*Download CSV* from the page (the copy of every minute) and check "0 not yet" in *Minutes*. Send the CSV and the photos to the group. Tonight: `python3 analysis/py/single_panel_results.py --csv <page CSV> --out analysis/results/3DEC` ([how](../../../analysis/SINGLE_PANEL.md)).
 
-## 4. Note and photograph
+## 5. Evidence worth noting (for the data-path sections, 3.6 and 4.3.6)
 
-- Load resistor actually fitted: marked ______ Ω, measured ______ Ω. Panel model / label: ______
-- Lamp: type and power ______; distance to panel ______ m; height ______ m. Room lights on/off, blinds: ______
-- Largest panel current seen ______ mA (the panel sensor is set for 400 mA at most).
-- Servo limits reached at ±60°? ______ Shunt marking (R100?) ______
-- Photos: whole rig with the arc, wiring of the four INA219s, load resistor, inclinometer at flat, the page during a run.
+- Load resistor fitted: marked ______ Ω, measured ______ Ω. Largest panel current seen ______ mA (the panel sensor is set for 400 mA at most).
+- Photos: whole rig, wiring of the four INA219s, the page during a run, a ThingSpeak screenshot of real data.
+- E6 data path, if there is a quiet moment: press *Disconnect* for 5–10 min during a run, reconnect, and check that the missing minutes come back.
 
-## 5. Before leaving
+## 6. Ideas to raise with Lem in the lab (his call)
 
-*Download CSV* from the page (the copy of every minute) and check "0 not yet" in *Minutes*. Send the CSV and the photos to the group.
-
-## 6. If there is time (worth marks in 4.5 and 4.7)
-
-- **Servo hold test (2 min, film it):** *Hold fixed at* the ±45° value, then unplug only the servo's power. Does the panel stay put or fall back? This is the test 3.1.2 says is still to be done (CO said on 2 Dec it does not hold).
-- **Short-circuit sweep:** with the 15 Ω load replaced by a short across the panel sensor (current stays under 400 mA?), repeat positions 01–07 for 2 min each: run **5PP** fixed, **6PP** tracking. Short-circuit current grows in proportion to the light, so this gain is a cleaner check of the 15 Ω result. The firmware now logs the panel current itself (`ima`, mA; CSV column `i_panel_ma`, live on the *Supply* tile): watch that it stays under 400 mA, where the sensor clips.
+- **Servo hold test (2 min, film it):** hold the panel at the end of its range, then unplug only the servo's power. Does it stay or fall back? Section 3.1.2 says this is still to be tested.
+- **Short-circuit sweep:** short-circuit current grows in proportion to the light, so a sweep with the load replaced by a short (current under 400 mA) is a cleaner check of the gain measured into 15 Ω. The firmware logs the panel current (`ima`) for this.
+- **Timekeeping:** the board has no clock and no NTP over Bluetooth; the gateway page time-stamps each minute. Section 3.1.2 still mentions NTP.
