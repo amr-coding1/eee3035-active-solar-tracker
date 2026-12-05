@@ -382,7 +382,9 @@ class Harness:
 
     # -- dashboard
     def dash_url(self, now_s, day=None, extra=""):
-        q = {"demo": "0", "base": self.base, "ch1": str(CH1), "rk1": R1, "ch2": str(CH2), "rk2": R2, "now": iso(now_s)}
+        # The two-panel e2e data are powers (mW); the dashboard default became current (mA) on 5 Dec.
+        q = {"demo": "0", "base": self.base, "ch1": str(CH1), "rk1": R1, "ch2": str(CH2), "rk2": R2, "now": iso(now_s),
+             "quantity": "power"}
         if day:
             q["day"] = day
         return "%s/index.html?%s%s" % (self.dash_base, urllib.parse.urlencode(q), extra)

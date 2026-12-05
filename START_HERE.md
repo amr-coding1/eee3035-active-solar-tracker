@@ -4,6 +4,17 @@ Everything for the project is in this repository: the tracker firmware, the data
 
 **Live:** [phone dashboard](https://amr-coding1.github.io/eee3035-active-solar-tracker/dashboard/) · [project hub](https://amr-coding1.github.io/eee3035-active-solar-tracker/) · ThingSpeak [raw samples 3578277](https://thingspeak.mathworks.com/channels/3578277) and [daily results 3578278](https://thingspeak.mathworks.com/channels/3578278)
 
+## 5 Dec: current, not power; tools for the test data
+
+Since 3 Dec the tracking gain is taken from the panel **current** (≈ short-circuit current, linear in light), not its power, and the tests follow **Lem's bench procedure and run sheets** (v2, 3 Dec 16:48) on his bench build of Chimdi's firmware, logged over USB serial. On 4 Dec Chimdi added a **×4 current mirror** in front of the panel INA219 (its "power" now reads ≈ 0). New today:
+
+- [`analysis/py/fill_run_sheets.py`](analysis/RUN_SHEETS_FROM_LOGS.md): fills the run sheets straight from the PlatformIO serial logs (keep the log, type `run`/`pos` as in the procedure), so nobody copies numbers by hand. 20 tests.
+- [Independent review of the bench method](docs/team/BENCH_METHOD_REVIEW_5DEC.md): predictions confirmed; fix before the runs: PDF case D lamp gain is +78 % (not +49 %), guard part-filled pairs in the sheets, check the mirror's linearity and keep the lamp-0° reading under ~70 mA, add a five-angle pointing check.
+- The [Bluetooth page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/) and the dashboard have a **current mode** (default): ThingSpeak fields 1–2 carry the panel current in mA ([what changed](ble/CHANGES_CURRENT_MODE.md)).
+- `analysis/py/e6_check.py`: the data-path test (E6) evidence → the report's Table 4.a.
+
+AI log: [5 Dec](docs/AI_LOG_ENTRY_2026-12-05.md).
+
 ## 3 Dec: lab kit for the single-panel design
 
 On 2 Dec the group moved to **one panel with a fixed mode and a tracking mode**, with the four INA219s on the panel, the Nano, the servo and the sensing circuit. [`firmware/ble_transmission/lab_3dec/`](firmware/ble_transmission/lab_3dec/README.md) is Chimdi's newest code (b60595e, whose `main.cpp` did not compile) with the Bluetooth link, `mode track` / `mode fixed <deg>`, the new channel map and `sen=` / `m=` in the lines. It builds (espressif32 6.9.0) and passes a PC test of the whole program, but **it has not run on the board**. How to flash it from any laptop: [FLASH.md](firmware/ble_transmission/lab_3dec/FLASH.md); flashing checks and how to tag the runs: [firmware card](firmware/ble_transmission/lab_3dec/LAB_CARD_3DEC.md). **The test method is Lem's** (group chat, 3 Dec 08:18). The [Bluetooth page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/) now has *Track the lamp* / *Hold fixed* buttons and saves the mode in its CSV. Tonight's numbers: `python3 analysis/py/single_panel_results.py --csv <page CSV> --out analysis/results/3DEC` ([how](analysis/SINGLE_PANEL.md)). AI log: [3 Dec](docs/AI_LOG_ENTRY_2026-12-03.md).

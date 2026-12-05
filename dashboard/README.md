@@ -31,6 +31,7 @@ No build step, no server code, no keys: plain HTML, CSS and ES modules plus Char
 | `rk1`, `rk2` | `''` | READ keys; empty while the channels are public. Never a WRITE key |
 | `vis` | `power:689480,energy:689481,gain:689485,angles:689483,status:689484` | MATLAB charts to embed (digits only) |
 | `refreshS`, `uploadMin`, `historyDays` | 60, 15, 14 | refresh period, device upload interval, days loaded |
+| `panelQuantity` (`PANEL_QUANTITY`) | `'current'` | what fields 1–2 carry: `'current'` (panel current in mA, current gain, energy figures "n/a in current mode") or `'power'` (mW, as before 5 Dec). `?quantity=power` for one visit. See `ble/CHANGES_CURRENT_MODE.md` |
 
 URL parameters override the defaults for one visit: `?ch1=...&ch2=...&rk1=...&rk2=...&base=...`,
 `?day=YYYY-MM-DD`, `?demo=1`, `?refresh=30`, `?days=21`, `?vis=power:123`. When a link points at
@@ -47,8 +48,8 @@ ES modules on `file://`); for a local look run `python3 -m http.server` in this 
 ## Tests
 
 ```
-node --test tests/metrics.test.mjs tests/api_config_exports.test.mjs   # 32 unit tests
-node --test tests/browser.test.mjs                                       # 9 tests in real Chrome
+node --test tests/metrics.test.mjs tests/api_config_exports.test.mjs   # 36 unit tests
+node --test tests/browser.test.mjs                                       # 13 tests in real Chrome
 ```
 
 The browser tests start `tools/mock_thingspeak.py`, seed it with simulated days and check: KPIs

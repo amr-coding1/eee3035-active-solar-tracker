@@ -4,6 +4,8 @@
 #   analysis/tests/run_tests.sh            run everything, exit 0 when all pass
 #
 #   1. pytest            analysis/py/test_ast_metrics.py (hand-computed fixtures, contract section 6)
+#                        + analysis/tests/test_fill_run_sheets.py (bench run sheets from serial logs)
+#                        + analysis/tests/test_e6_check.py (Table 4.a from the page CSV and the ThingSpeak export)
 #   2. MATLAB lint       no Octave-only syntax and no API keys in analysis/matlab/*.m
 #   3. nightly check     ast_nightly.m in GNU Octave against the shared mock ThingSpeak
 #                        (tools/mock_thingspeak.py) and the fixture server; every channel-2
@@ -20,6 +22,8 @@ step() { echo; echo "=== $1 ==="; }
 
 step "1/4 pytest (Python reference)"
 python3 -m pytest -q ../py || status=1
+python3 -m pytest -q test_fill_run_sheets.py || status=1   # run sheets from serial logs
+python3 -m pytest -q test_e6_check.py || status=1          # E6 data-path check (Table 4.a)
 
 step "2/4 MATLAB syntax lint"
 python3 matlab_lint.py || status=1

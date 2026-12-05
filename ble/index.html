@@ -91,15 +91,15 @@
   <section aria-labelledby="h-live">
     <h2 id="h-live">Live (one-second means)</h2>
     <div class="tiles">
-      <div class="tile"><div class="k">Tracked panel</div><div class="v" id="v-trk">–</div><div class="u">mW</div></div>
-      <div class="tile"><div class="k">Fixed panel</div><div class="v" id="v-fix">–</div><div class="u">mW</div></div>
+      <div class="tile"><div class="k" id="k-trk">Tracked panel</div><div class="v" id="v-trk">–</div><div class="u" id="u-trk">mW</div></div>
+      <div class="tile"><div class="k" id="k-fix">Fixed panel</div><div class="v" id="v-fix">–</div><div class="u" id="u-fix">mW</div></div>
       <div class="tile"><div class="k">Tracker's own use</div><div class="v" id="v-use">–</div><div class="u" id="u-use">mW (Arduino + motor)</div></div>
-      <div class="tile"><div class="k">Net gain this minute</div><div class="v" id="v-net">–</div><div class="u">% over the fixed panel</div></div>
+      <div class="tile"><div class="k" id="k-net">Net gain this minute</div><div class="v" id="v-net">–</div><div class="u" id="u-net">% over the fixed panel</div></div>
       <div class="tile"><div class="k">Sun angle / servo</div><div class="v" id="v-ang">–</div><div class="u">degrees, as the firmware has them</div></div>
       <div class="tile"><div class="k">Supply</div><div class="v" id="v-volts">–</div><div class="u" id="u-up">V</div></div>
     </div>
     <canvas id="chart" aria-label="Power over the last ten minutes: tracked panel, fixed panel and the tracker's own use" role="img"></canvas>
-    <div class="legend" aria-hidden="true"><span class="l-trk"><b>Tracked</b></span><span class="l-fix"><b>Fixed</b></span><span class="l-use"><b>Own use</b></span></div>
+    <div class="legend" aria-hidden="true"><span class="l-trk"><b>Tracked</b></span><span class="l-fix"><b>Fixed</b></span><span class="l-use" id="l-use"><b>Own use</b></span></div>
     <p class="warn" id="live-warn"></p>
     <p class="warn" id="neg-warn"></p>
   </section>
@@ -134,10 +134,12 @@
       <button id="csv">Download CSV</button>
       <button id="clear">Clear the minutes kept on this device</button>
     </div>
-    <p class="note">The CSV has the dashboard's raw-export columns, so <code>analysis/py/report_results.py --csv</code> reads it directly.</p>
+    <p class="note">The CSV has the dashboard's raw-export columns, so <code>analysis/py/report_results.py --csv</code> reads it directly.
+      It always has both the panel power (<code>p_trk_mw</code>, <code>p_fix_mw</code>) and the panel current (<code>i_panel_ma</code>);
+      the last column, <code>ts_panel_quantity</code>, says which of the two went to ThingSpeak for that minute.</p>
     <div class="scroll"><table>
       <caption class="sr">Newest minutes first</caption>
-      <thead><tr><th scope="col">UTC</th><th scope="col">Run</th><th scope="col">Tracked mW</th><th scope="col">Fixed mW</th><th scope="col">Own use mW</th><th scope="col">Net %</th><th scope="col">Sun</th><th scope="col">Readings</th><th scope="col">On ThingSpeak</th></tr></thead>
+      <thead><tr><th scope="col">UTC</th><th scope="col">Run</th><th scope="col" id="th-trk">Tracked mW</th><th scope="col" id="th-fix">Fixed mW</th><th scope="col">Own use mW</th><th scope="col" id="th-net">Net %</th><th scope="col">Sun</th><th scope="col">Readings</th><th scope="col">On ThingSpeak</th></tr></thead>
       <tbody id="rows"></tbody>
     </table></div>
   </section>
@@ -149,6 +151,14 @@
       <label for="key">Write API key</label><input type="password" id="key" autocomplete="off" spellcheck="false">
       <label><input type="checkbox" id="remember"> Remember on this device</label>
     </div>
+    <div class="row" style="margin-top:.5rem">
+      <label for="quantity">Panel quantity sent to ThingSpeak</label>
+      <select id="quantity"><option value="current">current (mA)</option><option value="power">power (mW)</option></select>
+    </div>
+    <p class="note" id="quantity-now" role="status" aria-live="polite"></p>
+    <p class="warn" id="quantity-warn"></p>
+    <p class="note">Since 3 Dec the tracking gain is taken from the panel current, and since 4 Dec the panel sensor sits behind a ×4 current mirror,
+      so its power reads about 0. Change this between runs, not during one: minutes already sent keep the unit they were sent with.</p>
     <div class="row" style="margin-top:.5rem">
       <label><input type="checkbox" id="forward"> Forward each minute</label>
       <span id="fwd-status" role="status" aria-live="polite"></span>
@@ -171,6 +181,8 @@
       <fieldset><legend>Dark</legend>
         <div class="row"><label for="dark">A minute is dark (IDL, no sun angle) when both panels give less than</label>
           <input type="number" id="dark" min="0" step="0.5"> mW</div>
+        <div class="row"><label for="dark-ma">In current mode: when the panel current is less than</label>
+          <input type="number" id="dark-ma" min="0" step="0.1"> mA</div>
       </fieldset>
       <p class="note">Commands the board understands (also from any BLE terminal app, e.g. nRF Connect or Serial Bluetooth Terminal):
         <code>run &lt;0-999&gt;</code>, <code>panel A</code>, <code>panel B</code>, <code>since &lt;seq&gt;</code>, <code>status</code>.
