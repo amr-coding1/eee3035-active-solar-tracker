@@ -89,6 +89,44 @@ Items 1 and 6 of the to-do list were AM's own: send the group message and book b
 - The audit suggested making the repository private. That would take the gateway page and dashboard offline unless the account has GitHub Pro. It is recorded as AM's decision, and nothing was changed.
 - The 4.5 draft's run ids 610/611 are not in the analysis script's default tables; its `--states` option takes them (tested).
 
+## Part 5, about 17:45–18:30 UTC (same session)
+
+### Prompt (verbatim)
+
+"so have you put them into the report document? do "Edit 5.5 and 4.5 into your own words, then paste them in with [AM]." and we wanna finish as much of our part as we can on the report - then draft me the tldr pareto bullets message to send to the whatsapp"
+
+### What the AI did
+
+- **Answered first:** nothing had been put into the report before this prompt.
+- **Rewrote** the 5.5 and 4.5 drafts in the plain style of AM's other sections:
+  - 5.5 in the first person;
+  - 4.5 with bold run-in labels, as in 4.3.6;
+  - AM's figure and table letters: Table 4.b, Figure 4.a, Table 5.a.
+  - Each keeps the AI-assistance declaration line.
+  - Lem's exact 3 Dec words were checked in the group chat before being quoted.
+- **Pasted into the shared report** in AM's Chrome (Word for the web), replacing template placeholders:
+  - 4.5 (text, Table 4.b, Figure 4.a);
+  - AM's part of 5.5;
+  - 5.6 (Table 5.a);
+  - Appendix A (18 entries);
+  - Appendix C (pointer to C1 and C2).
+  - Headings 4.5, 5.5 and 5.6 changed from [initials] to [AM].
+  - References [AM-11] Claude and [AM-12] PVGIS added; [AM-12] cited in the 4.5 table note.
+  - The word count went from 12,244 to about 17,330: about +1,890 words in the main body and about +3,030 in Appendix A.
+- **How:** each block was built as formatted HTML in a scratch browser tab, copied to the clipboard and pasted over its placeholder. The figure came from the repository copy (`docs/figures/fig_4_5_energy_balance.png`, commit 0e4b876).
+- **Nothing in other members' sections was changed.** AO's cursor was parked in Appendix A's placeholder, but nothing was typed there in the 15 s before the paste.
+- **Drafted** the TL;DR group message (not sent).
+
+### Errors and corrections
+
+- The first 4.5 paste took the scratch page's centred alignment and grey shading. It was undone and pasted again with neutral styles.
+- The first 5.6 table pasted with collapsed columns. It was undone and pasted again with fixed widths.
+- Smaller fixes:
+  - a stray "]" left from Appendix A's placeholder and four empty paragraphs were deleted;
+  - the 4.5 table's columns were set to 1.04 in so that it fits the margins;
+  - Word's autocorrect turned the opening quotes in the new references the wrong way; they were pasted again.
+- Checked by looking at every insertion on screen in Word for the web.
+
 ## By AM personally
 
 Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
@@ -98,3 +136,4 @@ Taken from the session record: AM's prompts, his answers to the AI's questions, 
 - Directed that only his own sections go into the report, with CO's and LA's work credited to them, in plain wording; kept the group message, the board time and the PDF upload for himself.
 - Asked for these sections to be filled in from the record and for the transcripts to be exported; started the claude.ai data export himself and gave the AI its manifest.
 - Part 4: offered in the group chat (13:37) to do the minutes from the chat; asked for a full catch-up, his to-dos done end to end and research on the module's marks. *[AM: add what you checked or changed yourself in the Part 4 drafts.]*
+- Part 5: asked for 5.5 and 4.5 to be put into the report with [AM], and for as much of his part as possible to be finished; asked for a TL;DR message to send to the group himself. *[AM: add what you read and changed in 4.5, 5.5, 5.6 and Appendix A.]*
