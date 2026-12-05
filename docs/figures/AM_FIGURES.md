@@ -61,3 +61,14 @@ Made by `python3 docs/figures/make_am_datapath_ble.py` (same helpers and checks 
 1. **The name "(b) data link as built" is the repository's, and it means the 13 Nov firmware with the servo switched off between moves.** It is not the build of 30 Nov. CO's firmware keeps the servo powered, so case (a) is the nearest. The figure says so on each line.
 2. **The 7.18 Wh/day case is a model with an assumed servo standby current** (20 mA; listings give 10 to 40 mA, so 1.2 to 4.8 Wh/day for the servo alone). It also assumes three INA226 sensors and a DS3231, not the four INA219 on the bench.
 3. **The S scenarios in the verification figure tested the 13 Nov reference data link** (flash buffer, 15-minute uploads). The module in CO's firmware has its own, smaller test set. The footnote in the figure says this; keep it in the caption or the text.
+
+## Figure for §4.5 (added 5 Dec, evening)
+
+`fig_4_5_energy_balance.png`, drawn by `make_am_energy_balance_4_5.py` (numbers in `fig_4_5_numbers.json`).
+
+**Caption:** "Figure 4.x: Monthly break-even own use against three own-use cases (model). As built (a), the tracker costs more than it gains from October to February. A low-power design (c) stays below the break-even in every month. [AM]"
+
+- Bars: monthly extra energy from tracking ÷ 24 h, from the PVGIS 5.3 PVcalc series for Guildford (fixed flat vs horizontal N–S axis), scaled to 5.4 W. The diamond is §3.1's December value (1.66 Wh/day = 69 mW).
+- Lines: (a) as built, servo powered, 205 mW (`docs/team/BENCH_METHOD_REVIEW_5DEC.md` C3); (b) servo gated, 110 mW (report Table 3.1 row (b)); (c) low-power design, 20 mW (`docs/energy/power_budget.md`).
+- Model only. Re-run with the measured P_use after E6 (runs 610/611): change case (a) in the script and run `python3 docs/figures/make_am_energy_balance_4_5.py .`
+- Known difference: PVGIS gives 1.19–1.23 Wh/day for December where §3.1 gives 1.66; §4.5 states it as model uncertainty.
