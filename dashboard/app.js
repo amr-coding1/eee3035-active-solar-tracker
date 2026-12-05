@@ -291,7 +291,7 @@ function renderStatus() {
   box.dataset.fresh = stale ? 'stale' : 'fresh';
   icon.textContent = stale ? '⚠' : '✔';
   setText($('#freshness-text'), stale
-    ? `Data is stale: the last sample is ${fmtDuration(age)} old (expected within ${fmtDuration(staleLimitMs(cfg.uploadMin))}). Check the tracker's power and Wi-Fi.`
+    ? `Data is stale: the last sample is ${fmtDuration(age)} old (expected within ${fmtDuration(staleLimitMs(cfg.uploadMin))}). Check the tracker's power and that a gateway page is connected to it over Bluetooth.`
     : `Data is up to date: last sample ${fmtDuration(age)} ago.`);
   setText($('#st-age'), `${fmtDuration(age)} ago (${fmtDateTime(last.t)})`);
   setText($('#st-state'), last.state ? `${STATE_WORDS[last.state] || 'Unknown'} (${last.state})` : 'Not reported');
