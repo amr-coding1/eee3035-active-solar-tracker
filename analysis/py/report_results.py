@@ -26,7 +26,7 @@ Examples
   # Thursday's lab, straight from ThingSpeak (channel 1 is public: no key needed)
   python3 analysis/py/report_results.py --since "2026-12-03 09:00" --until "2026-12-03 18:00" \
       --run-label "1=lamp 5 positions" --serial-log bench_2026-12-03.txt \
-      --out analysis/results/2026-12-03 --fill docs/report/AM_REPORT_SECTIONS_DRAFT_v4.md
+      --out analysis/results/2026-12-03 --fill my_draft.md
   # from the dashboard's raw CSV export
   python3 analysis/py/report_results.py --csv export.csv --out analysis/results/2026-12-03
   # worked example on simulated data (every output is marked SIMULATED)

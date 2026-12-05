@@ -54,7 +54,7 @@ python3 analysis/py/report_results.py --since "2026-12-03 09:00" --until "2026-1
   --run-label "1=A, 7 lamp positions" --run-label "2=A, 7 lamp positions" \
   --run-label "11=lamp off, link closed" --run-label "12=lamp off, page connected" --not-pooled 11,12 \
   --load-ohm <measured> --deadband <CO's value> \
-  --out analysis/results/2026-12-03 --fill docs/report/AM_REPORT_SECTIONS_DRAFT_v4.md
+  --out analysis/results/2026-12-03 --fill my_draft.md
 ```
 
 or, if ThingSpeak is missing anything, from the page's CSV: add `--csv G8_ble_20261203-20261203.csv` (checked: the script reads the page's CSV). Read the **"Check these before using any number"** section of `results.md` first. Without a measured zero offset the script uses the INA219A datasheet maximum (Type B), which widens the uncertainty on the net gain but does not bias it.

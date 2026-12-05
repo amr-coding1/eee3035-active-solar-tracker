@@ -69,7 +69,7 @@ Figures: [`docs/figures/net_gain_by_month.png`](docs/figures/net_gain_by_month.p
 | [`dashboard/`](dashboard/) | phone web app (no build step, no keys) | 32 unit tests, 9 tests in real Chrome incl. axe-core accessibility |
 | [`tools/`](tools/) | mock ThingSpeak server, Python device simulator | 69 pytest |
 | [`tests/e2e/`](tests/e2e/) | whole chain in virtual time: firmware -> mock ThingSpeak -> nightly job -> dashboard | 129 checks (S1-S12) |
-| [`docs/`](docs/README.md) | [team status](docs/team/STATUS_2026-11-19.md), [marks playbook](docs/team/MARKS_PLAYBOOK.md), [bench runbook](docs/BENCH_RUNBOOK_26NOV.md), [contract](docs/CONTRACT.md), [set-up](docs/SETUP.md), [V&V results](docs/VV_RESULTS.md), [DMP v2](docs/DMP_v2.md), [objectives and FMEA](docs/AM_OBJECTIVES_FMEA.md), [decision matrix](docs/decisions/data_host_matrix.md), [energy budget](docs/energy/), [report plan](docs/REPORT_PLAN_AM.md), [AM report draft](docs/report/AM_REPORT_SECTIONS_DRAFT_v2.md), [AI logs](docs/README.md) | - |
+| [`docs/`](docs/README.md) | [team status](docs/team/STATUS_2026-11-19.md), [marks playbook](docs/team/MARKS_PLAYBOOK.md), [bench runbook](docs/BENCH_RUNBOOK_26NOV.md), [contract](docs/CONTRACT.md), [set-up](docs/SETUP.md), [V&V results](docs/VV_RESULTS.md), [DMP v2](docs/DMP_v2.md), [objectives and FMEA](docs/AM_OBJECTIVES_FMEA.md), [decision matrix](docs/decisions/data_host_matrix.md), [energy budget](docs/energy/), [report plan](docs/REPORT_PLAN_AM.md), [AI logs](docs/README.md) | - |
 
 Start with [`docs/CONTRACT.md`](docs/CONTRACT.md): the single specification every part follows.
 

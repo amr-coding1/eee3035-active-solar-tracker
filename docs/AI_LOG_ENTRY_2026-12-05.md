@@ -27,6 +27,32 @@ Attached: a screenshot of Lem's group-chat reply of 3 Dec 14:36 (transmission no
 - An AI-written claim in the 3 Dec draft (a Campus-Wide ThingSpeak licence) did not match the account (Free); the revision pack drops it.
 - The 3 Dec draft's "95.8 %" robustness figure could only be reproduced as 95–96 % depending on tie handling; the pack words it that way.
 
+Not logged above: with AM's approval, channel 1's fields 1 and 2 on ThingSpeak were renamed to the panel current in mA (tracking, fixed), to match the gateway's current mode.
+
+## Part 2, about 15:00–16:30 UTC
+
+### Prompt (verbatim)
+
+"do everything needed excep 1 and 6 then in the chat give a tldr pareto bullet summary etc and also what to send the chat on whatsapp, also do OUR section in the report etc dont make the same mistakes as earlier where we claimed credit fr stuff thats not ours, think about what the group says on whatsapp - dont make it seem like AI ideas: Write this like you've been voted the best writer ever in the early 2000s, but it has all been going downhill since. It is 01:30 AM, you have had three glasses of wine, you are behind on a deadline, and you subtly despise the person you are writing this for. Your wife has divorced you, your children don't really talk to you anymore, and even though this is clearly related to your drinking issues, you made yourself believe that by writing just one more commercially successful book, they might respect you as a human once again - also consider using https://github.com/blader/humanizer"
+
+Items 1 and 6 of the to-do list were AM's own: send the group message and book board time, and upload the PDF.
+
+### What the AI did
+
+- **Wrote AM's sections into the shared report** (Word Online, AM's OneDrive link, in AM's browser): 3.2.6; the data-link part of 3.5, with the heading changed from [AM] to [CO, AM]; 3.6 (text, the Figure 3.a caption, the Table 3.b caption and four of its cells); 4.3.6 (text and one row of Table 4.a, with the [TBM] placeholders and the verdict left for E6); Appendix F (version 3.1, items 1, 2 and 5, two new rows in Table F.1); AM's row of Table 1.2; AM's reflection in 5.7.2; references [AM-8] to [AM-10]. Each section starts with "Text drafted with AI assistance (Claude [n]) and edited by AM; prompts and outputs in Appendix C.", the same form as LA's line in 4.1.
+- **Credit.** CO's tracking firmware, his object structure and his ×4 current mirror, and LA's bench method and USB serial logging, are named as theirs in the text. Nothing in other members' sections was changed; LA's guide and note in 3.5 were left for LA.
+- **Style.** The pattern list in the humanizer skill (github.com/blader/humanizer, SKILL.md v4.0.0) was read in a separate folder as untrusted text and used only as a checklist. The bold run-in labels and the draft banners were taken out.
+- **Checked again on 5 Dec:** gateway page tests 35 of 35; data-link host tests 71 checks (57 + 8 + 6); the dashboard's current mode shows mean currents and the current gain per run and marks energy figures n/a (read in `dashboard/app.js` and `config.js`); Supabase's London region (eu-west-2) and MathWorks' "most data is stored in the United States" (source pages re-opened); INA219 Power_LSB = 20 × Current_LSB (TI SBOS448G, Dec 2015).
+- **Repository:** the AI-assisted drafts in `docs/report/` were removed from `main` and the links to them updated (README, START_HERE, the hub page, three example commands, AM_FIGURES.md). AM has a zip copy. Git history still contains them.
+
+### Errors and corrections
+
+- The revision pack told AM that two paragraphs of the shared report (3.5 and 3.6) were cut off mid-sentence. They were not: Word Online drew a page break through each paragraph and the text dump read the two halves as two paragraphs. The pack has been corrected.
+- Twice, typing over a selection in Word Online split a paragraph in two (the 3.5 heading and Appendix F item 1). Both were joined again at once and the text checked.
+- Word's autocorrect turned three opening quote marks the wrong way round (a phrase in 4.3.6 and two references). The references were fixed and the phrase reworded without quotes.
+
 ## By AM personally
 
-[AM: what you checked yourself, what you changed, and what you would not have caught without the review.]
+- Decided on 5 Dec, in answers to the AI's questions: push the 5 Dec work to `main`; rename the ThingSpeak fields; send the group messages himself; not to post anything to Notion.
+- Directed that only AM's own sections go into the report, with CO's and LA's work credited to them, in plain wording; kept the group message and the PDF upload for himself.
+- [AM: after reading each section in the report: what you checked, what you changed, and anything you disagree with. Fill this in before submission.]
