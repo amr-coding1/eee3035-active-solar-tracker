@@ -60,7 +60,8 @@ Items 1 and 6 of the to-do list were AM's own: send the group message and book b
 ### What the AI did
 
 - Filled the "By AM personally" sections of all ten AI logs (13 Nov to 5 Dec) from what each log and the group chat record: AM's prompts, his answers to the AI's questions, what he approved and the messages he sent. Nothing was added that the record does not show. In the 13 Nov adaptation table, the rows overtaken by later changes are marked "Superseded".
-- The AI could not open claude.ai Settings from AM's browser (blocked for safety), so it could not start the data export itself. AM chose to start it (Settings → Privacy → Export data). The twelve EEE3035 conversations in it are turned into Appendix C, kept out of this public repository because they contain drafts of report text.
+- The AI could not open claude.ai Settings from AM's browser (blocked for safety), so it could not start the data export itself. AM started it (Settings → Privacy → Export data) and pasted the export's manifest into the chat. The AI opened the manifest's "conversations" link in AM's Chrome, which saved `conversations-000.zip` to his Downloads, and read only the EEE3035 project's conversations from it. The full export copy was then deleted from the cloud workspace; AM's own copy stays in his Downloads.
+- **Appendix C** was built from 11 of the project's 12 conversations (13 Nov to 5 Dec, 40 prompts by AM). It prints every prompt, every answer AM gave to the AI's multiple-choice questions, and everything Claude showed him (replies, progress messages, draft group-chat messages, files sent), in time order; tool steps appear as one counted line per run; prompts AM edited and re-sent are kept and marked. An annex holds the 63 briefs the lead model gave its helper agents and the replies the export holds. One key-like string was removed; no phone numbers or e-mail addresses were found. Left out: "Email reply to professor" (13 Nov), a personal e-mail, not project work. Output: Word and PDF (66 pages) and an annex PDF (58 pages), sent to AM in the chat and not put in this repository.
 
 ## By AM personally
 
@@ -69,4 +70,4 @@ Taken from the session record: AM's prompts, his answers to the AI's questions, 
 - Brought Lem's 3 Dec 14:36 message (as a screenshot) and the run sheets into the session, and told the AI to follow the group chat and that message.
 - Decided, in answers to the AI's questions: push the 5 Dec work to `main`; rename the ThingSpeak fields; send the group messages himself; post nothing to Notion.
 - Directed that only his own sections go into the report, with CO's and LA's work credited to them, in plain wording; kept the group message, the board time and the PDF upload for himself.
-- Asked for these sections to be filled in from the record and for the transcripts to be exported; started the claude.ai data export himself.
+- Asked for these sections to be filled in from the record and for the transcripts to be exported; started the claude.ai data export himself and gave the AI its manifest.
