@@ -17,9 +17,16 @@
  * panel and two modes. Lines carry m=T (tracking) or m=F (fixed); the panel's
  * power is under trk in mode T and under fix in mode F, and the other key is
  * absent (null here, never 0). sen = the sensing circuit; use = ard + mot + sen;
- * ima = the panel's current in mA (CSV only: not sent to ThingSpeak).
+ * ima = the panel's mean current in mA.
  *   M boot=.. seq=3 up=130.0 n=619 fix=647.8 ima=161.9 ard=300.0 mot=66.2 sen=0.75 use=366.9 V=5.000 sun=124 srv=90 mov=1 m=F run=104 p=A*..
  * Lines without m (fw=ble2, two panels) are read as before.
+ *
+ * 5 Dec 2026, panel quantity (cfg.quantity, see CHANGES_CURRENT_MODE.md):
+ *   'power' (the default here, exactly as before): field1 = trk, field2 = fix, in mW.
+ *   'current': field1 = ima in mode T, field2 = ima in mode F, in mA. The gain is
+ *   taken from the panel current since 3 Dec, and since 4 Dec the panel INA219
+ *   sits behind a x4 current mirror, so its bus voltage and power read about 0.
+ * field3 (own use, mW) is the same in both.
  */
 
 export const NUS = {
@@ -123,6 +130,53 @@ export const DEFAULT_CFG = Object.freeze({ level: 83, sign: 1, darkMw: 5 });
 
 /** A minute mean below this (mW) is a sensor wired backwards, not a small reading. */
 export const NEGATIVE_MW = -5;
+/** The same for the panel current (mA) in current mode. */
+export const NEGATIVE_MA = -5;
+/** Current mode: a minute is dark below this panel current (mA) unless cfg.darkMa says otherwise. */
+export const DEFAULT_DARK_MA = 1;
+
+// --------------------------------------------------------- panel quantity
+/** What fields 1 and 2 carry: name, unit, the text written in the CSV, and the ThingSpeak field names. */
+export const QUANTITIES = Object.freeze({
+  power: Object.freeze({ id: 'power', word: 'power', unit: 'mW', csv: 'power_mW',
+    field1: 'Panel power, tracking (mW)', field2: 'Panel power, fixed (mW)' }),
+  current: Object.freeze({ id: 'current', word: 'current', unit: 'mA', csv: 'current_mA',
+    field1: 'Panel current, tracking (mA)', field2: 'Panel current, fixed (mA)' }),
+});
+export const isQuantity = (x) => x === 'current' || x === 'power';
+/** The quantity a configuration asks for ('power' unless it says 'current'). */
+export const quantityOf = (cfg) => (cfg && cfg.quantity === 'current' ? 'current' : 'power');
+
+/**
+ * The quantity to use: the one chosen in the page if there is one; otherwise
+ * current when the board's lines carry ima=, power when they do not (two-panel
+ * and early single-panel firmware). hasIma: true / false / null (nothing heard yet).
+ */
+export function resolveQuantity(chosen, hasIma = null) {
+  if (isQuantity(chosen)) return chosen;
+  return hasIma === false ? 'power' : 'current';
+}
+
+/**
+ * The chosen quantity, kept in the browser's storage when it allows it and in
+ * memory otherwise (storage missing, blocked or full): the choice then lasts
+ * until the page is closed. get() -> 'current' | 'power' | null (never chosen).
+ */
+export function quantitySetting(storage, storageKey = 'g8ble.quantity.v1') {
+  let mem = null;
+  return {
+    get() {
+      if (mem) return mem;
+      try { const v = storage.getItem(storageKey); return isQuantity(v) ? v : null; } catch { return null; }
+    },
+    /** Returns true when the browser kept it, false when it is only in memory. */
+    set(v) {
+      if (!isQuantity(v)) return false;
+      mem = v;
+      try { storage.setItem(storageKey, v); return storage.getItem(storageKey) === v; } catch { return false; }
+    },
+  };
+}
 
 const r1 = (x) => Math.round(x * 10) / 10;
 const r3 = (x) => Math.round(x * 1000) / 1000;
@@ -142,11 +196,43 @@ export function powers(rec) {
   };
 }
 
+/**
+ * What goes to ThingSpeak fields 1 to 3 for this record, or null where
+ * unknown: { trk, fix, use, quantity, unit }. Power mode: powers(rec).
+ * Current mode: the panel current (mA) under trk in mode T and under fix in
+ * mode F; null when the line had no ima= (never the power instead: the channel
+ * must not mix mA and mW) or no mode (a two-panel line has one current only).
+ * use is the own use in mW in both.
+ */
+export function panelValues(rec, cfg = DEFAULT_CFG) {
+  const p = powers(rec);
+  if (quantityOf(cfg) !== 'current') return { ...p, quantity: 'power', unit: 'mW' };
+  const i = rec.ima !== null && rec.ima !== undefined && rec.ima > NEGATIVE_MA ? Math.max(0, rec.ima) : null;
+  return { trk: rec.mode === 'T' ? i : null, fix: rec.mode === 'F' ? i : null, use: p.use, quantity: 'current', unit: 'mA' };
+}
+
+/**
+ * Gain of the tracked over the fixed panel from minute records, in percent,
+ * in the configured quantity: mean of the tracked values / mean of the fixed
+ * values - 1 (each mean over the minutes that have that value). In current
+ * mode this is the current gain. It is not an energy (net) gain: currents are
+ * not energies, and the own use (mW) cannot be taken off a current.
+ */
+export function meanGain(records, cfg = DEFAULT_CFG) {
+  const mean = (k) => {
+    const v = records.map((r) => panelValues(r, cfg)[k]).filter((x) => x !== null);
+    return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+  };
+  const trk = mean('trk'), fix = mean('fix');
+  return { trk, fix, gain: trk !== null && fix > 0 ? 100 * (trk / fix - 1) : null, quantity: quantityOf(cfg) };
+}
+
 /** Contract state and fault code of a record (sections 3.1 and 4). */
 export function stateAndFault(rec, cfg = DEFAULT_CFG) {
-  const p = powers(rec);
+  const p = panelValues(rec, cfg);
   const light = Math.max(p.trk ?? 0, p.fix ?? 0);
-  const state = light < cfg.darkMw ? 'IDL' : rec.moved ? 'MOV' : 'TRK';
+  const dark = p.quantity === 'current' ? (cfg.darkMa ?? DEFAULT_DARK_MA) : cfg.darkMw;
+  const state = light < dark ? 'IDL' : rec.moved ? 'MOV' : 'TRK';
   // Single panel (rec.mode set): only the key of the mode it was in is expected.
   const noPanel = rec.mode === 'T' ? (p.trk === null ? 1 : 0) : rec.mode === 'F' ? (p.fix === null ? 2 : 0)
     : p.trk === null ? 1 : p.fix === null ? 2 : 0;
@@ -160,10 +246,11 @@ export function stateAndFault(rec, cfg = DEFAULT_CFG) {
  * angles converted to 0 = level, east negative ((raw - level) x sign), the
  * sun angle left out while dark, unknown values left out (never 0).
  * The status also carries b=<boot> (readers ignore unknown keys, contract 4).
+ * In current mode fields 1 and 2 are the panel current in mA (panelValues).
  */
 export function toEntry(rec, cfg = DEFAULT_CFG) {
   const e = { created_at: createdAt(rec.minute) };
-  const p = powers(rec);
+  const p = panelValues(rec, cfg);
   if (p.trk !== null) e.field1 = r1(p.trk);
   if (p.fix !== null) e.field2 = r1(p.fix);
   if (p.use !== null) e.field3 = r1(p.use);
@@ -182,16 +269,31 @@ export const CSV_HEADER = [
   'ang_sun_deg', 'temp_c', 'v_supply_v', 'state', 'run', 'panel', 'fault', 'sim', 'status',
   'boot', 'uptime_s', 'n_readings', 'p_ard_mw', 'p_mot_mw', 'sun_raw', 'servo_raw', 'forwarded',
   'p_sen_mw', 'mode', 'moved', 'i_panel_ma', // 3 Dec, single panel: added at the end so the earlier columns keep their places
+  'ts_panel_quantity', // 5 Dec: what ThingSpeak fields 1-2 carry for this minute: power_mW or current_mA
 ];
 const cell = (x) => (x === null || x === undefined ? '' : String(x));
+/**
+ * The quantity of a record's ThingSpeak entry: the one it was sent with if it
+ * has been forwarded (minutes sent before 5 Dec carry none: they went as
+ * power), otherwise the one the configuration would send it with now.
+ */
+export const recordQuantity = (rec, cfg = DEFAULT_CFG) => (rec.fwd ? (rec.fq === 'current' ? 'current' : 'power') : quantityOf(cfg));
+/**
+ * One CSV row. The raw columns do not depend on the quantity: p_trk_mw and
+ * p_fix_mw are always the panel power and i_panel_ma the panel current.
+ * state, fault and status are those of the ThingSpeak entry.
+ */
 export function csvRow(rec, cfg = DEFAULT_CFG) {
-  const e = toEntry(rec, cfg);
-  const { state, fault } = stateAndFault(rec, cfg);
+  const q = recordQuantity(rec, cfg);
+  const as = { ...cfg, quantity: q };
+  const e = toEntry(rec, as);
+  const p = powers(rec);
+  const { state, fault } = stateAndFault(rec, as);
   return [
-    isoUtc(rec.minute), ukTime(rec.minute), '', rec.seq, cell(e.field1), cell(e.field2), cell(e.field3), cell(e.field4),
+    isoUtc(rec.minute), ukTime(rec.minute), '', rec.seq, cell(p.trk === null ? null : r1(p.trk)), cell(p.fix === null ? null : r1(p.fix)), cell(e.field3), cell(e.field4),
     cell(e.field5), '', cell(e.field7), state, rec.run, rec.panel, fault, rec.sim ? 1 : 0, e.status,
     rec.boot, rec.up, cell(rec.n), cell(rec.ard), cell(rec.mot), cell(rec.sun), cell(rec.servo), rec.fwd ? 1 : 0,
-    cell(rec.sen), cell(rec.mode), rec.moved ? 1 : 0, cell(rec.ima),
+    cell(rec.sen), cell(rec.mode), rec.moved ? 1 : 0, cell(rec.ima), QUANTITIES[q].csv,
   ].join(',');
 }
 export function toCsv(records, cfg = DEFAULT_CFG) {
@@ -311,9 +413,9 @@ export function planForward(store, max = 960) {
   return { batch, cursor: { boot, seq } };
 }
 
-/** After ThingSpeak accepted a batch. */
-export function markSent(store, batch, cursor) {
-  for (const r of batch) r.fwd = true;
+/** After ThingSpeak accepted a batch (cfg: the one its body was made with). */
+export function markSent(store, batch, cursor, cfg = DEFAULT_CFG) {
+  for (const r of batch) { r.fwd = true; r.fq = quantityOf(cfg); }
   if (batch.length) store.lastSentMinute = Math.max(store.lastSentMinute, batch[batch.length - 1].minute);
   store.cursor = cursor;
 }

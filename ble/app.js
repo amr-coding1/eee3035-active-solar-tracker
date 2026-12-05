@@ -20,8 +20,26 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); retur
 const drop = (k) => { try { localStorage.removeItem(k); } catch { /* nothing kept */ } };
 
 let store = load(K_STORE) || P.emptyStore();
-const cfg = { ...P.DEFAULT_CFG, channel: 3578277, forward: false, auto: true, ...(load(K_CFG) || {}) };
+const cfg = { ...P.DEFAULT_CFG, darkMa: P.DEFAULT_DARK_MA, channel: 3578277, forward: false, auto: true, ...(load(K_CFG) || {}) };
 let writeKey = load(K_KEY) || '';
+
+// Panel quantity sent to ThingSpeak in fields 1-2: current (mA) or power (mW).
+// The choice is kept by the browser when it can, else in memory (protocol.js).
+// Until someone chooses: current when the board's lines carry ima=, else power.
+const qSetting = P.quantitySetting((() => { try { return localStorage; } catch { return null; } })());
+let qKept = true;        // false when the browser could not keep the choice
+let lineHasIma = null;   // the last live line had ima= (null: none heard since the page opened)
+function hasIma() {
+  if (lineHasIma !== null) return lineHasIma;
+  const recs = Object.values(store.records);
+  if (!recs.length) return null;
+  const newest = recs.reduce((a, r) => (r.minute > a.minute ? r : a));
+  return newest.ima !== null && newest.ima !== undefined;
+}
+const quantity = () => P.resolveQuantity(qSetting.get(), hasIma());
+/** The configuration for entries and the CSV, with the quantity in force now. */
+const fcfg = () => ({ ...cfg, quantity: quantity() });
+let shownQ = null;       // the quantity the labels on the page are for
 
 function saveStore() {
   const recs = Object.entries(store.records);
@@ -40,7 +58,7 @@ function saveStore() {
 let saveTimer = null, renderTimer = null;
 function scheduleSave() { if (!saveTimer) saveTimer = setTimeout(() => { saveTimer = null; saveStore(); }, 3000); }
 function scheduleRender() { if (!renderTimer) renderTimer = setTimeout(() => { renderTimer = null; renderMinutes(); }, 500); }
-const saveCfg = () => save(K_CFG, { level: cfg.level, sign: cfg.sign, darkMw: cfg.darkMw, channel: cfg.channel, forward: cfg.forward, auto: cfg.auto });
+const saveCfg = () => save(K_CFG, { level: cfg.level, sign: cfg.sign, darkMw: cfg.darkMw, darkMa: cfg.darkMa, channel: cfg.channel, forward: cfg.forward, auto: cfg.auto });
 
 // ------------------------------------------------------------------- link
 // One transport: real Web Bluetooth, or the simulated board with ?demo=1.
@@ -52,7 +70,7 @@ let lastM = 0, lastSince = 0, badLines = 0;
 const seenBoots = new Set(); // boots heard since this page was opened
 let wanted = null;           // { run, panel } the board should have (last set here or first heard)
 const asm = new P.LineAssembler();
-const live = [];          // { t, trk, fix, use } for the chart, last 10 min
+const live = [];          // { t, trk, fix, use } for the chart, last 10 min (trk, fix in the quantity shown)
 const logLines = [];
 
 function setStatus(text, on) {
@@ -168,6 +186,9 @@ function onLine(line) {
     markMode(p.f);
     scheduleSave();
   } else if (p.type === 'L') {
+    const had = lineHasIma;
+    lineHasIma = 'ima' in p.f;
+    if (had !== lineHasIma || quantity() !== shownQ) applyQuantity(); // first line of a board with (or without) ima=
     onLive(p.f, now);
     if (connBoot) {
       const b = store.boots[connBoot];
@@ -198,16 +219,24 @@ function syncMissing(now) {
 const fmt = (x, dp = 1) => (x === null || x === undefined || !Number.isFinite(x) ? '–' : x.toFixed(dp));
 function onLive(f, now) {
   const n = (k) => (k in f ? Number(f[k]) : null);
-  const trk = n('trk'), fix = n('fix'), use = n('use');
+  const cur = quantity() === 'current';
+  const ima = n('ima'), use = n('use');
+  // Current mode: the panel current, under "tracked" in mode T and "fixed" in mode F.
+  const trk = cur ? (f.m === 'T' ? ima : null) : n('trk');
+  const fix = cur ? (f.m === 'F' ? ima : null) : n('fix');
   const backwards = ['trk', 'fix', 'ard', 'mot', 'sen'].filter((k) => n(k) !== null && n(k) < P.NEGATIVE_MW);
-  setWarn('#neg-warn', backwards.length ? `Negative power on ${backwards.join(', ')}: that INA219 is probably wired backwards (swap IN+ and IN−). Until it is fixed its minutes count as unknown, not as zero.` : '');
+  const imaBack = cur && ima !== null && ima < P.NEGATIVE_MA;
+  if (imaBack) backwards.push('ima');
+  setWarn('#neg-warn', backwards.length ? `Negative ${imaBack ? 'reading' : 'power'} on ${backwards.join(', ')}: that INA219 is probably wired backwards (swap IN+ and IN−). Until it is fixed its minutes count as unknown, not as zero.` : '');
+  setWarn('#quantity-warn', !cur ? '' : !('ima' in f) ? 'This board\'s lines have no ima= (panel current): fields 1 and 2 are left empty in current mode. Choose "power (mW)" for this firmware.'
+    : f.m !== 'T' && f.m !== 'F' ? 'This board\'s lines have no mode (m=T or m=F): the panel current cannot be put under tracking or fixed, so fields 1 and 2 are left empty. Choose "power (mW)" for this firmware.' : '');
   $('#v-trk').textContent = fmt(trk);
   $('#v-fix').textContent = fmt(fix);
   $('#v-use').textContent = fmt(use);
   $('#u-use').textContent = `mW (Arduino ${fmt(n('ard'))} + motor ${fmt(n('mot'))}${'sen' in f ? ` + sensing ${fmt(n('sen'), 2)}` : ''})`;
   $('#v-ang').textContent = `${f.sun ?? '–'}${'srv' in f ? ` / ${f.srv}` : ''}`;
   $('#v-volts').textContent = fmt(n('V'), 3);
-  $('#u-up').textContent = `V · board up ${fmtUp(n('up'))}${'ima' in f ? ` · panel ${fmt(n('ima'))} mA` : ''}`;
+  $('#u-up').textContent = `V · board up ${fmtUp(n('up'))}${cur ? (n('trk') ?? n('fix')) !== null ? ` · panel power ${fmt(n('trk') ?? n('fix'))} mW` : '' : 'ima' in f ? ` · panel ${fmt(n('ima'))} mA` : ''}`;
   const inRun = connBoot ? Object.values(store.records).filter((r) => r.boot === connBoot && r.run === Number(f.run)).length : 0;
   $('#run-now').textContent = `Now: run ${f.run}, panel ${f.p}${Number(f.run) ? `; ${inRun} minute${inRun === 1 ? '' : 's'} logged in this run` : ''}.`;
   markPanel(f.p);
@@ -217,7 +246,15 @@ function onLive(f, now) {
   const minute = live.filter((x) => x.t >= now - 60);
   const avg = (k) => { const v = minute.map((x) => x[k]).filter((x) => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
   const aT = avg('trk'), aF = avg('fix'), aU = avg('use');
-  $('#v-net').textContent = aF > 0 && aT !== null && aU !== null ? fmt((100 * (aT - aF - aU)) / aF) : '–';
+  if (cur) {
+    // Current gain = mean I tracked / mean I fixed - 1, over the ten minutes kept here (one panel:
+    // the two modes come one after the other). No net gain: a current is not an energy.
+    const mean = (k) => { const v = live.map((x) => x[k]).filter((x) => x !== null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const iT = mean('trk'), iF = mean('fix');
+    $('#v-net').textContent = iF > 0 && iT !== null ? fmt(100 * (iT / iF - 1)) : '–';
+  } else {
+    $('#v-net').textContent = aF > 0 && aT !== null && aU !== null ? fmt((100 * (aT - aF - aU)) / aF) : '–';
+  }
   drawChart();
 }
 const fmtUp = (s) => (s === null ? '–' : s < 3600 ? `${Math.floor(s / 60)} min` : `${(s / 3600).toFixed(1)} h`);
@@ -241,8 +278,45 @@ function markMode(f) {
   $('#mode-fixed').setAttribute('aria-pressed', String(f.m === 'F'));
   $('#mode-track').classList.toggle('primary', f.m === 'T');
   $('#mode-fixed').classList.toggle('primary', f.m === 'F');
-  if (known) $('#mode-now').textContent = f.m === 'T' ? 'Mode: tracking (the panel power is in "Tracked panel").'
-    : `Mode: fixed${'deg' in f ? ` at servo value ${f.deg}` : ''} (the panel power is in "Fixed panel").`;
+  const word = P.QUANTITIES[quantity()].word;
+  if (known) $('#mode-now').textContent = f.m === 'T' ? `Mode: tracking (the panel ${word} is in "Tracked panel").`
+    : `Mode: fixed${'deg' in f ? ` at servo value ${f.deg}` : ''} (the panel ${word} is in "Fixed panel").`;
+}
+
+// Labels and units for the quantity in force (tiles, chart, minutes table, setting).
+function applyQuantity() {
+  const q = quantity();
+  const { unit, word } = P.QUANTITIES[q];
+  const cur = q === 'current';
+  if (shownQ !== null && shownQ !== q) { // the buffer holds the other unit
+    live.length = 0;
+    for (const id of ['#v-trk', '#v-fix', '#v-net']) $(id).textContent = '–';
+  }
+  shownQ = q;
+  $('#quantity').value = q;
+  $('#k-trk').textContent = `Tracked panel ${word}`;
+  $('#k-fix').textContent = `Fixed panel ${word}`;
+  $('#u-trk').textContent = cur ? 'mA (panel current while tracking)' : unit;
+  $('#u-fix').textContent = cur ? 'mA (panel current while fixed)' : unit;
+  $('#k-net').textContent = cur ? 'Current gain, last 10 min' : 'Net gain this minute';
+  $('#u-net').textContent = cur ? '% = mean I tracked ÷ mean I fixed − 1. Net (energy) gain: not applicable in current mode' : '% over the fixed panel';
+  $('#l-use').hidden = cur; // own use is in mW: not on a mA axis (it stays in its tile)
+  $('#chart').setAttribute('aria-label', cur
+    ? 'Panel current in mA over the last ten minutes: while tracking and while fixed'
+    : 'Power over the last ten minutes: tracked panel, fixed panel and the tracker\'s own use');
+  $('#th-trk').textContent = `Tracked ${unit}`;
+  $('#th-fix').textContent = `Fixed ${unit}`;
+  $('#th-net').textContent = cur ? 'Net % (n/a: current)' : 'Net %';
+  const chosen = qSetting.get();
+  $('#quantity-now').textContent = (cur
+    ? `Fields 1 and 2 carry the panel current in mA (field 1 while tracking, field 2 while fixed); field 3 is the own use in mW. ThingSpeak field names: "${P.QUANTITIES.current.field1}", "${P.QUANTITIES.current.field2}".`
+    : `Fields 1 and 2 carry the panel power in mW (as before 5 Dec); field 3 is the own use in mW. ThingSpeak field names: "${P.QUANTITIES.power.field1}", "${P.QUANTITIES.power.field2}".`)
+    + (chosen ? (qKept ? '' : ' This browser could not keep the choice: it lasts until the page is closed.')
+      : hasIma() === null ? ' Not chosen yet: current, unless the board\'s lines turn out to have no ima=.'
+        : ` Not chosen by hand: ${cur ? 'the board\'s lines carry ima=' : 'the board\'s lines have no ima='}.`);
+  if (!cur) setWarn('#quantity-warn', '');
+  renderMinutes();
+  drawChart();
 }
 
 function drawChart() {
@@ -256,7 +330,8 @@ function drawChart() {
   const css = getComputedStyle(document.documentElement);
   const col = (v) => css.getPropertyValue(v).trim();
   const now = Date.now() / 1000;
-  const vals = live.flatMap((x) => [x.trk, x.fix, x.use]).filter((x) => x !== null);
+  const cur = quantity() === 'current'; // mA: the panel current only (own use is in mW)
+  const vals = live.flatMap((x) => (cur ? [x.trk, x.fix] : [x.trk, x.fix, x.use])).filter((x) => x !== null);
   const top = Math.max(10, ...vals) * 1.1;
   const L = 44, B = 18;
   g.strokeStyle = col('--grid'); g.fillStyle = col('--muted'); g.font = '11px system-ui'; g.lineWidth = 1;
@@ -265,8 +340,8 @@ function drawChart() {
     g.beginPath(); g.moveTo(L, y); g.lineTo(w, y); g.stroke();
     g.fillText(`${Math.round((top * i) / 4)}`, 2, Math.max(10, y));
   }
-  g.fillText('mW · last 10 min', L + 4, h - 4);
-  const series = [['trk', '--s-trk', []], ['fix', '--s-fix', [6, 4]], ['use', '--s-use', [2, 3]]];
+  g.fillText(cur ? 'mA (panel current) · last 10 min' : 'mW · last 10 min', L + 4, h - 4);
+  const series = [['trk', '--s-trk', []], ['fix', '--s-fix', [6, 4]], ['use', '--s-use', [2, 3]]].slice(0, cur ? 2 : 3);
   for (const [k, v, dash] of series) {
     g.strokeStyle = col(v); g.lineWidth = 2; g.setLineDash(dash); g.beginPath();
     let pen = false;
@@ -289,11 +364,13 @@ function renderMinutes() {
   $('#counts').textContent = recs.length
     ? `${recs.length} minutes kept on this device (${fwd} on ThingSpeak, ${recs.length - fwd} not yet); runs ${runs.join(', ')}.${badLines ? ` ${badLines} damaged lines ignored.` : ''}${DEMO ? ' Demo: simulated, never forwarded.' : ''}`
     : 'No minutes yet.';
+  const cur = quantity() === 'current';
   const newest = recs.sort((a, b) => b.minute - a.minute).slice(0, 15);
   $('#rows').replaceChildren(...newest.map((r) => {
     const tr = document.createElement('tr');
     const net = r.fix > 0 && r.trk !== null && r.use !== null ? (100 * (r.trk - r.fix - r.use)) / r.fix : null;
-    const cells = [P.createdAt(r.minute).slice(0, 16), `${r.run}${r.mode ? ` ${r.mode}` : ''}`, fmt(r.trk), fmt(r.fix), fmt(r.use), fmt(net), r.sun ?? '–', r.n ?? '–', r.fwd ? 'yes' : 'not yet'];
+    const i = cur ? P.panelValues(r, { ...cfg, quantity: 'current' }) : null; // mA; no energy net gain from currents
+    const cells = [P.createdAt(r.minute).slice(0, 16), `${r.run}${r.mode ? ` ${r.mode}` : ''}`, fmt(cur ? i.trk : r.trk), fmt(cur ? i.fix : r.fix), fmt(r.use), cur ? 'n/a' : fmt(net), r.sun ?? '–', r.n ?? '–', r.fwd ? 'yes' : 'not yet'];
     for (const v of cells) { const td = document.createElement('td'); td.textContent = String(v); tr.append(td); }
     return tr;
   }));
@@ -304,7 +381,7 @@ function downloadCsv() {
   if (!recs.length) return;
   const days = recs.map((r) => P.isoUtc(r.minute).slice(0, 10).replace(/-/g, '')).sort();
   const name = `G8_${DEMO ? 'demo' : 'ble'}_${days[0]}-${days[days.length - 1]}.csv`;
-  const url = URL.createObjectURL(new Blob([P.toCsv(recs, cfg)], { type: 'text/csv;charset=utf-8' }));
+  const url = URL.createObjectURL(new Blob([P.toCsv(recs, fcfg())], { type: 'text/csv;charset=utf-8' }));
   const a = Object.assign(document.createElement('a'), { href: url, download: name });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -346,16 +423,17 @@ async function forwardTick() {
     }
     const { batch, cursor } = P.planForward(store, 960);
     if (!batch.length) { fwdStatus(fwdFailures ? '' : 'Up to date.'); return; }
+    const sentAs = fcfg(); // one quantity for the whole request, noted on each minute once accepted
     const res = await fetch(`https://api.thingspeak.com/channels/${cfg.channel}/bulk_update.json`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: P.bulkBody(writeKey, batch, cfg),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: P.bulkBody(writeKey, batch, sentAs),
     });
     const text = await res.text();
     if (P.bulkOk(res.status, text)) {
-      P.markSent(store, batch, cursor);
+      P.markSent(store, batch, cursor, sentAs);
       saveStore();
       fwdFailures = 0;
       nextFwd = Date.now() + 20000;
-      fwdStatus(`Sent ${batch.length} minute${batch.length > 1 ? 's' : ''} at ${new Date().toLocaleTimeString('en-GB')}.`);
+      fwdStatus(`Sent ${batch.length} minute${batch.length > 1 ? 's' : ''} at ${new Date().toLocaleTimeString('en-GB')}${sentAs.quantity === 'current' ? ' (fields 1–2: panel current, mA)' : ''}.`);
       renderMinutes();
     } else if (res.status === 401 || res.status === 403 || res.status === 404) {
       cfg.forward = false; saveCfg(); $('#forward').checked = false;
@@ -430,6 +508,9 @@ function bindSettings() {
   });
   num('#level', 'level', true);
   num('#dark', 'darkMw', false);
+  $('#dark-ma').value = cfg.darkMa;
+  num('#dark-ma', 'darkMa', false);
+  $('#quantity').addEventListener('change', (e) => { qKept = qSetting.set(e.target.value); applyQuantity(); });
   num('#channel', 'channel', true);
   $('#sign').addEventListener('change', (e) => { cfg.sign = Number(e.target.value); saveCfg(); });
   $('#auto').addEventListener('change', (e) => { cfg.auto = e.target.checked; saveCfg(); });
@@ -463,7 +544,7 @@ $('#clear').addEventListener('click', clearMinutes);
 window.addEventListener('resize', drawChart);
 window.addEventListener('pagehide', () => saveStore());
 bindSettings();
-renderMinutes();
+applyQuantity(); // also draws the minutes table
 if (DEMO) $('#board').insertAdjacentHTML('beforeend', ' <strong>Demo mode: a simulated board, nothing is sent to ThingSpeak.</strong>');
 if (!DEMO && !navigator.bluetooth) setWarn('#unsupported', 'This browser has no Web Bluetooth. Use Chrome or Edge on Android, Mac or Windows, or Bluefy on an iPhone. You can still read and download the minutes kept here.');
 setInterval(() => { forwardTick(); $('#log').textContent = logLines.join('\n'); }, 2000);

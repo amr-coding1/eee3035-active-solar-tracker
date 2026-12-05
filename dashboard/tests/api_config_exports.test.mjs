@@ -118,3 +118,59 @@ test('format: 3 s.f., 1 dp, signs, words, durations, CSV', () => {
   assert.equal(csvNum(1 / 3), '0.333333'); assert.equal(csvNum(null), '');
   assert.equal(toCsv(['a', 'b'], [['x,y', 'q"']]), 'a,b\r\n"x,y","q"""\r\n');
 });
+
+/* ------------------------------------------------------------ panel quantity (5 Dec 2026) */
+import { PANEL_QUANTITY, QUANTITY_LABELS, NA_CURRENT } from '../config.js';
+import { rawCsv as rawCsvQ, runsCsv as runsCsvQ } from '../exports.js';
+import { parseFeed as parseFeedQ, runSummaries as runSummariesQ } from '../metrics.js';
+
+test('config: the panel quantity defaults to current; ?quantity= and DEFAULTS switch it; demo is power', () => {
+  assert.equal(PANEL_QUANTITY, 'current');
+  assert.equal(DEFAULTS.panelQuantity, 'current');
+  assert.equal(resolveConfig('').panelQuantity, 'current');
+  assert.equal(resolveConfig('?quantity=power').panelQuantity, 'power');
+  assert.equal(resolveConfig('?quantity=current', { ...DEFAULTS, panelQuantity: 'power' }).panelQuantity, 'current');
+  assert.equal(resolveConfig('', { ...DEFAULTS, panelQuantity: 'power' }).panelQuantity, 'power');
+  assert.equal(resolveConfig('?quantity=volts').panelQuantity, 'current');                       // not a quantity: the default
+  assert.equal(resolveConfig('?quantity=', { ...DEFAULTS, panelQuantity: 'power' }).panelQuantity, 'power');
+  assert.equal(resolveConfig('', { ...DEFAULTS, panelQuantity: 'nonsense' }).panelQuantity, 'current');
+  assert.equal(resolveConfig('?demo=1').panelQuantity, 'power');                                 // demo data are powers
+  assert.equal(resolveConfig('?demo=1&quantity=current').panelQuantity, 'power');
+});
+
+test('config: labels and units of fields 1-2 for both quantities', () => {
+  assert.equal(QUANTITY_LABELS.current.field1, 'Panel current, tracking (mA)');
+  assert.equal(QUANTITY_LABELS.current.field2, 'Panel current, fixed (mA)');
+  assert.equal(QUANTITY_LABELS.current.unit, 'mA');
+  assert.equal(QUANTITY_LABELS.current.gain, 'Current gain');
+  assert.equal(QUANTITY_LABELS.current.axis, 'Panel current (mA)');
+  assert.equal(QUANTITY_LABELS.power.unit, 'mW');
+  assert.equal(QUANTITY_LABELS.power.axis, 'Power (mW)');
+  assert.equal(NA_CURRENT, 'n/a in current mode');
+});
+
+test('exports in current mode: raw columns named as currents; runs give mean currents and current gain, no energies or net gain', () => {
+  const feed = (i, fixed) => ({ created_at: new Date(Date.parse('2026-12-05T10:00:00Z') + i * 60_000).toISOString(), entry_id: i + 1, field8: i + 1,
+    [fixed ? 'field2' : 'field1']: fixed ? 60 : 78, field3: 350.8, status: `TRK;r=${fixed ? 104 : 204};p=A;e=0;m=${fixed ? 'F' : 'T'}` });
+  const es = [0, 1, 2].map((i) => feed(i, true)).concat([3, 4].map((i) => feed(i, false))).map(parseFeedQ);
+  const pow = rawCsvQ(es, '2026-12-05', '2026-12-05');
+  const cur = rawCsvQ(es, '2026-12-05', '2026-12-05', 'current');
+  assert.deepEqual(rawCsvQ(es, '2026-12-05', '2026-12-05', 'power'), pow);          // power = as before
+  assert.deepEqual(pow.header.slice(4, 7), ['p_trk_mw', 'p_fix_mw', 'p_use_mw']);
+  assert.deepEqual(cur.header.slice(4, 7), ['i_trk_ma', 'i_fix_ma', 'p_use_mw']);
+  assert.equal(cur.header.length, pow.header.length);
+  assert.deepEqual(cur.rows, pow.rows);                                             // same numbers, honest names
+  assert.deepEqual(cur.rows[0].slice(4, 7), ['', '60', '350.8']);
+
+  const runs = runSummariesQ(es);
+  const rp = runsCsvQ(runs, '2026-12-05', '2026-12-05');
+  assert.ok(rp.header.includes('e_trk_wh') && rp.header.includes('gain_net_pct'));
+  assert.deepEqual(runsCsvQ(runs, '2026-12-05', '2026-12-05', 'power'), rp);
+  const rc = runsCsvQ(runs, '2026-12-05', '2026-12-05', 'current');
+  for (const gone of ['e_trk_wh', 'e_fix_wh', 'gain_gross_pct', 'gain_net_pct']) assert.ok(!rc.header.includes(gone), gone);
+  const col = (row, name) => row[rc.header.indexOf(name)];
+  assert.equal(rc.rows.length, 2);
+  for (const row of rc.rows) assert.equal(row.length, rc.header.length);
+  assert.deepEqual([col(rc.rows[0], 'run'), col(rc.rows[0], 'i_trk_mean_ma'), col(rc.rows[0], 'i_fix_mean_ma'), col(rc.rows[0], 'n_fix'), col(rc.rows[0], 'gain_current_pct')], [104, '', '60', 3, '']);
+  assert.deepEqual([col(rc.rows[1], 'run'), col(rc.rows[1], 'i_trk_mean_ma'), col(rc.rows[1], 'i_fix_mean_ma'), col(rc.rows[1], 'n_trk')], [204, '78', '', 2]);
+});

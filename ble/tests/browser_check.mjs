@@ -4,6 +4,9 @@
 // Covers: the Web Bluetooth glue (connect, 20-byte notifications, writes),
 // fetching missed minutes, run/panel commands, forwarding order and errors,
 // auto-reconnect, CSV download, demo mode, and a browser without Bluetooth.
+// 5 Dec: a single-panel board (fw=ble3, ima=, power 0 behind the x4 mirror):
+// the panel current goes to fields 1-2, labels in mA, current gain, the
+// setting kept by the browser and used from memory when storage fails.
 import { chromium } from 'playwright';
 import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
@@ -26,14 +29,18 @@ const fakeBluetooth = () => {
   const enc = new TextEncoder(), dec = new TextDecoder();
   const xor = (s) => [...s].reduce((x, c) => x ^ c.charCodeAt(0), 0);
   const sum = (b) => `${b}*${xor(b).toString(16).toUpperCase().padStart(2, '0')}`;
-  const board = { boot: 'FA4E0001', up: 1500, seq: 0, run: 0, panel: 'A', ard: 231, recs: [], writes: [], connected: false, listeners: [] };
+  const lab = !!window.__ble3; // single panel (fw=ble3): mode m=T/F, ima=, panel power 0 (x4 mirror)
+  const board = { boot: 'FA4E0001', up: 1500, seq: 0, run: 0, panel: 'A', ard: 231, recs: [], writes: [], connected: false, listeners: [], mode: 'F' };
+  const ima = (m) => (m === 'T' ? 78 : 60);
   const mk = (start) => {
-    const r = { seq: ++board.seq, up: start, run: board.run, panel: board.panel };
+    const r = { seq: ++board.seq, up: start, run: board.run, panel: board.panel, m: board.mode };
     board.recs.push(r);
     return r;
   };
   for (let s = 0; s < 1500; s += 60) mk(s);
-  const mline = (r) => sum(`M boot=${board.boot} seq=${r.seq} up=${r.up.toFixed(1)} n=618 trk=600.0 fix=500.0 ard=230.0 mot=20.0 use=250.0 V=5.010 sun=95 run=${r.run} p=${r.panel}`);
+  const mline = (r) => sum(lab
+    ? `M boot=${board.boot} seq=${r.seq} up=${r.up.toFixed(1)} n=618 ${r.m === 'T' ? 'trk' : 'fix'}=0.0 ima=${ima(r.m).toFixed(1)} ard=230.0 mot=20.0 sen=0.75 use=250.8 V=5.010 sun=95 srv=90 mov=0 m=${r.m} run=${r.run} p=${r.panel}`
+    : `M boot=${board.boot} seq=${r.seq} up=${r.up.toFixed(1)} n=618 trk=600.0 fix=500.0 ard=230.0 mot=20.0 use=250.0 V=5.010 sun=95 run=${r.run} p=${r.panel}`);
   const notify = (line) => {
     const text = `${line}\n`;
     for (let i = 0; i < text.length; i += 20) {
@@ -42,11 +49,15 @@ const fakeBluetooth = () => {
       setTimeout(() => board.connected && board.listeners.forEach((f) => f(ev)), 0);
     }
   };
-  const status = () => notify(sum(`H fw=ble1 boot=${board.boot} up=${board.up.toFixed(1)} rec=${board.seq} keep=11520 run=${board.run} p=${board.panel} trk=ok fix=ok ard=ok mot=ok`));
+  const status = () => notify(sum(lab
+    ? `H fw=ble3 boot=${board.boot} up=${board.up.toFixed(1)} rec=${board.seq} keep=11520 run=${board.run} p=${board.panel} m=${board.mode} deg=90 trk=ok ard=ok mot=ok sen=ok`
+    : `H fw=ble1 boot=${board.boot} up=${board.up.toFixed(1)} rec=${board.seq} keep=11520 run=${board.run} p=${board.panel} trk=ok fix=ok ard=ok mot=ok`));
   let minuteStart = 1500;
   setInterval(() => {
     board.up += 1;
-    if (board.connected) notify(sum(`L up=${board.up.toFixed(1)} trk=610.0 fix=505.0 ard=${board.ard.toFixed(1)} mot=19.0 use=250.0 V=5.010 sun=95 run=${board.run} p=${board.panel} rec=${board.seq}`));
+    if (board.connected) notify(sum(lab
+      ? `L up=${board.up.toFixed(1)} ${board.mode === 'T' ? 'trk' : 'fix'}=0.0 ima=${ima(board.mode).toFixed(1)} ard=${board.ard.toFixed(1)} mot=19.0 sen=0.75 use=250.8 V=5.010 sun=95 srv=90 m=${board.mode} run=${board.run} p=${board.panel} rec=${board.seq}`
+      : `L up=${board.up.toFixed(1)} trk=610.0 fix=505.0 ard=${board.ard.toFixed(1)} mot=19.0 use=250.0 V=5.010 sun=95 run=${board.run} p=${board.panel} rec=${board.seq}`));
     if (board.up - minuteStart >= 60) { const r = mk(minuteStart); minuteStart += 60; if (board.connected) notify(mline(r)); }
   }, 250);
   const tx = {
@@ -60,6 +71,7 @@ const fakeBluetooth = () => {
       let m;
       if ((m = c.match(/^run (\d+)$/))) { board.run = Number(m[1]); minuteStart = board.up; }
       else if (c === 'panel a' || c === 'panel b') { board.panel = c.slice(-1).toUpperCase(); minuteStart = board.up; }
+      else if (c === 'mode track' || /^mode fixed( \d+)?$/.test(c)) { board.mode = c === 'mode track' ? 'T' : 'F'; minuteStart = board.up; }
       else if ((m = c.match(/^since (\d+)$/))) board.recs.filter((r) => r.seq > Number(m[1])).forEach((r, i) => setTimeout(() => notify(mline(r)), 10 * i));
       status();
     },
@@ -153,6 +165,9 @@ try {
   const csv = readFileSync(await dl.path(), 'utf8').trim().split('\n');
   check(csv[0].startsWith('created_at_utc,time_uk,entry_id,seq,p_trk_mw') && csv.length >= 27, `CSV ${dl.suggestedFilename()}: ${csv.length - 1} rows`);
   check(csv.slice(1).some((l) => l.includes(',900,B,')), 'CSV has the run-900 / panel-B minutes');
+  check(csv[0].endsWith(',i_panel_ma,ts_panel_quantity') && csv.slice(1).every((l) => l.endsWith(',power_mW')), 'CSV says these minutes went to ThingSpeak as power (mW)');
+  check((await page.inputValue('#quantity')) === 'power' && (await page.textContent('#u-trk')) === 'mW' && (await page.textContent('#k-net')) === 'Net gain this minute',
+    'a board without ima=: the page stays on power (mW), labels as before');
   await page.screenshot({ path: `${shots}/ble_page_connected.png`, fullPage: true });
   const real = errors.filter((e) => !/status of 401/.test(e)); // the 401 above is on purpose
   check(real.length === 0, `no page errors (${real.join(' | ')})`);
@@ -168,6 +183,101 @@ try {
   await demo.waitForTimeout(2500);
   await demo.screenshot({ path: `${shots}/ble_page_demo_phone.png`, fullPage: true });
   await demo.close();
+
+  // ------------------------------------------------ 2b. single panel with ima= (x4 mirror): current mode
+  {
+    const ctx3 = await browser.newContext({ acceptDownloads: true, viewport: { width: 1100, height: 1500 } });
+    const lab = await ctx3.newPage();
+    const errs = [];
+    lab.on('pageerror', (e) => errs.push(e.message));
+    lab.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
+    await lab.addInitScript(() => { window.__ble3 = true; });
+    await lab.addInitScript(fakeBluetooth);
+    const sent = [];
+    await lab.route('https://api.thingspeak.com/**', async (route) => {
+      const req = route.request();
+      if (req.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"created_at":"2026-11-13T14:38:00Z","entry_id":9465}' });
+      sent.push(JSON.parse(req.postData()));
+      return route.fulfill({ status: 202, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"success":true}' });
+    });
+    await lab.goto(`http://127.0.0.1:${port}/ble/`);
+    check((await lab.inputValue('#quantity')) === 'current', 'before anything is heard the setting shows current (mA)');
+    await lab.click('#connect');
+    await lab.waitForFunction(() => document.querySelector('#v-fix').textContent === '60.0', null, { timeout: 15000 });
+    check((await lab.textContent('#v-trk')) === '–', 'current mode, board fixed: the panel current is in the "fixed" tile only');
+    check((await lab.textContent('#u-fix')).startsWith('mA') && (await lab.textContent('#k-fix')) === 'Fixed panel current', 'tiles say current and mA');
+    check((await lab.textContent('#v-use')) === '250.8' && (await lab.textContent('#u-use')).startsWith('mW'), 'own use stays in mW');
+    check((await lab.textContent('#u-up')).includes('panel power 0.0 mW'), 'the panel power (about 0 behind the mirror) is still shown, small');
+    check((await lab.textContent('#quantity-now')).includes('Panel current, tracking (mA)') && (await lab.textContent('#quantity-now')).includes('carry ima='), 'the page says what fields 1-2 carry and why');
+    check((await lab.textContent('#th-trk')) === 'Tracked mA' && (await lab.textContent('#th-net')).includes('n/a'), 'minutes table: mA columns, net gain n/a');
+    check(await lab.isHidden('#l-use'), 'chart legend: own use (mW) is not on the mA chart');
+    await lab.waitForFunction(() => /^2[5-9] minutes kept/.test(document.querySelector('#counts').textContent), null, { timeout: 15000 });
+    await lab.click('#mode-track');
+    await lab.waitForFunction(() => document.querySelector('#v-trk').textContent === '78.0', null, { timeout: 15000 });
+    await lab.waitForFunction(() => document.querySelector('#v-net').textContent !== '–', null, { timeout: 5000 });
+    const g = Number(await lab.textContent('#v-net'));
+    check(Math.abs(g - 30) < 0.05 && (await lab.textContent('#k-net')).startsWith('Current gain') && (await lab.textContent('#u-net')).includes('not applicable'),
+      `current gain = mean I tracked / mean I fixed - 1 = ${g} % (78 mA against 60 mA); net gain marked not applicable`);
+    await lab.fill('#key', 'TESTKEY123');
+    await lab.check('#forward');
+    await lab.waitForFunction(() => /Sent \d+ minute/.test(document.querySelector('#fwd-status').textContent), null, { timeout: 15000 });
+    const ups = sent[0].updates;
+    check(ups.length >= 25 && ups.every((u) => u.field2 === 60 && !('field1' in u) && u.field3 === 250.8 && /^TRK;r=0;p=A;e=0;b=FA4E0001;m=F$/.test(u.status)),
+      `${ups.length} entries: field2 = 60 mA (fixed), no field1, field3 = own use in mW, state TRK (not dark)`);
+    check((await lab.textContent('#fwd-status')).includes('panel current, mA'), 'the upload status names the quantity');
+    const [dl3] = await Promise.all([lab.waitForEvent('download'), lab.click('#csv')]);
+    const csv3 = readFileSync(await dl3.path(), 'utf8').trim().split('\n');
+    const h3 = csv3[0].split(',');
+    const c3 = (l, name) => l.split(',')[h3.indexOf(name)];
+    check(csv3.slice(1).every((l) => c3(l, 'ts_panel_quantity') === 'current_mA' && c3(l, 'i_panel_ma') === '60' && c3(l, 'p_fix_mw') === '0' && c3(l, 'mode') === 'F'),
+      'CSV: power and current both kept, ts_panel_quantity = current_mA');
+    // switch back to power: kept by the browser, used after a reload
+    await lab.selectOption('#quantity', 'power');
+    check((await lab.textContent('#u-trk')) === 'mW' && (await lab.textContent('#th-trk')) === 'Tracked mW' && (await lab.textContent('#k-net')) === 'Net gain this minute', 'switched to power: labels back to mW');
+    check((await lab.evaluate(() => localStorage.getItem('g8ble.quantity.v1'))) === 'power', 'the choice is kept in localStorage');
+    const [dl4] = await Promise.all([lab.waitForEvent('download'), lab.click('#csv')]);
+    const csv4 = readFileSync(await dl4.path(), 'utf8').trim().split('\n');
+    check(csv4.slice(1, 26).every((l) => l.endsWith(',current_mA')), 'minutes already sent as current keep current_mA after the switch');
+    await lab.screenshot({ path: `${shots}/ble_page_power_after_switch.png`, fullPage: true });
+    await lab.reload();
+    check((await lab.inputValue('#quantity')) === 'power', 'after a reload the page is still on power');
+    await lab.selectOption('#quantity', 'current');
+    await lab.click('#connect');
+    await lab.waitForFunction(() => /^(60|78)\.0$/.test(document.querySelector('#v-fix').textContent + document.querySelector('#v-trk').textContent.replace('–', '')) || document.querySelector('#v-trk').textContent === '78.0', null, { timeout: 15000 });
+    await lab.waitForTimeout(1500);
+    await lab.screenshot({ path: `${shots}/ble_page_current_mode.png`, fullPage: true });
+    check(errs.length === 0, `current mode: no page errors (${errs.join(' | ')})`);
+    await ctx3.close();
+
+    // storage refuses to write (private mode, full, policy): the choice still works until the page is closed
+    const ctx4 = await browser.newContext({ viewport: { width: 1100, height: 1500 } });
+    const blocked = await ctx4.newPage();
+    const errs4 = [];
+    blocked.on('pageerror', (e) => errs4.push(e.message));
+    await blocked.addInitScript(() => { Storage.prototype.setItem = () => { throw new DOMException('full', 'QuotaExceededError'); }; });
+    await blocked.addInitScript(() => { window.__ble3 = true; });
+    await blocked.addInitScript(fakeBluetooth);
+    await blocked.goto(`http://127.0.0.1:${port}/ble/`);
+    await blocked.selectOption('#quantity', 'power');
+    check((await blocked.textContent('#quantity-now')).includes('could not keep the choice'), 'storage blocked: the page says the choice is not kept');
+    await blocked.click('#connect');
+    await blocked.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Connected'));
+    await blocked.waitForFunction(() => document.querySelector('#v-fix').textContent === '0.0', null, { timeout: 15000 });
+    check((await blocked.inputValue('#quantity')) === 'power' && (await blocked.textContent('#u-fix')) === 'mW', 'storage blocked: power is still used, although the board sends ima=');
+    check(errs4.length === 0, `storage blocked: no page errors (${errs4.join(' | ')})`);
+    await ctx4.close();
+
+    // storage cannot even be read (localStorage throws)
+    const ctx5 = await browser.newContext();
+    const none = await ctx5.newPage();
+    const errs5 = [];
+    none.on('pageerror', (e) => errs5.push(e.message));
+    await none.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('denied', 'SecurityError'); } }); });
+    await none.goto(`http://127.0.0.1:${port}/ble/`);
+    await none.selectOption('#quantity', 'power');
+    check((await none.inputValue('#quantity')) === 'power' && (await none.textContent('#th-fix')) === 'Fixed mW' && errs5.length === 0, `no localStorage at all: the setting works in memory (${errs5.join(' | ')})`);
+    await ctx5.close();
+  }
 
   // ------------------------------------------------ 3. no Web Bluetooth (Safari, Firefox)
   const plain = await browser.newPage();

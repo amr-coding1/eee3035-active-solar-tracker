@@ -15,10 +15,16 @@ const iso = (ms) => (ms === null ? '' : new Date(ms).toISOString().replace('.000
 /** File name rule of the group's Data Management Plan: G8_<type>_<YYYYMMDD>-<YYYYMMDD>.csv */
 export const dmpName = (type, fromDay, toDay) => `G8_${type}_${fromDay.replace(/-/g, '')}-${toDay.replace(/-/g, '')}.csv`;
 
-export function rawCsv(entries, fromDay, toDay) {
+/**
+ * quantity 'current': fields 1 and 2 are the panel current, so their columns are named
+ * i_trk_ma and i_fix_ma (same places). A reader that expects powers (analysis/py/ast_metrics.py)
+ * then stops with "missing columns" instead of turning mA into Wh.
+ */
+export function rawCsv(entries, fromDay, toDay, quantity = 'power') {
+  const cur = quantity === 'current';
   return {
     filename: dmpName('raw', fromDay, toDay),
-    header: ['created_at_utc', 'time_uk', 'entry_id', 'seq', 'p_trk_mw', 'p_fix_mw', 'p_use_mw', 'ang_panel_deg',
+    header: ['created_at_utc', 'time_uk', 'entry_id', 'seq', cur ? 'i_trk_ma' : 'p_trk_mw', cur ? 'i_fix_ma' : 'p_fix_mw', 'p_use_mw', 'ang_panel_deg',
       'ang_sun_deg', 'temp_c', 'v_supply_v', 'state', 'run', 'panel', 'fault', 'sim', 'status'],
     rows: entries.map((e) => [iso(e.t), fmtLondonIso(e.t), e.entryId ?? '', e.seq ?? '', csvNum(e.pTrk, 3), csvNum(e.pFix, 3),
       csvNum(e.pUse, 3), csvNum(e.angPanel, 3), csvNum(e.angSun, 3), csvNum(e.temp, 3), csvNum(e.vSupply, 3),
@@ -26,7 +32,22 @@ export function rawCsv(entries, fromDay, toDay) {
   };
 }
 
-export function runsCsv(runs, fromDay, toDay) {
+/**
+ * quantity 'current': mean panel current while tracking / while fixed, minutes of each, the
+ * current gain (mean I tracked / mean I fixed - 1) and the own-use energy; no panel energies
+ * and no net gain (a current is not an energy).
+ */
+export function runsCsv(runs, fromDay, toDay, quantity = 'power') {
+  if (quantity === 'current') {
+    return {
+      filename: dmpName('runs', fromDay, toDay),
+      header: ['run', 'kind', 'panel', 'start_utc', 'end_utc', 'n_samples', 'n_unique', 'expected', 'i_trk_mean_ma', 'i_fix_mean_ma',
+        'n_trk', 'n_fix', 'e_use_wh', 'gain_current_pct', 'mae_point_deg', 'complete_pct', 'moves', 'gaps', 'longest_gap_min', 'n_sim'],
+      rows: runs.map((r) => [r.run, r.kind, r.panel ?? '', iso(r.first), iso(r.last), r.n, r.nUnique, r.expected, csvNum(r.mTrk, 4),
+        csvNum(r.mFix, 4), r.nTrk, r.nFix, csvNum(r.eUse), csvNum(r.gMean, 4), csvNum(r.mae, 4), csvNum(r.complete, 4),
+        r.moves, r.gaps, r.longestGapMin, r.nSim]),
+    };
+  }
   return {
     filename: dmpName('runs', fromDay, toDay),
     header: ['run', 'kind', 'panel', 'start_utc', 'end_utc', 'n_samples', 'n_unique', 'expected', 'e_trk_wh', 'e_fix_wh', 'e_use_wh',

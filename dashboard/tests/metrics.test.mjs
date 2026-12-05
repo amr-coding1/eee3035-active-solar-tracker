@@ -188,3 +188,34 @@ test('day helpers', () => {
   assert.equal(addDays('2028-03-01', -1), '2028-02-29'); assert.equal(dayStartMs('2026-11-20'), T0);
   assert.deepEqual(dailyGainSeries([{ day: 'a', gNet: null }, { day: 'b', gNet: 1, gGross: 2, n: 3, nSim: 0 }]).map((r) => r.day), ['b']);
 });
+
+/* ------------------------------------------------------------ current gain (5 Dec 2026) */
+import { parseFeed as parseFeedC, summarise as summariseC } from '../metrics.js';
+
+test('summarise: means of fields 1 and 2 over the samples that have them, and the gain of the means (current gain)', () => {
+  const t0 = Date.parse('2026-12-05T10:00:00Z');
+  const feed = (i, f1, f2) => parseFeedC({ created_at: new Date(t0 + i * 60_000).toISOString(), entry_id: i + 1, field8: i + 1,
+    ...(f1 === null ? {} : { field1: f1 }), ...(f2 === null ? {} : { field2: f2 }), field3: 350.8, status: 'TRK;r=1;p=A;e=0' });
+  // one panel: 3 fixed minutes at 60 mA, then 2 tracking minutes at 78 mA
+  const es = [feed(0, null, 60), feed(1, null, 60), feed(2, null, 60), feed(3, 78, null), feed(4, 78, null)];
+  const s = summariseC(es);
+  assert.deepEqual([s.nTrk, s.nFix, s.mTrk, s.mFix], [2, 3, 78, 60]);
+  assert.ok(Math.abs(s.gMean - 30) < 1e-9);
+  // the sum-based gross gain depends on the minutes in each mode (156/180 - 1): not a tracking gain here
+  assert.ok(Math.abs(s.gGross - (100 * (156 - 180) / 180)) < 1e-9);
+  // the same currents with other durations: gMean unchanged
+  const longer = [...es, feed(5, 78, null), feed(6, 78, null), feed(7, 78, null)];
+  assert.ok(Math.abs(summariseC(longer).gMean - 30) < 1e-9);
+  // only one mode, or nothing: no gain
+  assert.equal(summariseC(es.slice(0, 3)).gMean, null);
+  assert.equal(summariseC(es.slice(0, 3)).mTrk, null);
+  assert.equal(summariseC(es.slice(3)).gMean, null);
+  assert.equal(summariseC([]).gMean, null);
+  assert.equal(summariseC([feed(0, 78, 0)]).gMean, null); // fixed mean 0: undefined, not infinity
+  // duplicates (same sequence number) are not counted twice
+  assert.equal(summariseC([...es, es[4]]).nTrk, 2);
+  // two panels, both fields every minute: the gain of the means equals the gross gain
+  const two = [feed(0, 600, 500), feed(1, 620, 480)];
+  const s2 = summariseC(two);
+  assert.ok(Math.abs(s2.gMean - s2.gGross) < 1e-9);
+});

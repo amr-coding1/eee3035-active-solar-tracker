@@ -3,7 +3,7 @@
  * the contract metrics with metrics.js and renders status, KPIs, charts,
  * tables and CSV exports. No framework, no build step.
  */
-import { DEFAULTS, forgetSavedConfig, loadSavedConfig, resolveConfig, safeStorage, saveConfig } from './config.js';
+import { DEFAULTS, NA_CURRENT, QUANTITY_LABELS, forgetSavedConfig, loadSavedConfig, resolveConfig, safeStorage, saveConfig } from './config.js';
 import { ApiError, fetchLatest, fetchRange } from './api.js';
 import {
   DAY_MS, FAULT_WORDS, MIN_MS, STATE_WORDS, addDays, calibrationSummary, cumulativeSeries, dailyGainSeries, dailySummaries,
@@ -27,6 +27,10 @@ const storage = safeStorage();
 const cfg = resolveConfig(location.search, DEFAULTS, loadSavedConfig(storage));
 if (cfg.shouldSave) saveConfig(storage, cfg);
 let hasSavedConfig = loadSavedConfig(storage) !== null;
+// What fields 1 and 2 carry (config.js PANEL_QUANTITY). In current mode the page shows mean
+// currents in mA and the current gain; everything that needs panel energy says NA_CURRENT.
+const Q = QUANTITY_LABELS[cfg.panelQuantity];
+const CUR = cfg.panelQuantity === 'current';
 const clockOffset = cfg.nowOverrideMs === null ? 0 : cfg.nowOverrideMs - Date.now();
 const now = () => Date.now() + clockOffset;
 
@@ -302,7 +306,10 @@ function renderStatus() {
   setText(dataEl, last.sim ? '⚠ Simulated (sim mode)' : 'Measured');
   setText($('#st-panel'), last.panel ? `Panel ${last.panel}` : 'Not reported');
   const mw = (x) => (x === null ? NA : `${fmtFixed(x, 1)} mW`);
-  setText($('#st-power'), `Tracked ${mw(last.pTrk)} · Fixed ${mw(last.pFix)} · Own use ${mw(last.pUse)}`);
+  const pq = (x) => (x === null ? NA : `${fmtFixed(x, 1)} ${Q.unit}`);
+  setText($('#st-power'), CUR
+    ? `Panel current: tracking ${pq(last.pTrk)} · fixed ${pq(last.pFix)} · Own use ${mw(last.pUse)}`
+    : `Tracked ${mw(last.pTrk)} · Fixed ${mw(last.pFix)} · Own use ${mw(last.pUse)}`);
   const deg = (x) => (x === null ? NA : `${fmtFixed(x, 1)}°`);
   setText($('#st-angle'), `Panel ${deg(last.angPanel)} · Sun ${deg(last.angSun)}`);
 }
@@ -339,6 +346,14 @@ function renderMessages() {
 function summarySentence(s, dayLabel, isToday) {
   const who = isToday ? 'Today' : `On ${dayLabel}`;
   if (!s.n) return `${isToday ? 'Today no' : `On ${dayLabel} no`} samples ${isToday ? 'have been' : 'were'} received`;
+  if (CUR) {
+    const simC = s.nSim ? ` ⚠ ${s.nSim === s.n ? `All ${s.n} samples are` : `${s.nSim} of ${s.n} samples are`} simulated, not measured.` : '';
+    const ma = (x, n) => (x === null ? 'no samples' : `${fmtSig(x)} mA over ${plural(n, 'minute', 'minutes')}`);
+    const g = s.gMean === null ? 'the current gain cannot be worked out without both a tracking and a fixed period'
+      : gainWords(s.gMean).cls === 'even' ? 'no current gain or loss (0.0%)' : `a current ${gainWords(s.gMean).word} of ${fmtFixed(Math.abs(s.gMean))}%`;
+    return `${who} the mean panel current was ${ma(s.mTrk, s.nTrk)} while tracking and ${ma(s.mFix, s.nFix)} while fixed: ${g}. ` +
+      `The tracker used ${fmtSig(s.eUse)} Wh itself; net (energy) gain: ${NA_CURRENT}.${simC} Data is ${fmtFixed(s.complete)}% complete${isToday ? ' up to the newest sample' : ''}`;
+  }
   let gain;
   if (s.gNet === null) gain = 'net gain cannot be worked out because the fixed panel produced no energy';
   else {
@@ -398,10 +413,10 @@ function renderDay() {
   }
 
   // KPI cards
-  setKpi('eTrk', s.n ? fmtSig(s.eTrk) : NA);
-  setKpi('eFix', s.n ? fmtSig(s.eFix) : NA);
+  setKpi('eTrk', CUR ? fmtSig(s.mTrk) : s.n ? fmtSig(s.eTrk) : NA);
+  setKpi('eFix', CUR ? fmtSig(s.mFix) : s.n ? fmtSig(s.eFix) : NA);
   setKpi('eUse', s.n ? fmtSig(s.eUse) : NA);
-  for (const [key, v] of [['gGross', s.gGross], ['gNet', s.gNet]]) {
+  for (const [key, v] of CUR ? [] : [['gGross', s.gGross], ['gNet', s.gNet]]) {
     const g = gainWords(v);
     const el = $(`[data-kpi="${key}"]`);
     el.dataset.sign = g.cls;
@@ -409,6 +424,16 @@ function renderDay() {
     setKpi(key, fmtSigned(v), v === null
       ? (s.n ? 'Not available: the fixed panel produced no energy' : 'No samples')
       : `${g.symbol} ${g.word === 'no change' ? 'No gain or loss' : `Tracker ${g.word}`} ${what}`);
+  }
+  if (CUR) {
+    // Current gain = mean I tracked / mean I fixed - 1. No net gain: a current is not an energy.
+    const g = gainWords(s.gMean);
+    $('[data-kpi="gGross"]').dataset.sign = g.cls;
+    setKpi('gGross', fmtSigned(s.gMean), s.gMean === null
+      ? (s.n ? 'Not available: needs both tracking and fixed minutes' : 'No samples')
+      : `${g.symbol} mean I tracked ÷ mean I fixed − 1 (${plural(s.nTrk, 'tracking minute', 'tracking minutes')}, ${s.nFix} fixed)`);
+    $('[data-kpi="gNet"]').dataset.sign = 'na';
+    setKpi('gNet', NA, `${NA_CURRENT}: a current is not an energy`);
   }
   const gapsText = `${plural(s.gaps, 'gap', 'gaps')}${s.gaps ? `, longest ${s.longestGapMin} min` : ''}`;
   let completeNote;
@@ -429,10 +454,10 @@ function renderDay() {
       : `${s.nSim} samples are SIMULATED (firmware sim mode), not measurements.`);
   }
   if (s.negativePower) {
-    notes.push(`${plural(s.negativePower, 'sample has', 'samples have')} a negative power value. This usually means a current-sense shunt ` +
-      'is wired the wrong way round; the values are summed as received, so the energies and gains may be wrong.');
+    notes.push(`${plural(s.negativePower, 'sample has', 'samples have')} a negative ${CUR ? 'current or power' : 'power'} value. This usually means a current-sense shunt ` +
+      `is wired the wrong way round; the values are ${CUR ? 'averaged' : 'summed'} as received, so the ${CUR ? 'means' : 'energies'} and gains may be wrong.`);
   }
-  if (s.missingPowerFields) notes.push(`${s.missingPowerFields} ${s.missingPowerFields === 1 ? 'sample has' : 'samples have'} a missing power value (counted as 0 mW).`);
+  if (s.missingPowerFields && !CUR) notes.push(`${s.missingPowerFields} ${s.missingPowerFields === 1 ? 'sample has' : 'samples have'} a missing power value (counted as 0 mW).`);
   if (s.duplicates) notes.push(`${s.duplicates} duplicate ${s.duplicates === 1 ? 'sample' : 'samples'} (repeated sequence number) received; duplicates do not raise completeness.`);
   if (s.gaps) notes.push(`${s.missingMin} ${s.missingMin === 1 ? 'minute is' : 'minutes are'} missing in ${s.gaps} ${s.gaps === 1 ? 'gap' : 'gaps'}; the longest gap is ${s.longestGapMin} min.`);
   const faults = entries.filter((e) => e.fault > 0);
@@ -475,7 +500,15 @@ function renderCharts(entries, s) {
   const dayLabel = fmtDay(state.day);
 
   const figs = [
-    {
+    CUR ? {
+      // mA only: the own use is in mW and stays in the status line and the KPI card.
+      id: 'fig-power', opts: { yTitle: Q.axis, unit: Q.unit, beginAtZero: true, fallbackMin },
+      series: [
+        { label: 'Tracking (mA)', style: 'trk', data: lineWithBreaks(entries.filter((e) => e.pTrk !== null), (e) => e.pTrk) },
+        { label: 'Fixed (mA)', style: 'fix', data: lineWithBreaks(entries.filter((e) => e.pFix !== null), (e) => e.pFix) },
+      ],
+      alt: `Line chart of the panel current in milliamps on ${dayLabel}: mean ${fmtSig(s.mTrk)} mA while tracking, ${fmtSig(s.mFix)} mA while fixed.`,
+    } : {
       id: 'fig-power', opts: { yTitle: 'Power (mW)', unit: 'mW', beginAtZero: true, fallbackMin },
       series: [
         { label: 'Tracked', style: 'trk', data: lineWithBreaks(entries, (e) => e.pTrk) },
@@ -508,6 +541,7 @@ function renderCharts(entries, s) {
     },
   ];
   for (const f of figs) {
+    if (CUR && (f.id === 'fig-energy' || f.id === 'fig-gain')) continue; // energy charts: hidden in current mode
     const fig = $(`#${f.id}`);
     const canvas = $('canvas', fig);
     canvas.setAttribute('aria-label', `${f.alt} The data table below gives the numbers.`);
@@ -551,7 +585,12 @@ function renderDataTable(details) {
     for (const p of cumulativeSeries(entries)) m.set(Math.floor(p.t / 3_600_000), p);
     return [...m.values()];
   };
-  if (id === 'fig-power') {
+  if (id === 'fig-power' && CUR) {
+    simpleTable(box, `Mean panel current in each hour of ${dayLabel} (UK time), in mA. Use the raw-samples CSV for every minute.`,
+      ['Hour', 'Tracking mA', 'Fixed mA', 'Own use mW', 'Samples'],
+      hourlyMeans(entries, [(e) => e.pTrk, (e) => e.pFix, (e) => e.pUse])
+        .map((r) => [hour(r.t), ...r.values.map((v) => fmtFixed(v, 1)), r.n]));
+  } else if (id === 'fig-power') {
     simpleTable(box, `Mean power in each hour of ${dayLabel} (UK time). Use the raw-samples CSV for every minute.`,
       ['Hour', 'Tracked mW', 'Fixed mW', 'Own use mW', 'Samples'],
       hourlyMeans(entries, [(e) => e.pTrk, (e) => e.pFix, (e) => e.pUse])
@@ -587,6 +626,7 @@ function renderDataTable(details) {
 function renderDailyGainFigure(computed, days, full) {
   const fig = $('#fig-daily-gain');
   const canvas = $('canvas', fig);
+  if (CUR) return; // net gain per day needs energies: the figure is hidden in current mode
   const rows = full ? dailyGainSeries(computed) : [];
   const scheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'd' : 'l';
   const key = `${full}|${days[0]}|${days.length}|${scheme}|${rows.map((r) => `${r.day}:${r.gNet.toFixed(3)}:${r.n}`).join(',')}`;
@@ -624,6 +664,18 @@ function dailyRow(d, today) {
     const a = matlabAgreement(d, state.results.get(d.day));
     check = { status: a.status, text: a.status === 'agree' ? '✔ agrees' : a.status === 'differ' ? `⚠ differs (${a.reason})` : '– not yet summarised' };
   }
+  if (CUR) {
+    // Channel 2 (MATLAB) summarises energies, so there is nothing to compare currents with.
+    return {
+      data: { date: d.day, matlab: 'na', sim: d.nSim ? 'yes' : 'no' },
+      cells: [
+        { col: 'period', text: `${fmtDay(d.day)}${d.nSim ? ` ${SIM_MARK}` : ''}` },
+        { col: 'mTrk', text: fmtSig(d.mTrk) }, { col: 'mFix', text: fmtSig(d.mFix) }, { col: 'eUse', text: fmtSig(d.eUse) },
+        { col: 'gMean', text: pctCell(d.gMean) }, { col: 'gNet', text: NA_CURRENT }, { col: 'mae', text: fmtFixed(d.mae) },
+        { col: 'complete', text: fmtFixed(d.complete) }, { col: 'n', text: String(d.nUnique) }, { col: 'matlab', text: NA_CURRENT },
+      ],
+    };
+  }
   return {
     data: { date: d.day, matlab: check.status, sim: d.nSim ? 'yes' : 'no' },
     cells: [
@@ -637,6 +689,10 @@ function dailyRow(d, today) {
 
 function dailySourceNote(rows) {
   const base = 'Values are worked out on this device from the raw samples (channel 1), newest first; today covers the day so far.';
+  if (CUR) {
+    return `${base} Fields 1 and 2 carry the panel current: the table gives its mean in mA while tracking and while fixed, and the current gain ` +
+      `(mean I tracked ÷ mean I fixed − 1). Net gain and the MATLAB check need panel energies: ${NA_CURRENT}.`;
+  }
   if (state.ch2 === 'none') return `${base} MATLAB check: not available, because no results channel (channel 2) is configured.`;
   if (state.ch2 === 'error') {
     return `${base} MATLAB check: not available, because the results channel could not be read (${describeError(state.errors.ch2, 'the results channel', cfg.ch2)})`;
@@ -671,15 +727,17 @@ function renderTables() {
   const runs = runSummaries(entries);
   setText($('#runs-note'), `Runs found between ${fmtDay(days[0])} and ${fmtDay(days[days.length - 1])}. ` +
     'A run is every sample tagged with the same run number (set on the device before a test). Run numbers 900 to 999 are calibration runs: ' +
-    `both panels fixed side by side. “${SIM_MARK}” marks a run that contains simulated samples.`);
+    `both panels fixed side by side. “${SIM_MARK}” marks a run that contains simulated samples.` +
+    (CUR ? ' Fields 1 and 2 carry the panel current: a run held in one mode (only tracking, or only fixed) has a mean current but no gain of its own; ' +
+      'set its tracking run against its fixed run at the same lamp position.' : ''));
   fillTable($('#runs-table tbody'), full ? runs.map((r) => ({
     data: { run: r.run, kind: r.kind, sim: r.nSim ? 'yes' : 'no' },
     cells: [`Run ${r.run}${r.nSim ? ` ${SIM_MARK}` : ''}`, r.kind === 'calibration' ? 'Calibration' : 'Tracking test',
-      r.panel ? `Panel ${r.panel}` : 'Not reported', fmtDateTime(r.first), fmtDuration(r.expected * MIN_MS), fmtSig(r.eTrk), fmtSig(r.eFix),
-      fmtSig(r.eUse), pctCell(r.gGross), pctCell(r.gNet), String(r.nUnique), fmtFixed(r.mae), fmtFixed(r.complete), String(r.moves)],
+      r.panel ? `Panel ${r.panel}` : 'Not reported', fmtDateTime(r.first), fmtDuration(r.expected * MIN_MS), fmtSig(CUR ? r.mTrk : r.eTrk), fmtSig(CUR ? r.mFix : r.eFix),
+      fmtSig(r.eUse), CUR ? pctCell(r.gMean) : pctCell(r.gGross), CUR ? NA_CURRENT : pctCell(r.gNet), String(r.nUnique), fmtFixed(r.mae), fmtFixed(r.complete), String(r.moves)],
   })) : [], full ? 'No test runs in this period.' : waiting);
 
-  const cal = full ? calibrationSummary(entries) : null;
+  const cal = full && !CUR ? calibrationSummary(entries) : null; // panel mismatch from energies: power mode only
   const calEl = $('#calib-note');
   calEl.hidden = !cal;
   if (cal) {
@@ -692,7 +750,7 @@ function renderTables() {
       `This is the difference between the two panels, not a tracking gain.${perPanel}${cal.nSim ? ` ${SIM_MARK}: ${cal.nSim} of these samples.` : ''}`);
   }
 
-  fillTable($('#panels-table tbody'), full ? panelSummaries(entries).map((p) => [`Panel ${p.panel}`, String(p.runs), String(p.n),
+  fillTable($('#panels-table tbody'), CUR ? [] : full ? panelSummaries(entries).map((p) => [`Panel ${p.panel}`, String(p.runs), String(p.n),
     fmtSig(p.eTrk), fmtSig(p.eFix), fmtSig(p.eUse), pctCell(p.gGross), pctCell(p.gNet)]) : [], full ? 'No tracking tests in this period.' : waiting);
 
   // Export info
@@ -701,11 +759,11 @@ function renderTables() {
     (cfg.exportMode === 'clipboard' ? ' In this preview the buttons copy the CSV to the clipboard, because downloads are blocked here.' : ''));
   const rowsWord = (n) => plural(n, 'row', 'rows');
   const nCal = runs.filter((r) => r.kind === 'calibration').length;
-  setText($('#csv-raw-info'), full ? `${rowsWord(entries.length)} · one per sample, with a sim column (1 = simulated)` : waiting);
-  setText($('#csv-runs-info'), full ? `${rowsWord(runs.length)} · gain per run; the kind column says test or calibration (${nCal} calibration)` : waiting);
+  setText($('#csv-raw-info'), full ? `${rowsWord(entries.length)} · one per sample, with a sim column (1 = simulated)${CUR ? '; fields 1–2 are in columns i_trk_ma and i_fix_ma' : ''}` : waiting);
+  setText($('#csv-runs-info'), full ? `${rowsWord(runs.length)} · ${CUR ? 'mean current and current gain' : 'gain'} per run; the kind column says test or calibration (${nCal} calibration)` : waiting);
   setText($('#csv-hist-info'), full ? `62 rows · one column each for the selected day, the whole range and every run (${plural(runs.length, 'run', 'runs')}, calibration runs included)` : waiting);
-  setText($('#csv-energy-info'), full ? `${rowsWord(computed.length)} · tracked, fixed, own use and net per day` : waiting);
-  for (const id of ['csv-raw', 'csv-runs', 'csv-hist', 'csv-energy']) $(`#${id}`).disabled = !full;
+  setText($('#csv-energy-info'), CUR ? `${NA_CURRENT} (an energy budget needs the panel power)` : full ? `${rowsWord(computed.length)} · tracked, fixed, own use and net per day` : waiting);
+  for (const id of ['csv-raw', 'csv-runs', 'csv-hist', 'csv-energy']) $(`#${id}`).disabled = !full || (CUR && id === 'csv-energy');
 }
 
 function renderFooter() {
@@ -738,7 +796,8 @@ function render() {
  */
 function renderMatlab() {
   const sec = $('#matlab');
-  if (cfg.demo || !cfg.visList.length) { sec.hidden = true; return; }
+  // The MATLAB charts are titled and scaled for power and energy: left out in current mode.
+  if (cfg.demo || CUR || !cfg.visList.length) { sec.hidden = true; return; }
   sec.hidden = false;
   const grid = $('#matlab-grid');
   grid.replaceChildren(...cfg.visList.map((v) => {
@@ -794,8 +853,8 @@ function wireEvents() {
   $('#refresh-now').addEventListener('click', refresh);
 
   const span = () => { const d = rangeDays(); return [d[0], d[d.length - 1]]; };
-  $('#csv-raw').addEventListener('click', () => exportCsv(() => rawCsv(rangeEntries(), ...span())));
-  $('#csv-runs').addEventListener('click', () => exportCsv(() => runsCsv(runSummaries(rangeEntries()), ...span())));
+  $('#csv-raw').addEventListener('click', () => exportCsv(() => rawCsv(rangeEntries(), ...span(), cfg.panelQuantity)));
+  $('#csv-runs').addEventListener('click', () => exportCsv(() => runsCsv(runSummaries(rangeEntries()), ...span(), cfg.panelQuantity)));
   $('#csv-hist').addEventListener('click', () => exportCsv(() => {
     const entries = rangeEntries();
     const [fromDay, toDay] = span();
@@ -840,7 +899,43 @@ function wireEvents() {
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
 }
 
+/** Current mode: relabel fields 1-2 (units, headers, captions) and hide what needs panel energy. Runs once. */
+function applyQuantityLabels() {
+  document.body.dataset.quantity = cfg.panelQuantity;
+  if (!CUR) return;
+  setText($('.tagline'), 'One panel, tracking against held fixed, compared by panel current · Group 8, EEE3035');
+  setText($('#st-power-label'), 'Current and own use now');
+  const kpi = (key, label, unit) => {
+    const el = $(`[data-kpi="${key}"]`);
+    const dt = $('dt', el);
+    dt.replaceChildren(...[...dt.childNodes].filter((n) => n.nodeType === 1 && n.classList.contains('key')), label);
+    if (unit !== undefined && $('.unit', el)) setText($('.unit', el), unit);
+  };
+  kpi('eTrk', 'Mean panel current, tracking', 'mA');
+  kpi('eFix', 'Mean panel current, fixed', 'mA');
+  kpi('gGross', 'Current gain', '%');
+  kpi('gNet', 'Net gain (energy)', '');
+  $('#fig-power figcaption').replaceChildren(Object.assign(document.createElement('strong'), { textContent: 'Panel current through the day.' }),
+    ' One-minute mean current of the panel in milliamps: one line for the minutes it was tracking, one for the minutes it was held fixed. ' +
+    'The current follows the light on the panel; the gain is mean tracking current ÷ mean fixed current − 1.');
+  for (const id of ['fig-energy', 'fig-gain', 'fig-daily-gain']) $(`#${id}`).hidden = true;
+  const note = document.createElement('p');
+  note.id = 'current-mode-note';
+  note.className = 'hint';
+  note.textContent = `Energy collected, running net gain and net gain per day: ${NA_CURRENT}. Channel fields 1 and 2 carry the panel current ` +
+    '(mA), not power, so there are no panel energies in Wh to add up; the own use (field 3) is still in mW.';
+  $('#fig-power').after(note);
+  const heads = (sel, map) => { const ths = $(sel).tHead.rows[0].cells; for (const [i, text] of Object.entries(map)) ths[i].textContent = text; };
+  heads('#daily-table', { 1: 'Tracking mA (mean)', 2: 'Fixed mA (mean)', 4: 'Current gain %' });
+  heads('#runs-table', { 5: 'Tracking mA (mean)', 6: 'Fixed mA (mean)', 8: 'Current gain %' });
+  // Panel A against panel B compares two panels by energy: not applicable with one panel and currents.
+  $('#panels-h').hidden = true;
+  $('#panels-h').nextElementSibling.hidden = true;
+  $('#panels-table').closest('.table-scroll').hidden = true;
+}
+
 wireEvents();
+applyQuantityLabels();
 renderMatlab();
 render();
 refresh();

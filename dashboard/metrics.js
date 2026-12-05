@@ -245,6 +245,10 @@ export function summarise(entries, expected = null) {
     n: entries.length, nUnique: es.length, expected: expected ?? 0,
     eTrk: 0, eFix: 0, eUse: 0,
     gGross: null, gNet: null, mae: null, complete: null,
+    // Means of fields 1 and 2 over the samples that HAVE the field (single panel: one of the two
+    // per minute), and gMean = 100 * (mTrk / mFix - 1). With currents in the fields this is the
+    // current gain; unlike gGross it does not depend on how many minutes each mode lasted.
+    mTrk: null, mFix: null, nTrk: 0, nFix: 0, gMean: null,
     moves: 0, gaps: 0, longestGapMin: 0, missingMin: 0,
     missingPowerFields: 0, negativePower: 0, nSim: 0, duplicates: entries.length - es.length, nPointing: 0,
     hist: new Array(HIST_BINS).fill(0),
@@ -265,6 +269,8 @@ export function summarise(entries, expected = null) {
     sumTrk += e.pTrk ?? 0;
     sumFix += e.pFix ?? 0;
     sumUse += e.pUse ?? 0;
+    if (e.pTrk !== null) s.nTrk++;
+    if (e.pFix !== null) s.nFix++;
     if (e.state === 'MOV') s.moves++;
     const err = pointingError(e);
     if (err !== null) {
@@ -281,6 +287,9 @@ export function summarise(entries, expected = null) {
     s.gNet = 100 * (s.eTrk - s.eFix - s.eUse) / s.eFix;
   }
   if (s.nPointing) s.mae = sumAbsErr / s.nPointing;
+  if (s.nTrk) s.mTrk = sumTrk / s.nTrk;
+  if (s.nFix) s.mFix = sumFix / s.nFix;
+  if (s.mTrk !== null && s.mFix > 0) s.gMean = 100 * (s.mTrk / s.mFix - 1);
 
   // Gaps: missing minutes between consecutive (unique) timestamps.
   let prev = null;

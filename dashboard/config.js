@@ -9,7 +9,29 @@
  * SECURITY: only READ keys belong in this file. The WRITE key lives on the
  * device (firmware secrets.h) and must never be committed or put here.
  */
+/**
+ * What channel-1 fields 1 and 2 carry (5 Dec 2026, see ble/CHANGES_CURRENT_MODE.md):
+ *   'current'  the panel current in mA: field 1 while tracking, field 2 while fixed
+ *              (single panel; the gain is taken from the current since 3 Dec, and the
+ *              panel sensor sits behind a x4 current mirror since 4 Dec, so its power reads about 0)
+ *   'power'    the panel power in mW, as before (two panels; energies in Wh and net gain)
+ * Must match "Panel quantity sent to ThingSpeak" on the Bluetooth page. To switch back,
+ * set 'power' here, or open the page with ?quantity=power for one visit.
+ */
+export const PANEL_QUANTITY = 'current';
+
+/** Labels and units of fields 1 and 2 for each quantity (also the ThingSpeak field names). */
+export const QUANTITY_LABELS = {
+  current: { id: 'current', word: 'current', unit: 'mA', gain: 'Current gain',
+    field1: 'Panel current, tracking (mA)', field2: 'Panel current, fixed (mA)', axis: 'Panel current (mA)' },
+  power: { id: 'power', word: 'power', unit: 'mW', gain: 'Gross gain',
+    field1: 'Panel power, tracking (mW)', field2: 'Panel power, fixed (mW)', axis: 'Power (mW)' },
+};
+/** Shown wherever a figure needs energies and the channel carries currents. */
+export const NA_CURRENT = 'n/a in current mode';
+
 export const DEFAULTS = {
+  panelQuantity: PANEL_QUANTITY, // 'current' | 'power': what fields 1-2 of channel 1 carry
   base: 'https://api.thingspeak.com', // ThingSpeak API root (no trailing slash)
   ch1: '3578277',     // channel 1 "AST raw" ID (public-read since 13 Nov 2026)
   rk1: '',            // channel 1 READ key: not needed while the channel is public
@@ -163,6 +185,11 @@ export function resolveConfig(search = '', defaults = DEFAULTS, saved = null) {
   cfg.day = /^\d{4}-\d{2}-\d{2}$/.test(q.get('day') || '') ? q.get('day') : null;
   const now = Date.parse(q.get('now') || '');
   cfg.nowOverrideMs = Number.isFinite(now) ? now : null;
+  // Fields 1-2: ?quantity=current|power for one visit, else the setting above. The built-in
+  // demo data are simulated two-panel POWERS, so demo mode is always shown as power.
+  const pq = q.get('quantity');
+  cfg.panelQuantity = pq === 'current' || pq === 'power' ? pq : (cfg.panelQuantity === 'power' ? 'power' : 'current');
+  if (cfg.demo) cfg.panelQuantity = 'power';
   cfg.visList = parseVis(cfg.vis);
   cfg.configured = cfg.demo || Boolean(cfg.ch1);
   return cfg;
