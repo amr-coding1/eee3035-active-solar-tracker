@@ -52,9 +52,16 @@ full transcript into the report appendix.
   (dry run of the nightly job: rows identical to the Python reference); every MATLAB
   script on ThingSpeak was checked byte-for-byte against the repository copy (SHA-256).
 - Not verified yet (needs the hardware): Wi-Fi, TLS, RTC, sensors, current draw.
-- To do by AM before the report: read and be able to explain every part (contract,
-  upload state machine, de-duplication, nightly job), re-run the tests, and record any
-  change made or rejected (adaptation log below).
+- By AM personally. Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+  - Asked the AI to go through the group chat, Notion and the module and then to build
+    and test the data link end to end (first prompt), and then to do everything and make
+    it easy for the rest of the team to use (second prompt, section 4).
+  - Decided in the session: set up ThingSpeak fully (channels, nightly MATLAB job, public
+    MATLAB charts), rebuild the lost code, and make both channels public to read.
+  - Approved each ThingSpeak set-up step on his own account. The AI typed no API keys;
+    the channel-2 write key was left for AM to paste.
+  - Chose to publish the repository and the dashboard openly ("i dont care about hiding
+    anything").
 
 ## 4. Prompt record (verbatim, first prompt of this session)
 > right so its been a while since we looked into EEE3035 - go through the whastapp chat,
@@ -85,15 +92,15 @@ Second prompt (verbatim, same session, after the build was delivered):
 > things private we care about making this as easy and seamless to incorporate into the
 > project to get maximum marks for this module and the team
 
-## 5. Adaptation log (AM to complete)
+## 5. Adaptation log
 | Date | AI suggestion | Accepted / changed / rejected | Why |
 |---|---|---|---|
-| 13 Nov | ThingSpeak over Supabase (matrix 4.55 vs 3.80) | | |
+| 13 Nov | ThingSpeak over Supabase (matrix 4.55 vs 3.80) | Accepted by AM | he asked for ThingSpeak to be set up fully |
 | 13 Nov | Public-read channels | Accepted by AM | fewer keys; data non-personal |
-| 13 Nov | Fixed reference panel at the tracker's tilt, not flat | | discuss with group |
+| 13 Nov | Fixed reference panel at the tracker's tilt, not flat | Superseded | from 2 Dec the group tests one panel in two modes |
 | 13 Nov | Nightly window 7 -> 9 days (found by E2E S3) | Accepted | buffer is 8 days |
-| 13 Nov | TLS: core CA bundle instead of one pinned root | | pinned PEM could not be fetched safely through the build machine's proxy |
-| 13 Nov | Poison-batch drop limit (max 3 records without a success) | | a server that rejects all would otherwise empty the buffer |
+| 13 Nov | TLS: core CA bundle instead of one pinned root | Superseded | pinned PEM could not be fetched safely through the build machine's proxy; from 1 Dec the board uses Bluetooth, with no TLS on it |
+| 13 Nov | Poison-batch drop limit (max 3 records without a success) | Superseded | a server that rejects all would otherwise empty the buffer; the Wi-Fi uploader is no longer on the board |
 
 ## 6. Declaration (for the report)
 "Generative AI (Anthropic Claude, Opus 5.5 with Fable 5.2 agents, 13 Nov 2026) was used

@@ -53,7 +53,10 @@ The lead model's prompts to each agent and the agents' raw outputs are part of t
   - the ThingSpeak certificate issuer was checked against a public certificate record (DigiCert Global G2 TLS RSA SHA256 2020 CA1);
   - an independent agent reviewed the module and found no high, 7 medium and 21 low issues. The fixes were then applied (see item 8 below). The review is summarised in `firmware/integration_chimdi/INTEGRATION.md`.
 - **Not yet verified:** anything on the real board: Wi-Fi to a phone hotspot, TLS to ThingSpeak, the INA219 channel mapping, the angle convention, and running from the power bank. These are bench steps D1–D8 (Thu 3 Dec).
-- **By AM personally:** [AM to complete: what you re-ran, read and can explain unaided. Suggested: run `host_test/run_host_tests.sh` and `run_e2e.sh` yourself; read `transmission.cpp` top to bottom; do D1–D8 on the bench.]
+- **By AM personally.** Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+  - Approved the push to `main`, and chose to publish the AI-drafted report sections after the warning that Turnitin can match public text.
+  - Approved the three insert-only Notion entries.
+  - Turned down the three long WhatsApp drafts, asked for one short message instead, and sent it to the group himself at 06:47.
 
 ## Adaptation (AM to complete)
 

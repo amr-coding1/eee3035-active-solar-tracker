@@ -82,4 +82,9 @@ The project's standing instructions were in force, as in earlier entries. The pr
 
 ## By AM personally
 
-[AM: what you checked yourself, what you changed, and what you would do differently. Only you can write this.]
+Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+
+- Answered the AI's three questions: which sections to claim, "whatever you see fit"; the group chat, report and Notion, "Do it all for me"; how the firmware gets onto the board, "Someone else's laptop".
+- After Lem's messages of 08:14–08:20, told the AI to follow them ("FOLLOW WHAT HES SAYING"). That is why every section except the data-link ones was released.
+- Approved the 08:59 reply to Lem before it was sent.
+- Was at the 3 Dec lab, where no gain runs took place.

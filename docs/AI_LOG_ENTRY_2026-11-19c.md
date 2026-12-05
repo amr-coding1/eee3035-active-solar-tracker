@@ -26,7 +26,10 @@
 
 ## By AM personally
 
-*[AM: what you read, checked or changed yourself.]*
+Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+
+- Asked the AI to push the work to GitHub itself and to put everything in one place where the team could see it (prompts 1 and 2).
+- When the AI asked what to do with the report drafts, the design-brief marks and the module notes in a public repository, he chose "Put them in the public repo" over the recommended private repository. On 5 Dec the report drafts were taken out again (5 Dec entry).
 
 ## Adaptation
 

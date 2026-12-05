@@ -87,7 +87,9 @@ Lesson for Ch 5: compressing a review into one-line verdicts lost the size of ea
   - a dry run of `--fill` on the real v4 draft filled every placeholder except `uploads_ok` (no serial log in the example);
   - every figure was rendered and looked at; the font check reports no text under 10 pt.
 - **Not verified:** anything with real data. The INA219 grade and offset on the boards, the shunt value, the dead band, and whether the laptop USB really bypasses the sensor are all bench items.
-- **By AM personally:** [AM to complete: run `python3 analysis/py/report_results.py --demo --out /tmp/demo` and read `results.md`; be able to explain k_cal, why the INA219 gain error cancels in the gross gain but not in the net gain, and what U = 2u_c means.]
+- **By AM personally.** Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+  - Asked for one short message for the group, which he sent himself at 06:47 ("ive already sent them the message", prompt 3).
+  - Asked whether his part was complete and what he could do without waiting for the others, then asked for everything that could be done at once (prompts 2 to 4).
 
 ## Adaptation (AM to complete)
 

@@ -48,7 +48,9 @@ After the fixes: 215 host tests pass (4 new), both sketches compile with no warn
 
 - By the AI: 215 host unit tests (ASan/UBSan) incl. 20 new and a closed-loop twin; TSan; both sketches compile with 0 warnings in our files on core 3.3.12, the tracker also on 4.0.0 and with PlatformIO; end-to-end suite 129/129 with the new core; dashboard 32 + 9 tests; Python 110 tests; the independent review above.
 - Not yet verified: anything on hardware (ADC readings, servo PWM and switch, I2C drivers, Wi-Fi/TLS, currents) until the 25–26 Nov bench session.
-- By AM personally: [AM to complete: what you re-ran, read and can explain unaided].
+- By AM personally. Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+  - Brought LA's 19 Nov messages (the Notion block diagram and the request to understand each part) into the session, and asked whether the build suits the Nano ESP32 and matches the BOM.
+  - The branch built here was pushed to GitHub that evening, at AM's request (19 Nov evening entry).
 
 ## Adaptation (AM to complete)
 

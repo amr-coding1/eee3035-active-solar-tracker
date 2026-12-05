@@ -62,4 +62,7 @@ A separate agent (Claude Fable 5.2) that had not written the code reviewed the t
 
 ## By AM personally
 
-(What AM checked, changed or decided himself; to be written by AM.)
+Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+
+- Brought Chimdi's two messages of 1 Dec (13:43 and 13:45: Bluetooth instead of Wi-Fi, and only the `.h` and `.cpp`) into the session.
+- Sent the group the morning version himself at 15:13; the AI had left a draft in the message box (1 Dec evening entry).

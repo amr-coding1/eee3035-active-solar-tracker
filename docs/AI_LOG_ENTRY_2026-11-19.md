@@ -36,7 +36,10 @@ The lead model's prompts to each agent and the agents' raw outputs are part of t
 
 - By the AI: power-budget script reproduces all 72 cells of the repository's monthly table from its own inputs; datasheet values cited with sections; ThingSpeak analysis code checked byte-identical (SHA-256) to the repository; channel 2 confirmed empty; Nano ESP32 power-input ranges checked against Arduino's cheat sheet and datasheet; references opened and checked except those marked abstract-only; an independent agent reviewed the drafts.
 - Not yet verified: every current and energy figure (until the 26 Nov bench session); BOM prices; the licence type; anything needing hardware.
-- By AM personally: [AM to complete — list what you re-ran, read and can explain unaided].
+- By AM personally. Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+  - Asked for a short summary he could give the group, then for his to-dos to be done end to end (prompts 1 and 2).
+  - Approved the Notion entries (Action Log, AI usage, App/Website progress log), the update of his rows in the group Gantt, and the insert-only additions to GitHub.
+  - Asked for new write API keys on both ThingSpeak channels, because the old ones had been visible on screen on 13 Nov. The new values were never shown in the session.
 
 ## Adaptation (AM to complete)
 

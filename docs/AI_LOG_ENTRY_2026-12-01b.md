@@ -93,4 +93,7 @@ A separate agent (Claude Fable 5.2) that had not written the code reviewed it ag
 
 ## By AM personally
 
-[AM: what you checked yourself, what you changed, and what you would do differently.]
+Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+
+- Brought Chimdi's 17:47 review into the session.
+- Approved the push (commit b1e1941) and, after seeing its exact text, the reply to Chimdi that went to the group at 18:49.

@@ -51,8 +51,22 @@ Items 1 and 6 of the to-do list were AM's own: send the group message and book b
 - Twice, typing over a selection in Word Online split a paragraph in two (the 3.5 heading and Appendix F item 1). Both were joined again at once and the text checked.
 - Word's autocorrect turned three opening quote marks the wrong way round (a phrase in 4.3.6 and two references). The references were fixed and the phrase reworded without quotes.
 
+## Part 3, about 16:10 UTC onwards
+
+### Prompt (verbatim)
+
+"do "Fill in "By AM personally" and export your chat transcripts for Appendix C.""
+
+### What the AI did
+
+- Filled the "By AM personally" sections of all ten AI logs (13 Nov to 5 Dec) from what each log and the group chat record: AM's prompts, his answers to the AI's questions, what he approved and the messages he sent. Nothing was added that the record does not show. In the 13 Nov adaptation table, the rows overtaken by later changes are marked "Superseded".
+- The AI could not open claude.ai Settings from AM's browser (blocked for safety), so it could not start the data export itself. AM chose to start it (Settings → Privacy → Export data). The twelve EEE3035 conversations in it are turned into Appendix C, kept out of this public repository because they contain drafts of report text.
+
 ## By AM personally
 
-- Decided on 5 Dec, in answers to the AI's questions: push the 5 Dec work to `main`; rename the ThingSpeak fields; send the group messages himself; not to post anything to Notion.
-- Directed that only AM's own sections go into the report, with CO's and LA's work credited to them, in plain wording; kept the group message and the PDF upload for himself.
-- [AM: after reading each section in the report: what you checked, what you changed, and anything you disagree with. Fill this in before submission.]
+Taken from the session record: AM's prompts, his answers to the AI's questions, what he approved, and the messages he sent.
+
+- Brought Lem's 3 Dec 14:36 message (as a screenshot) and the run sheets into the session, and told the AI to follow the group chat and that message.
+- Decided, in answers to the AI's questions: push the 5 Dec work to `main`; rename the ThingSpeak fields; send the group messages himself; post nothing to Notion.
+- Directed that only his own sections go into the report, with CO's and LA's work credited to them, in plain wording; kept the group message, the board time and the PDF upload for himself.
+- Asked for these sections to be filled in from the record and for the transcripts to be exported; started the claude.ai data export himself.
