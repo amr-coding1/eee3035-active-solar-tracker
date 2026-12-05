@@ -52,7 +52,7 @@ python3 analysis/py/report_results.py --since "2026-12-03 09:00" --until "2026-1
   --run-label "1=A, 7 lamp positions" --run-label "2=A, 7 lamp positions" \
   --run-label "11=Wi-Fi off between uploads, D9" --run-label "12=lamp off, Wi-Fi on, D9" --not-pooled 11 \
   --zero "use=<motor+Arduino mA>,trk=<mA>,fix=<mA>" --load-ohm <measured> --deadband <CO's value> \
-  --out analysis/results/2026-12-03 --fill docs/report/AM_REPORT_SECTIONS_DRAFT_v4.md
+  --out analysis/results/2026-12-03 --fill my_draft.md
 ```
 
 Times are UTC (the same as UK time in December). Read the **"Check these before using any number"** section of `results.md` first, then every value before pasting it. Commit the results folder and your lab notes the same day, and write the "By AM personally" lines in the AI log. Clearing channel 1 first is optional: the script ignores simulated records (s=1) and works by time window. If you clear it, you do it, and write down the date.

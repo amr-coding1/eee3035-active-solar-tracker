@@ -12,6 +12,7 @@ Since 3 Dec the tracking gain is taken from the panel **current** (≈ short-cir
 - [Independent review of the bench method](docs/team/BENCH_METHOD_REVIEW_5DEC.md): predictions confirmed; fix before the runs: PDF case D lamp gain is +78 % (not +49 %), guard part-filled pairs in the sheets, check the mirror's linearity and keep the lamp-0° reading under ~70 mA, add a five-angle pointing check.
 - The [Bluetooth page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/) and the dashboard have a **current mode** (default): ThingSpeak fields 1–2 carry the panel current in mA ([what changed](ble/CHANGES_CURRENT_MODE.md)).
 - `analysis/py/e6_check.py`: the data-path test (E6) evidence → the report's Table 4.a.
+- AM's sections (3.2.6, the data-link part of 3.5, 3.6, 4.3.6, Appendix F v3.1, his Table 1.2 row and 5.7.2 reflection) are now in the shared report. 4.3.6 still has `[TBM]` placeholders until E6 runs on the board. The AI-assisted drafts were taken out of `docs/report/` (DMP item 5).
 
 AI log: [5 Dec](docs/AI_LOG_ENTRY_2026-12-05.md).
 
@@ -32,7 +33,7 @@ Eleven days to the report (Fri 11 Dec, 4 pm). The tracker is built and follows t
 3. **The data link for Chimdi's firmware is written** ([integration](firmware/integration_chimdi/INTEGRATION.md)). Three files plus a few marked lines send the one-minute data to ThingSpeak and the dashboard. It builds on both PlatformIO versions; 176 PC test checks and an end-to-end test pass, and an independent review's findings are fixed. **Not yet run on the board** (bench steps D1–D10, Wed 2 / Thu 3 Dec).
 4. **[Review of Chimdi's firmware](firmware/integration_chimdi/REVIEW_77558f0.md).** It builds on Chimdi's laptop but not on a fresh PlatformIO install (the branch pins the version), and `while (!Serial)` blocks power-bank runs (the branch waits at most 10 s). The servo needs a deadband. The servo is already at the middle of the panel, so for the shaking, first test whether it is hunting or the supply. Chimdi's reply is answered at the end of the review.
 5. **The cloud side is live and waiting:** ThingSpeak, the nightly MATLAB job (00:20 UTC) and the phone dashboard.
-6. **The report is a skeleton** (Lem's .docx, every section "[Write here]"). Drafts are due Fri 4 Dec. AI-assisted drafts for AM's sections and an evidence pack for Ch 2/Ch 5 (with a Gantt in Vlad's format) are in `docs/report/`, for their authors to rewrite.
+6. **The report is a skeleton** (Lem's .docx, every section "[Write here]"). Drafts are due Fri 4 Dec. The AI-assisted drafts for AM's sections and the Ch 2/Ch 5 evidence pack were taken out of this public repository on 5 Dec (DMP item 5); AM keeps a private copy. AM's sections are now written into the shared report.
 7. **Thursday's data goes straight into Chapter 4.** [`report_results.py`](analysis/py/report_results.py) turns the lab runs into the energy table, gains with uncertainty, consumption by state against the model, and five figures, in one command ([worked example on simulated data](analysis/results/EXAMPLE_SIMULATED/results.md)). The [bench card](docs/team/BENCH_CARD_2-3DEC.md) for Wed/Thu fixes the run ids and lamp positions it needs.
 
 Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team/STATUS_2026-11-30.md](docs/team/STATUS_2026-11-30.md).
@@ -56,7 +57,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 | Date | What | Where |
 | --- | --- | --- |
 | 1 Dec | Bluetooth data link for Chimdi's firmware (two files), the Bluetooth page (live view, CSV, forwarding to ThingSpeak), Bluetooth bench card | [Firmware](firmware/ble_transmission/README.md), [page](https://amr-coding1.github.io/eee3035-active-solar-tracker/ble/), [bench card](docs/team/BENCH_CARD_BLE_2-3DEC.md) |
-| 30 Nov, evening | Results pipeline for Ch 4 with uncertainty budget and figures; bench card for 2–3 Dec; AM's sections v4, viva Q&A, four report figures; Ch 5 AI-evaluation draft | [Pipeline](analysis/py/report_results.py), [bench card](docs/team/BENCH_CARD_2-3DEC.md), [drafts](docs/report/) |
+| 30 Nov, evening | Results pipeline for Ch 4 with uncertainty budget and figures; bench card for 2–3 Dec; AM's sections v4, viva Q&A, four report figures; Ch 5 AI-evaluation draft | [Pipeline](analysis/py/report_results.py), [bench card](docs/team/BENCH_CARD_2-3DEC.md); drafts taken off the repo on 5 Dec |
 | 30 Nov | Data link for Chimdi's firmware (drop-in transmission, tests, bench steps), review of his code, official report criteria with a page budget and plan, report drafts and evidence pack | [Integration](firmware/integration_chimdi/INTEGRATION.md), [plan](docs/team/REPORT_CRITERIA_AND_PLAN.md), [status](docs/team/STATUS_2026-11-30.md) |
 | 23–29 Nov | Report criteria released; prototype built (25 Nov); Chimdi's firmware tracks but shakes (27 Nov); printed sunflower tower (29 Nov) | Group chat, SurreyLearn |
 | 19 Nov, evening | Everything gathered in this repo: team status, marks playbook, report draft, this page | This page |
@@ -114,8 +115,8 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 
 **Report**
 
-- [AM's report sections, draft v3 (new structure)](docs/report/AM_REPORT_SECTIONS_DRAFT_v3.md) · [evidence pack for Ch 2 / Ch 5 + Gantt](docs/report/GROUP_CH2_CH5_EVIDENCE_PACK.md) (AI-assisted drafts: rewrite in your own words)
-- [AM's report plan](docs/REPORT_PLAN_AM.md) · [AM's report sections, draft v2](docs/report/AM_REPORT_SECTIONS_DRAFT_v2.md) (old 1.8-page budget)
+- AM's sections (3.2.6, 3.5 data link, 3.6, 4.3.6, Appendix F) are in the shared report. The AI-assisted drafts behind them and the Ch 2/Ch 5 evidence pack were taken out of this public repository on 5 Dec; the prompts and outputs stay in the AI logs below.
+- [AM's report plan](docs/REPORT_PLAN_AM.md)
 - [Data-link objectives, traceability and FMEA](docs/AM_OBJECTIVES_FMEA.md) · [data management plan v2](docs/DMP_v2.md) · [data-host decision matrix](docs/decisions/data_host_matrix.md)
 
 **AI logs** (verbatim prompts and what was checked)
@@ -128,7 +129,7 @@ Full status, what happened since 19 Nov, owners, to-dos and messages: [docs/team
 - The group chat (WhatsApp) and the [Notion workspace]([Notion link removed]): minutes, action log, AI-usage database, block diagram, BOM
 - LA's final report draft (.docx on OneDrive)
 - SurreyLearn (university login): briefs, slides, sample reports, submission folders
-- AM's appendices draft (.docx) and the 19 Nov evidence pack (.zip) were shared in AM's AI chat; add them under `docs/report/` when ready
+- AM's appendices draft (.docx) and the 19 Nov evidence pack (.zip) were shared in AM's AI chat (not in this repository)
 
 ## Rules
 

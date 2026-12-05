@@ -51,7 +51,7 @@ Made by `python3 docs/figures/make_am_datapath_ble.py` (same helpers and checks 
 | energy | monthly gain | `docs/energy/pvgis_Ed_per_kWp_guildford.json` × 5.4 W, tracked minus fixed, read by the script |
 | energy | 7.18, 2.87, 0.49 Wh/day and the case names | `docs/energy/power_budget.md` section 1, read by the script |
 | energy | break-even months | computed; the script asserts they match the loss months listed in `power_budget.md` (9, 5 and 0 months) |
-| energy | "(a) is closest to the build of 30 Nov" | `docs/report/GROUP_CH2_CH5_EVIDENCE_PACK.md`, point 2 |
+| energy | "(a) is closest to the build of 30 Nov" | the Ch 2/Ch 5 evidence pack of 30 Nov, point 2 (AI-assisted; taken out of the public repository on 5 Dec) |
 | vv | scenario ids, 129 of 129 checks | `docs/VV_RESULTS.md` |
 | vv | 176 PC checks, one end-to-end run, D1–D10 | INTEGRATION.md, "Checked so far" and "Bench steps" |
 | vv | F9 on real ThingSpeak: 9 of 9 rows, simulated data | `docs/VV_RESULTS.md`, "Other verification" |
