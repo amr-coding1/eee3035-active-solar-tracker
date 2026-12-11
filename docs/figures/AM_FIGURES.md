@@ -43,7 +43,7 @@ Made by `python3 docs/figures/make_am_datapath_ble.py` (same helpers and checks 
 | datapath | channel names, public read, nightly job at 00:20 UTC | `docs/CONTRACT.md` 1, 3, 9; `docs/SETUP.md` |
 | datapath | dashboard check against channel 2; CSV export to OneDrive | `docs/CONTRACT.md` 6.5; `docs/DMP_v2.md` |
 | tasks | core 1 / core 0, mutex, batches of at most 120, 16 s apart, back-off 1/2/4/8/15 min | `transmission.cpp` (`uploader`, `upload_all`, `g_max_batch`); `transmission_format.h` (`backoff_minutes`) |
-| tasks | servo 1° step every 500 ms | CO's `main.cpp` (`servo_task = {500, ...}`, in the patch); `docs/team/STATUS_2026-11-30.md` |
+| tasks | servo 1° step every 500 ms | CO's `main.cpp` (`servo_task = {500, ...}`, in the patch) |
 | tasks | tracking task every 100 ms | CO's `main.cpp` line 19, `Task<SolarTracker> track_task {100, ...}` (commit 77558f0; checked 30 Nov on branch `am/transmission`) |
 | tasks | 1 s read lands on the servo write | `docs/research/review_transmission_2026-11-30.md`, finding M1 |
 | tasks | 15 ms shift per servo step | arithmetic: 500 − 5 × 97 |

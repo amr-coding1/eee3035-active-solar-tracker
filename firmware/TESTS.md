@@ -25,7 +25,7 @@ CMake 3.28.3, arduino-cli 1.6.0, cores `esp32:esp32` 3.3.12 and 4.0.0.
 Not covered by any automatic test (needs the real board): photodiode ADC
 readings and their real angular response, servo PWM and power switch, the
 INA219 and INA226 I2C drivers, Wi-Fi + TLS, DS3231, LittleFS, NVS, watchdog,
-measured current. The bench runbook (`docs/BENCH_RUNBOOK_26NOV.md`, W1-W8 and
+measured current. The bench runbook of 25-26 Nov (removed 11 Dec as superseded; W1-W8 and
 S1-S7) covers them on 25-26 Nov.
 
 ---

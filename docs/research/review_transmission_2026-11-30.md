@@ -10,8 +10,8 @@ Paths: `T` = `firmware/integration_chimdi/src/transmission.cpp`, `F` = `firmware
 | --- | --- |
 | `host_test/run_host_tests.sh` | 126 passed, 0 failed (ASan + UBSan) |
 | `host_test/run_e2e.sh` | E2E PASS, 120 records, HTTP 202 |
-| Rebuild `/home/claude/build/int_v6` (espressif32 6.9.0), `transmission.cpp` recompiled with `-Wall -Wextra` | SUCCESS, RAM 18.0 %, flash 30.5 %, no warnings in the module |
-| Rebuild `/home/claude/build/int_v8` (espressif32 8.0.0, Arduino-ESP32 3.3.12) | SUCCESS, RAM 25.1 %, flash 35.5 % |
+| Rebuild `build/int_v6` (espressif32 6.9.0), `transmission.cpp` recompiled with `-Wall -Wextra` | SUCCESS, RAM 18.0 %, flash 30.5 %, no warnings in the module |
+| Rebuild `build/int_v8` (espressif32 8.0.0, Arduino-ESP32 3.3.12) | SUCCESS, RAM 25.1 %, flash 35.5 % |
 | Embedded root certificates vs the system store | Both SHA-256 fingerprints match (DigiCert Global Root G2, ISRG Root X1) |
 | Live chain of `api.thingspeak.com` (`openssl s_client`) | `*.thingspeak.com` <- DigiCert Global G2 TLS RSA SHA256 2020 CA1 <- DigiCert Global Root G2, verifies |
 
