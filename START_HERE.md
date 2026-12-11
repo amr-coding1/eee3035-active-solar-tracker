@@ -14,7 +14,7 @@ Since 3 Dec the tracking gain is taken from the panel **current** (≈ short-cir
 - `analysis/py/e6_check.py`: the data-path test (E6) evidence → the report's Table 4.a.
 - AM's sections (3.2.6, the data-link part of 3.5, 3.6, 4.3.6, Appendix F v3.1, his Table 1.2 row and 5.7.2 reflection) are now in the shared report. 4.3.6 still has `[TBM]` placeholders until E6 runs on the board. The AI-assisted drafts were taken out of `docs/report/` (DMP item 5).
 
-AI log: [5 Dec](docs/AI_LOG_ENTRY_2026-12-05.md).
+AI logs: [5 Dec](docs/AI_LOG_ENTRY_2026-12-05.md), [9 to 11 Dec](docs/AI_LOG_ENTRY_2026-12-11.md).
 
 ## 3 Dec: lab kit for the single-panel design
 
